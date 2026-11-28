@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-11-28T19:43:22.828Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-11-28T19:43:56.709Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -284,6 +284,7 @@ PR #110 contra dev. POST /api/informes-visita exige las fotos obligatorias de ca
 - Estimado: 1d
 
 ### RF-16 — Los avisos aprobados por la Secretaría llegan al Firmante por el chat interno
+PR #137 contra dev. Al aprobar un aviso de falla crítica, el Firmante del edificio lo recibe por el chat interno: un mensaje privado de quien aprobó, con la etiqueta del edificio y del equipo, el detalle de la falla y el enlace al informe (sin contraseña, 7 días). Ya no sale ningún WhatsApp al aprobar (el código de WhatsApp se retira en HU-11 RF-17). Canal nuevo chat_firmante; si el Firmante no puede recibirlo el aviso queda «Falló el envío» con el motivo y no se pierde, y volver a aprobar o reintentar el correo manda sólo lo que no salió (no repite el mensaje). La etiqueta del edificio sólo por dirección exacta y, si el chat no la acepta, el mensaje sale igual sin ella. La ECA no cambia (Portal y correo; su mensaje por el chat es HU-11 RF-20). Pruebas: npm run verify con tipos bien, API 1722/1722 (24 nuevas: 17 unitarias y 7 por HTTP con roles reales) y web 1049/1049; 5 pruebas nuevas contra PostgreSQL real; RF-16-entrega.sh --carga 30: 14 bien, 0 mal; Playwright con 14 comprobaciones y 4 capturas (la Secretaría aprueba en la bandeja y el Firmante lo ve en su chat con el contador, la etiqueta y el enlace); carga de 30 avisos aprobados seguidos, 0 fallidos, p95 88 ms. A revisar con cuidado: se adaptaron 7 archivos de prueba existentes (31 pruebas) porque aprobar ya no manda WhatsApp, conservando lo que cada una verifica (las de RF-14 arman el aviso como lo dejaba aprobar() antes y se retiran con RF-17); detalle en RF-16-entrega.md sección 6. Hallazgos sin arreglar: 3 pruebas de integración (avisos-persistencia.int-spec y fallas-persistencia.int-spec) ya estaban rotas en dev por la máquina de ejemplo retirada (se suman a HU-08 RF-10); la bandeja todavía dice «aprobá el envío del WhatsApp» y muestra «WhatsApp no configurado» (HU-11 RF-18); el usuario de demo secretaria1 tiene el nombre guardado con el carácter de reemplazo. Detalle en docs/pruebas/hu-11-hu-11-notificaciones-automatic/RF-16-entrega.md y guía con capturas en RF-16-aviso-por-el-chat.md.
 - Estimado: 10h
 
 ### RF-12 — La ECA entra al chat: sólo conversaciones privadas con la Secretaría, el Administrador y la gente de sus edificios, nunca el grupo general ni otra ECA

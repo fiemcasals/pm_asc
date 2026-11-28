@@ -1,6 +1,6 @@
 # Tareas -- mant_asc
 
-_Generado automaticamente el 2026-11-28T19:43:59.616Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-11-28T19:44:12.015Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -556,7 +556,7 @@ Hallazgo de QA del 24/11/2026 sobre HU-08 RF-07 (rama testing, 6220a60). Al cerr
 
 ### RF-10: [FIX] Los scripts de entrega que prueban la API en vivo con las máquinas de ejemplo (MAQ-CORRIENTES, MAQ-SANTAFE, MAQ-CALLAO) usan equipos que existen (Funcional)
 
-HU-08 RF-06 retiró las máquinas de ejemplo de la API en vivo, pero 21 scripts RF-0X-entrega.sh de docs/pruebas (HU-05, HU-06, HU-08, HU-10, HU-11 y HU-17) siguen nombrando MAQ-CORRIENTES, MAQ-SANTAFE o MAQ-CALLAO. Se comprobó uno: RF-02-entrega.sh de HU-05 da 4 bien y 15 con error («Equipo no encontrado», 404), con o sin los cambios de HU-05 RF-03 (28/11/2026). Los otros 20 no se corrieron: puede que algunos prueben sólo con la aplicación en memoria y no dependan de eso. Esta Tarea corre cada uno contra la API en vivo con los datos de demo (RF-02-datos-demo.sh de HU-04), separa los que fallan por esa causa de los que no, y a los primeros les cambia el equipo con el que prueban (uno de los datos de demo, o uno que crean y borran al terminar). No cambia lo que cada script verifica.
+HU-08 RF-06 retiró las máquinas de ejemplo de la API en vivo, pero 21 scripts RF-0X-entrega.sh de docs/pruebas (HU-05, HU-06, HU-08, HU-10, HU-11 y HU-17) siguen nombrando MAQ-CORRIENTES, MAQ-SANTAFE o MAQ-CALLAO. Se comprobó uno: RF-02-entrega.sh de HU-05 da 4 bien y 15 con error («Equipo no encontrado», 404), con o sin los cambios de HU-05 RF-03 (28/11/2026). Los otros 20 no se corrieron: puede que algunos prueben sólo con la aplicación en memoria y no dependan de eso. Esta Tarea corre cada uno contra la API en vivo con los datos de demo (RF-02-datos-demo.sh de HU-04), separa los que fallan por esa causa de los que no, y a los primeros les cambia el equipo con el que prueban (uno de los datos de demo, o uno que crean y borran al terminar). No cambia lo que cada script verifica. Se encontró, además (28/11/2026, al desarrollar HU-11 RF-16), que tres pruebas de integración de apps/api/test ya fallan en dev por lo mismo, con 404 al informar una falla de MAQ-CORRIENTES-M1: dos en avisos-persistencia.int-spec.ts y una en fallas-persistencia.int-spec.ts (verificado con y sin los cambios de RF-16). También hay que arreglarlas: usar un equipo que existe (un edificio de prueba con su terna que la propia prueba crea y borra, como hace avisos-chat.int-spec.ts) sin cambiar lo que verifican, y que npm run test:int completo termine sin esas fallas.
 
 **Condiciones de aprobación**
 

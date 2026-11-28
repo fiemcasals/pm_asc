@@ -1,0 +1,59 @@
+{
+  "historias": [
+    {
+      "id": "US-1791560829559",
+      "code": "HU-11",
+      "description": "Como Secretaría quiero revisar y aprobar el aviso de una falla crítica (reparación urgente o equipo fuera de servicio) y que le llegue de inmediato al Firmante del edificio por el chat interno de la aplicación, y a la ECA por su Portal y por correo con el informe, para que actúen sin demora. Desde el 28/11/2026 la aplicación no usa WhatsApp: los avisos van por el chat interno (HU-19). La ECA no usa el chat (HU-19, criterio 7): la ECA recibe el aviso en su Portal ECA y por correo. Decisión y detalle: docs/decisiones/2026-11-28-retiro-de-whatsapp/README.md",
+      "acceptanceCriteria": "1. Dado que el RT de calle consolida un informe con Alerta de Reparación Urgente o Fuera de Servicio, cuando el servidor lo procesa, entonces crea un aviso «Pendiente de revisión» en la bandeja de la Secretaría y todavía no sale ningún mensaje.\n2. Dado un aviso pendiente, cuando la Secretaría o el Administrador lo aprueba, entonces el Firmante del edificio recibe en el chat interno un mensaje con el edificio, el equipo, el detalle de la falla y el enlace al informe, y queda registrado quién aprobó y cuándo.\n3. Dado un aviso aprobado, cuando se envía, entonces la ECA lo recibe en su Portal ECA (alerta con acuse de recibo) y por correo con el PDF legal y el enlace; la ECA no usa el chat interno.\n4. Dado el enlace del aviso, cuando el Firmante o la ECA lo abre, entonces ve la fotografía de la falla y el informe técnico firmado sin pedir contraseña, hasta 7 días después del envío.\n5. Dado que el mensaje del chat o el correo no se pudo enviar, cuando la Secretaría mira la bandeja de avisos, entonces el aviso figura «Falló el envío» con el motivo y puede reintentarlo sin duplicar lo que ya salió."
+    },
+    {
+      "id": "US-1795609150548",
+      "code": "HU-19",
+      "description": "Como operario en la calle o ingeniero a cargo, quiero tener un chat dentro de la aplicación para poder hablar en un grupo general o por privado, mandando fotos y enlaces, para resolver dudas y avisar rápido sobre cualquier problema en un ascensor.",
+      "acceptanceCriteria": "1. En el menú de la aplicación aparece la sección 'Chat' para operarios, ingenieros y administradores.\n2. El usuario puede elegir entre hablar en el grupo general (con todo el equipo) o abrir un chat privado con un operario o ingeniero específico.\n3. Se pueden enviar mensajes de texto comunes y enlaces web, los cuales se pueden abrir tocándolos directamente.\n4. Se pueden sacar o adjuntar fotos desde el teléfono para mostrar roturas, piezas o problemas del ascensor en el chat.\n5. El técnico puede elegir de una lista el edificio o ascensor donde está trabajando para que el mensaje aclare automáticamente la ubicación.\n6. Los mensajes quedan guardados con la hora, la fecha y el nombre de quién lo escribió, separando los mensajes propios de los recibidos.\n7. Las empresas conservadoras (ECA) y personas ajenas no tienen acceso a este chat interno."
+    }
+  ],
+  "tareas": [
+    {
+      "id": "REQ-1795872286993",
+      "code": "RF-16",
+      "name": "Los avisos aprobados por la Secretaría llegan al Firmante por el chat interno",
+      "description": "Hoy, al aprobar un aviso de falla crítica, salen un WhatsApp a la ECA, un WhatsApp al Firmante y un correo con el PDF legal a la ECA. El cliente quiere usar el chat interno de la aplicación (HU-19) y no WhatsApp. Esta Tarea pone el chat en lugar de los WhatsApp: al aprobar, la Secretaría (o el Administrador) le manda al Firmante del edificio un mensaje privado desde su propio usuario, con la etiqueta del edificio y del equipo que ya usa el chat (HU-19 RF-07), el detalle de la falla y el enlace al informe. La ECA queda fuera del chat (HU-19, criterio 7: las ECA y los ajenos no tienen acceso): sigue recibiendo el aviso en su Portal ECA (alerta con acuse, HU-10) y por correo con el PDF legal, que ya existen. El estado del aviso es «Enviado» cuando el mensaje del chat y el correo salieron y «Falló el envío» si alguno no, con el motivo y el reintento que ya existen. Es el reemplazo del canal; retirar el código de WhatsApp es la Tarea siguiente. Decisión y diseño: docs/decisiones/2026-11-28-retiro-de-whatsapp/README.md. A confirmar por el cliente: que la ECA reciba el aviso por Portal y correo y no por el chat.",
+      "acceptanceCriteria": "1. Dado un aviso pendiente, cuando la Secretaría o el Administrador lo aprueba, entonces el Firmante del edificio recibe en el chat un mensaje privado de quien aprobó, con la etiqueta del edificio y del equipo, el detalle de la falla y el enlace al informe, y queda registrado quién aprobó y cuándo.\n2. Dado un edificio cuyo Firmante no tiene usuario en el chat, cuando se aprueba el aviso, entonces el aviso queda «Falló el envío» con el motivo escrito («el Firmante no tiene usuario en el chat»), el aviso no se pierde y la Secretaría puede reintentar cuando se corrija.\n3. Dado un aviso aprobado, cuando la ECA lo necesita, entonces lo recibe por su Portal ECA y por el correo con el PDF legal, como hasta ahora; ningún mensaje del aviso va a la ECA por el chat.\n4. Dado un reintento de un aviso cuyo correo falló pero cuyo mensaje del chat ya salió, cuando la Secretaría reintenta, entonces no se manda de nuevo el mensaje del chat y el aviso pasa a «Enviado» si el correo sale.\n5. Dado el mensaje del chat, cuando el Firmante abre el enlace, entonces ve la foto de la falla y el informe firmado sin pedir contraseña, y el enlace vence a los 7 días del envío.\n6. Las pruebas de avisos y del chat siguen en verde y hay pruebas nuevas, unitarias, por HTTP y contra PostgreSQL real, de los criterios 1, 2 y 4.",
+      "dependencies": [
+        "REQ-1795778246963"
+      ]
+    },
+    {
+      "id": "REQ-1795872287077",
+      "code": "RF-17",
+      "name": "[FIX] Retirar el envío por WhatsApp de la API",
+      "description": "La aplicación ya no usa WhatsApp (decisión del 28/11/2026, docs/decisiones/2026-11-28-retiro-de-whatsapp/README.md). Cuando los avisos salen por el chat interno, el módulo de WhatsApp de la API sobra y es un riesgo: tiene rutas públicas de webhook, variables de entorno de proveedor y una tabla de historial de envíos. Esta Tarea retira del servidor todo lo de WhatsApp: la carpeta apps/api/src/whatsapp (conector, proveedor Meta y Twilio, formateador, disparador, webhook, historial), las rutas /api/whatsapp/*, sus variables de entorno, lo que AvisosService, el tipo CanalAviso y la configuración le piden, y sus pruebas. Los avisos que ya se guardaron con envíos de WhatsApp se siguen leyendo: esos envíos pasan a figurar como un canal histórico y no se envía nada más. Se hace después de que los avisos salgan por el chat.",
+      "acceptanceCriteria": "1. Dado el servidor, cuando se piden las rutas /api/whatsapp/estado, /api/whatsapp/enviar-alerta, /api/whatsapp/trigger-alerta-critica y los webhooks de Meta y de Twilio, entonces responden 404 y la carpeta apps/api/src/whatsapp ya no existe.\n2. Dado un aviso que se aprueba, cuando se envía, entonces no se llama a ningún proveedor de WhatsApp: los canales del aviso son sólo el chat al Firmante y el correo a la ECA, y el tipo CanalAviso ya no tiene canales de WhatsApp (salvo el histórico del criterio 3).\n3. Dado un aviso guardado antes con envíos de WhatsApp, cuando se lo lee, se lo lista o se lo reintenta, entonces se lee igual y sus envíos viejos figuran con el canal histórico «whatsapp_retirado»; una migración de datos reescribe esos canales y elimina la tabla del historial de envíos de WhatsApp (whatsapp_envios), y una prueba con la base real lo comprueba.\n4. Dada la configuración, cuando se mira config.ts y .env.example, entonces no hay variables WHATSAPP_*, ni de Meta ni de Twilio; y si un .env viejo todavía las trae, la API arranca igual y las ignora, avisándolo una sola vez en el registro.\n5. Las pruebas propias de WhatsApp (whatsapp*.spec y e2e/int) se retiran junto con el código; el resto de las pruebas de la API (npm run verify y npm run test:int) sigue en verde, y apps/api no menciona WhatsApp salvo el canal histórico y la prueba de la migración.",
+      "dependencies": [
+        "REQ-1795872286993"
+      ]
+    },
+    {
+      "id": "REQ-1795872287159",
+      "code": "RF-18",
+      "name": "[FIX] Retirar WhatsApp de las pantallas",
+      "description": "Las pantallas todavía hablan de WhatsApp: la bandeja de avisos de la Secretaría («WhatsApp activo», el estado de cada envío y el historial), el Portal ECA y las alertas críticas, el menú y los estilos. Esta Tarea las pone al día con el canal nuevo: por cada aviso se ve el estado del mensaje al Firmante por el chat y el del correo a la ECA, y los envíos viejos de WhatsApp se muestran como «WhatsApp (retirado)», sólo para leer. Se hace después de retirar WhatsApp de la API. Decisión: docs/decisiones/2026-11-28-retiro-de-whatsapp/README.md",
+      "acceptanceCriteria": "1. Dada la bandeja de avisos de la Secretaría, cuando se la abre, entonces cada aviso muestra el estado del mensaje al Firmante por el chat interno y el del correo a la ECA, y no aparece «WhatsApp activo» ni el estado ni el historial de envíos de WhatsApp.\n2. Dado un aviso con envíos viejos de WhatsApp, cuando se lo mira, entonces esos envíos figuran como «WhatsApp (retirado)», sin botón de reintento.\n3. Dado el Portal ECA y las alertas críticas, cuando se los mira, entonces ningún texto ni ícono nombra WhatsApp (donde decía que el aviso llegaba por WhatsApp, dice que llega por el Portal y por correo).\n4. Dado el menú, el buscador y las hojas de estilo, cuando se revisan, entonces no ofrecen nada de WhatsApp ni quedan clases de WhatsApp sin uso.\n5. La web compila, sus pruebas siguen en verde y una prueba con Playwright, en un celular de 360 px, recorre la bandeja de avisos con un aviso nuevo y uno viejo, con capturas.",
+      "dependencies": [
+        "REQ-1795872287077"
+      ]
+    },
+    {
+      "id": "REQ-1795872287233",
+      "code": "RF-19",
+      "name": "[FIX] Retirar WhatsApp de la documentación, la configuración y los datos de demo",
+      "description": "Después de retirar WhatsApp del servidor y de las pantallas, quedan menciones en la documentación (el manual de uso, el README, unos 40 documentos de entrega en docs/pruebas), en la configuración de ejemplo y en los scripts de demo. Esta Tarea las deja al día: lo que documentaba tareas que ya no existen se archiva (con un índice que explica por qué), lo que sigue vigente se corrige, y el manual de uso explica cómo llega un aviso ahora (chat interno al Firmante; Portal y correo a la ECA). Se hace al final. Decisión: docs/decisiones/2026-11-28-retiro-de-whatsapp/README.md",
+      "acceptanceCriteria": "1. Dado el repositorio, cuando se busca «whatsapp» sin distinguir mayúsculas, entonces sólo aparece en docs/archivo/whatsapp/ (lo archivado), en docs/decisiones/2026-11-28-retiro-de-whatsapp/ y en la migración que retira el historial.\n2. Dados los documentos de entrega, guías y scripts de docs/pruebas que describían tareas borradas, cuando se mira docs/pruebas, entonces están en docs/archivo/whatsapp/ con un README que dice qué eran y por qué se archivaron, y los que siguen vigentes (revisión de la Secretaría, enlace, persistencia de avisos, seguridad) ya no nombran WhatsApp.\n3. Dado el manual de uso, cuando se lee la parte de avisos de fallas críticas, entonces explica cómo llega un aviso al Firmante (chat interno) y a la ECA (Portal ECA y correo), con las pantallas actuales.\n4. Dados el README, .env.example y los scripts de demo (scripts/visual-run.mjs y los de datos de demo), cuando se los lee, entonces no piden credenciales ni números de WhatsApp.\n5. Los scripts de entrega que siguen vigentes corren sin errores después del cambio.",
+      "dependencies": [
+        "REQ-1795872287077",
+        "REQ-1795872287159"
+      ]
+    }
+  ]
+}

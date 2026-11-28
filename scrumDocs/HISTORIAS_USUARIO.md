@@ -1,6 +1,6 @@
 # Historias de Usuario -- mant_asc
 
-_Generado automaticamente el 2026-11-28T18:23:05.333Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-11-28T18:57:44.987Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -88,13 +88,13 @@ Como Empresa Conservadora (ECA) quiero ver carteles prominentes ante equipos Fue
 
 ## HU-11: HU-11: Avisos automáticos de fallas críticas al Firmante y a la ECA
 
-Como Secretaría quiero revisar y aprobar el aviso de una falla crítica (reparación urgente o equipo fuera de servicio) y que le llegue de inmediato al Firmante del edificio por el chat interno de la aplicación, y a la ECA por su Portal y por correo con el informe, para que actúen sin demora. Desde el 28/11/2026 la aplicación no usa WhatsApp: los avisos van por el chat interno (HU-19). La ECA no usa el chat (HU-19, criterio 7): la ECA recibe el aviso en su Portal ECA y por correo. Decisión y detalle: docs/decisiones/2026-11-28-retiro-de-whatsapp/README.md
+Como Secretaría quiero revisar y aprobar el aviso de una falla crítica (reparación urgente o equipo fuera de servicio) y que le llegue de inmediato al Firmante del edificio por el chat interno de la aplicación, y a la ECA por su Portal, por correo con el informe y por el chat interno, para que actúen sin demora. Desde el 28/11/2026 la aplicación no usa WhatsApp: los avisos van por el chat interno (HU-19). Desde el 28/11/2026 la ECA también entra al chat (HU-19 criterio 7 reescrito): la ECA recibe el aviso en su Portal ECA, por correo y por un mensaje privado del chat. Decisión y detalle: docs/decisiones/2026-11-28-retiro-de-whatsapp/README.md
 
 ### Criterios de Aceptacion
 
 1. Dado que el RT de calle consolida un informe con Alerta de Reparación Urgente o Fuera de Servicio, cuando el servidor lo procesa, entonces crea un aviso «Pendiente de revisión» en la bandeja de la Secretaría y todavía no sale ningún mensaje.
 2. Dado un aviso pendiente, cuando la Secretaría o el Administrador lo aprueba, entonces el Firmante del edificio recibe en el chat interno un mensaje con el edificio, el equipo, el detalle de la falla y el enlace al informe, y queda registrado quién aprobó y cuándo.
-3. Dado un aviso aprobado, cuando se envía, entonces la ECA lo recibe en su Portal ECA (alerta con acuse de recibo) y por correo con el PDF legal y el enlace; la ECA no usa el chat interno.
+3. Dado un aviso aprobado, cuando se envía, entonces la ECA lo recibe en su Portal ECA (alerta con acuse de recibo), por correo con el PDF legal y el enlace, y por un mensaje privado en el chat interno.
 4. Dado el enlace del aviso, cuando el Firmante o la ECA lo abre, entonces ve la fotografía de la falla y el informe técnico firmado sin pedir contraseña, hasta 7 días después del envío.
 5. Dado que el mensaje del chat o el correo no se pudo enviar, cuando la Secretaría mira la bandeja de avisos, entonces el aviso figura «Falló el envío» con el motivo y puede reintentarlo sin duplicar lo que ya salió.
 
@@ -186,14 +186,14 @@ Fuente: "Desarrollo lógico de app para Representante Técnico" (cliente) y resp
 
 ## HU-19: HU-19: Chat interno entre operarios e ingenieros para consultas y reportes
 
-Como operario en la calle o ingeniero a cargo, quiero tener un chat dentro de la aplicación para poder hablar en un grupo general o por privado, mandando fotos y enlaces, para resolver dudas y avisar rápido sobre cualquier problema en un ascensor.
+Como operario en la calle, ingeniero a cargo o empresa conservadora (ECA), quiero tener un chat dentro de la aplicación para poder hablar en un grupo general o por privado, mandando fotos y enlaces, para resolver dudas y avisar rápido sobre cualquier problema en un ascensor.
 
 ### Criterios de Aceptacion
 
-1. En el menú de la aplicación aparece la sección 'Chat' para operarios, ingenieros y administradores.
-2. El usuario puede elegir entre hablar en el grupo general (con todo el equipo) o abrir un chat privado con un operario o ingeniero específico.
+1. En el menú de la aplicación aparece la sección 'Chat' para operarios, ingenieros, administradores y, desde el 28/11/2026, para las empresas conservadoras (ECA), con los límites del criterio 7.
+2. El usuario puede elegir entre hablar en el grupo general (con todo el equipo) o abrir un chat privado con un operario o ingeniero específico. La ECA sólo tiene chats privados, no el grupo general.
 3. Se pueden enviar mensajes de texto comunes y enlaces web, los cuales se pueden abrir tocándolos directamente.
 4. Se pueden sacar o adjuntar fotos desde el teléfono para mostrar roturas, piezas o problemas del ascensor en el chat.
 5. El técnico puede elegir de una lista el edificio o ascensor donde está trabajando para que el mensaje aclare automáticamente la ubicación.
 6. Los mensajes quedan guardados con la hora, la fecha y el nombre de quién lo escribió, separando los mensajes propios de los recibidos.
-7. Las empresas conservadoras (ECA) y personas ajenas no tienen acceso a este chat interno.
+7. Las empresas conservadoras (ECA) entran al chat sólo en conversaciones privadas, nunca en el grupo general: una ECA habla con la Secretaría, el Administrador y los Firmantes y Técnicos de calle de los edificios en cuya terna figura su empresa, y ellos con ella. Nunca ve a otra ECA, ni sus mensajes, ni sus fotos. Las personas ajenas a la aplicación no tienen acceso a este chat interno.

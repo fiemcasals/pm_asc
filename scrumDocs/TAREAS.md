@@ -1,6 +1,6 @@
 # Tareas -- mant_asc
 
-_Generado automaticamente el 2026-11-28T18:23:06.993Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-11-28T18:57:46.641Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -762,13 +762,13 @@ Nota del 28/11/2026: la aplicación ya no usa WhatsApp; los avisos van por el ch
 
 ### RF-16: Los avisos aprobados por la Secretaría llegan al Firmante por el chat interno (Funcional)
 
-Hoy, al aprobar un aviso de falla crítica, salen un WhatsApp a la ECA, un WhatsApp al Firmante y un correo con el PDF legal a la ECA. El cliente quiere usar el chat interno de la aplicación (HU-19) y no WhatsApp. Esta Tarea pone el chat en lugar de los WhatsApp: al aprobar, la Secretaría (o el Administrador) le manda al Firmante del edificio un mensaje privado desde su propio usuario, con la etiqueta del edificio y del equipo que ya usa el chat (HU-19 RF-07), el detalle de la falla y el enlace al informe. La ECA queda fuera del chat (HU-19, criterio 7: las ECA y los ajenos no tienen acceso): sigue recibiendo el aviso en su Portal ECA (alerta con acuse, HU-10) y por correo con el PDF legal, que ya existen. El estado del aviso es «Enviado» cuando el mensaje del chat y el correo salieron y «Falló el envío» si alguno no, con el motivo y el reintento que ya existen. Es el reemplazo del canal; retirar el código de WhatsApp es la Tarea siguiente. Decisión y diseño: docs/decisiones/2026-11-28-retiro-de-whatsapp/README.md. A confirmar por el cliente: que la ECA reciba el aviso por Portal y correo y no por el chat.
+Hoy, al aprobar un aviso de falla crítica, salen un WhatsApp a la ECA, un WhatsApp al Firmante y un correo con el PDF legal a la ECA. El cliente quiere usar el chat interno de la aplicación (HU-19) y no WhatsApp. Esta Tarea pone el chat en lugar de los WhatsApp: al aprobar, la Secretaría (o el Administrador) le manda al Firmante del edificio un mensaje privado desde su propio usuario, con la etiqueta del edificio y del equipo que ya usa el chat (HU-19 RF-07), el detalle de la falla y el enlace al informe. Esta Tarea no toca a la ECA: sigue recibiendo el aviso en su Portal ECA (alerta con acuse, HU-10) y por correo con el PDF legal, que ya existen. Su mensaje por el chat es HU-11 RF-20: el 28/11/2026 el cliente decidió que la ECA entra al chat (HU-19 RF-12 y RF-13). El estado del aviso es «Enviado» cuando el mensaje del chat y el correo salieron y «Falló el envío» si alguno no, con el motivo y el reintento que ya existen. Es el reemplazo del canal; retirar el código de WhatsApp es la Tarea siguiente. Decisión y diseño: docs/decisiones/2026-11-28-retiro-de-whatsapp/README.md.
 
 **Condiciones de aprobación**
 
 1. Dado un aviso pendiente, cuando la Secretaría o el Administrador lo aprueba, entonces el Firmante del edificio recibe en el chat un mensaje privado de quien aprobó, con la etiqueta del edificio y del equipo, el detalle de la falla y el enlace al informe, y queda registrado quién aprobó y cuándo.
 2. Dado un edificio cuyo Firmante no tiene usuario en el chat, cuando se aprueba el aviso, entonces el aviso queda «Falló el envío» con el motivo escrito («el Firmante no tiene usuario en el chat»), el aviso no se pierde y la Secretaría puede reintentar cuando se corrija.
-3. Dado un aviso aprobado, cuando la ECA lo necesita, entonces lo recibe por su Portal ECA y por el correo con el PDF legal, como hasta ahora; ningún mensaje del aviso va a la ECA por el chat.
+3. Dado un aviso aprobado, cuando la ECA lo necesita, entonces lo recibe por su Portal ECA y por el correo con el PDF legal, como hasta ahora; esta Tarea no manda ningún mensaje del aviso a la ECA por el chat (eso es HU-11 RF-20).
 4. Dado un reintento de un aviso cuyo correo falló pero cuyo mensaje del chat ya salió, cuando la Secretaría reintenta, entonces no se manda de nuevo el mensaje del chat y el aviso pasa a «Enviado» si el correo sale.
 5. Dado el mensaje del chat, cuando el Firmante abre el enlace, entonces ve la foto de la falla y el informe firmado sin pedir contraseña, y el enlace vence a los 7 días del envío.
 6. Las pruebas de avisos y del chat siguen en verde y hay pruebas nuevas, unitarias, por HTTP y contra PostgreSQL real, de los criterios 1, 2 y 4.
@@ -780,34 +780,46 @@ La aplicación ya no usa WhatsApp (decisión del 28/11/2026, docs/decisiones/202
 **Condiciones de aprobación**
 
 1. Dado el servidor, cuando se piden las rutas /api/whatsapp/estado, /api/whatsapp/enviar-alerta, /api/whatsapp/trigger-alerta-critica y los webhooks de Meta y de Twilio, entonces responden 404 y la carpeta apps/api/src/whatsapp ya no existe.
-2. Dado un aviso que se aprueba, cuando se envía, entonces no se llama a ningún proveedor de WhatsApp: los canales del aviso son sólo el chat al Firmante y el correo a la ECA, y el tipo CanalAviso ya no tiene canales de WhatsApp (salvo el histórico del criterio 3).
+2. Dado un aviso que se aprueba, cuando se envía, entonces no se llama a ningún proveedor de WhatsApp: los canales del aviso son sólo el chat (al Firmante y a la ECA) y el correo a la ECA, y el tipo CanalAviso ya no tiene canales de WhatsApp (salvo el histórico del criterio 3).
 3. Dado un aviso guardado antes con envíos de WhatsApp, cuando se lo lee, se lo lista o se lo reintenta, entonces se lee igual y sus envíos viejos figuran con el canal histórico «whatsapp_retirado»; una migración de datos reescribe esos canales y elimina la tabla del historial de envíos de WhatsApp (whatsapp_envios), y una prueba con la base real lo comprueba.
 4. Dada la configuración, cuando se mira config.ts y .env.example, entonces no hay variables WHATSAPP_*, ni de Meta ni de Twilio; y si un .env viejo todavía las trae, la API arranca igual y las ignora, avisándolo una sola vez en el registro.
 5. Las pruebas propias de WhatsApp (whatsapp*.spec y e2e/int) se retiran junto con el código; el resto de las pruebas de la API (npm run verify y npm run test:int) sigue en verde, y apps/api no menciona WhatsApp salvo el canal histórico y la prueba de la migración.
 
 ### RF-18: [FIX] Retirar WhatsApp de las pantallas (Funcional)
 
-Las pantallas todavía hablan de WhatsApp: la bandeja de avisos de la Secretaría («WhatsApp activo», el estado de cada envío y el historial), el Portal ECA y las alertas críticas, el menú y los estilos. Esta Tarea las pone al día con el canal nuevo: por cada aviso se ve el estado del mensaje al Firmante por el chat y el del correo a la ECA, y los envíos viejos de WhatsApp se muestran como «WhatsApp (retirado)», sólo para leer. Se hace después de retirar WhatsApp de la API. Decisión: docs/decisiones/2026-11-28-retiro-de-whatsapp/README.md
+Las pantallas todavía hablan de WhatsApp: la bandeja de avisos de la Secretaría («WhatsApp activo», el estado de cada envío y el historial), el Portal ECA y las alertas críticas, el menú y los estilos. Esta Tarea las pone al día con el canal nuevo: por cada aviso se ve el estado del mensaje al Firmante por el chat, el del mensaje a la ECA por el chat y el del correo a la ECA, y los envíos viejos de WhatsApp se muestran como «WhatsApp (retirado)», sólo para leer. Se hace después de retirar WhatsApp de la API. Decisión: docs/decisiones/2026-11-28-retiro-de-whatsapp/README.md
 
 **Condiciones de aprobación**
 
-1. Dada la bandeja de avisos de la Secretaría, cuando se la abre, entonces cada aviso muestra el estado del mensaje al Firmante por el chat interno y el del correo a la ECA, y no aparece «WhatsApp activo» ni el estado ni el historial de envíos de WhatsApp.
+1. Dada la bandeja de avisos de la Secretaría, cuando se la abre, entonces cada aviso muestra el estado del mensaje al Firmante por el chat interno, el del mensaje a la ECA por el chat y el del correo a la ECA, y no aparece «WhatsApp activo» ni el estado ni el historial de envíos de WhatsApp.
 2. Dado un aviso con envíos viejos de WhatsApp, cuando se lo mira, entonces esos envíos figuran como «WhatsApp (retirado)», sin botón de reintento.
-3. Dado el Portal ECA y las alertas críticas, cuando se los mira, entonces ningún texto ni ícono nombra WhatsApp (donde decía que el aviso llegaba por WhatsApp, dice que llega por el Portal y por correo).
+3. Dado el Portal ECA y las alertas críticas, cuando se los mira, entonces ningún texto ni ícono nombra WhatsApp (donde decía que el aviso llegaba por WhatsApp, dice que llega por el Portal, por correo y por el chat).
 4. Dado el menú, el buscador y las hojas de estilo, cuando se revisan, entonces no ofrecen nada de WhatsApp ni quedan clases de WhatsApp sin uso.
 5. La web compila, sus pruebas siguen en verde y una prueba con Playwright, en un celular de 360 px, recorre la bandeja de avisos con un aviso nuevo y uno viejo, con capturas.
 
 ### RF-19: [FIX] Retirar WhatsApp de la documentación, la configuración y los datos de demo (Funcional)
 
-Después de retirar WhatsApp del servidor y de las pantallas, quedan menciones en la documentación (el manual de uso, el README, unos 40 documentos de entrega en docs/pruebas), en la configuración de ejemplo y en los scripts de demo. Esta Tarea las deja al día: lo que documentaba tareas que ya no existen se archiva (con un índice que explica por qué), lo que sigue vigente se corrige, y el manual de uso explica cómo llega un aviso ahora (chat interno al Firmante; Portal y correo a la ECA). Se hace al final. Decisión: docs/decisiones/2026-11-28-retiro-de-whatsapp/README.md
+Después de retirar WhatsApp del servidor y de las pantallas, quedan menciones en la documentación (el manual de uso, el README, unos 40 documentos de entrega en docs/pruebas), en la configuración de ejemplo y en los scripts de demo. Esta Tarea las deja al día: lo que documentaba tareas que ya no existen se archiva (con un índice que explica por qué), lo que sigue vigente se corrige, y el manual de uso explica cómo llega un aviso ahora (chat interno al Firmante; Portal, correo y chat interno a la ECA). Se hace al final. Decisión: docs/decisiones/2026-11-28-retiro-de-whatsapp/README.md
 
 **Condiciones de aprobación**
 
 1. Dado el repositorio, cuando se busca «whatsapp» sin distinguir mayúsculas, entonces sólo aparece en docs/archivo/whatsapp/ (lo archivado), en docs/decisiones/2026-11-28-retiro-de-whatsapp/ y en la migración que retira el historial.
 2. Dados los documentos de entrega, guías y scripts de docs/pruebas que describían tareas borradas, cuando se mira docs/pruebas, entonces están en docs/archivo/whatsapp/ con un README que dice qué eran y por qué se archivaron, y los que siguen vigentes (revisión de la Secretaría, enlace, persistencia de avisos, seguridad) ya no nombran WhatsApp.
-3. Dado el manual de uso, cuando se lee la parte de avisos de fallas críticas, entonces explica cómo llega un aviso al Firmante (chat interno) y a la ECA (Portal ECA y correo), con las pantallas actuales.
+3. Dado el manual de uso, cuando se lee la parte de avisos de fallas críticas, entonces explica cómo llega un aviso al Firmante (chat interno) y a la ECA (Portal ECA, correo y chat interno), con las pantallas actuales.
 4. Dados el README, .env.example y los scripts de demo (scripts/visual-run.mjs y los de datos de demo), cuando se los lee, entonces no piden credenciales ni números de WhatsApp.
 5. Los scripts de entrega que siguen vigentes corren sin errores después del cambio.
+
+### RF-20: El aviso aprobado también le llega a la ECA por un mensaje privado del chat (Funcional)
+
+Con la ECA dentro del chat (HU-19), el aviso de una falla crítica aprobado por la Secretaría le llega a la ECA, además de su Portal ECA (alerta con acuse) y del correo con el PDF legal, por un mensaje privado del chat desde quien aprobó, con la etiqueta del edificio y del equipo, el detalle de la falla y el enlace al informe, igual que al Firmante (HU-11 RF-16). Si la ECA no tiene usuario en el chat, el aviso no se pierde: sigue por Portal y correo, y el envío por el chat figura «Falló el envío» con el motivo. El aviso queda «Enviado» sólo cuando salieron el mensaje al Firmante, el mensaje a la ECA y el correo. Decisión: docs/decisiones/2026-11-28-eca-en-el-chat/README.md.
+
+**Condiciones de aprobación**
+
+1. Dado un aviso pendiente, cuando la Secretaría o el Administrador lo aprueba, entonces un usuario de la ECA del edificio recibe en el chat un mensaje privado de quien aprobó, con la etiqueta del edificio y del equipo, el detalle de la falla y el enlace al informe.
+2. Dado un edificio cuya ECA no tiene usuario en el chat, cuando se aprueba el aviso, entonces el envío por el chat a la ECA queda «Falló el envío» con el motivo escrito, el Portal ECA y el correo salen igual y la Secretaría puede reintentar sin duplicar lo que ya salió.
+3. Dado un reintento, cuando el mensaje a la ECA o al Firmante ya salió, entonces no se manda de nuevo.
+4. Dado el mensaje del chat a la ECA, cuando la ECA abre el enlace, entonces ve la foto de la falla y el informe firmado, y el enlace vence a los 7 días del envío, como el del Firmante.
+5. Las pruebas de avisos y del chat siguen en verde y hay pruebas nuevas, unitarias, por HTTP y contra PostgreSQL real, de los criterios 1 a 3.
 
 ## HU-12: HU-12: Interfaz NEO Linear, Sidebar Colapsable y Buscador Global Inline
 
@@ -1413,6 +1425,32 @@ chat-hilo.e2e-spec escribe 205 mensajes uno por uno por HTTP para pasar el lími
 2. Dada la máquina ocupada, cuando se corre la suite completa de la API con docs/decisiones/2026-11-28-pruebas-intermitentes/estres-suite-api.sh, entonces chat-hilo.e2e-spec no falla por «Exceeded timeout» (hoy fallan las dos pruebas de 205 mensajes).
 3. La prueba comprueba lo mismo que hoy: con más de 200 mensajes el hilo responde los 200 más nuevos y avisa en X-Hay-Anteriores que quedan anteriores, y con el id del más viejo trae los 5 anteriores y avisa que no quedan más; los mensajes se cargan con el repositorio y se leen por HTTP con la sesión de un usuario.
 4. No se sube ningún tope (jest.setTimeout, testTimeout) ni se agregan reintentos, y no se quita ninguna prueba: las que escriben por HTTP siguen en chat.e2e-spec y chat-validacion.e2e-spec.
+
+### RF-12: La ECA entra al chat: sólo conversaciones privadas con la Secretaría, el Administrador y la gente de sus edificios, nunca el grupo general ni otra ECA (Funcional)
+
+Desde el 28/11/2026 la ECA (Empresa Conservadora Aliada) entra al chat interno: decisión del cliente, que antes se lo prohibía el criterio 7 de HU-19. Esta Tarea es la parte del servidor y de la base de datos: el rol «eca» pasa a poder usar las rutas del chat, pero sólo en conversaciones privadas. Una ECA habla con la Secretaría, el Administrador y los Firmantes y Técnicos de calle de los edificios en cuya terna (HU-02) figura su empresa, y ellos con ella; no ve el grupo general (que habla de todos los edificios y de todas las ECA), ni a las personas de otra ECA, ni sus mensajes ni sus fotos. El aislamiento entre ECA (HU-15) vale también en el chat: se aplica en la API y en las políticas de la base (RLS) del chat. Diseño propuesto, a confirmar por el cliente: contactos de la ECA = Secretaría, Administrador y los de sus edificios; sin grupo general. Decisión y diseño: docs/decisiones/2026-11-28-eca-en-el-chat/README.md.
+
+**Condiciones de aprobación**
+
+1. Dado un usuario ECA con sesión, cuando pide los contactos del chat, entonces recibe a la Secretaría, el Administrador y los Firmantes y Técnicos de calle de los edificios en cuya terna figura su empresa, y a nadie más (ni usuarios de otra ECA, ni Firmantes o Técnicos de edificios que no son suyos).
+2. Dado un usuario ECA, cuando pide el grupo general o escribe en él, entonces recibe 403 y no ve ni un mensaje del grupo.
+3. Dada una ECA y uno de sus contactos, cuando se escriben en privado, entonces la conversación anda en los dos sentidos (texto, enlaces y foto con las reglas de HU-19 RF-05, no leídos y avisos como los demás); y si le escribe a alguien que no es su contacto, entonces recibe 400 con el motivo y no se guarda nada.
+4. Dado un Firmante, un Técnico de calle, la Secretaría o el Administrador, cuando piden sus contactos, entonces ven a los usuarios de la ECA de la terna de sus edificios (la Secretaría y el Administrador, a todos) y pueden escribirles en privado, y no ven a usuarios de ECA ajenas a sus edificios.
+5. Dada la foto de una conversación privada con una ECA, cuando la pide un tercero (otra ECA o un Firmante ajeno) o no hay sesión, entonces responde 404 o 401, como en HU-19 RF-05.
+6. Dadas las políticas de la base, cuando se consulta como un usuario ECA con la conexión de la aplicación, entonces sólo se ven los mensajes donde es emisor o destinatario y ninguno del grupo general; una prueba contra PostgreSQL real con dos ECA lo comprueba.
+7. Las pruebas de HU-19 y HU-15 siguen en verde y hay pruebas nuevas, unitarias, por HTTP con roles reales y contra PostgreSQL real, de los criterios 1 a 6, con dos ECA y un edificio de cada una.
+
+### RF-13: La ECA ve el Chat en su Portal: sus conversaciones privadas, sin grupo general (Funcional)
+
+Pantalla de la Tarea anterior (HU-19, la ECA en el chat): el usuario ECA ve la sección «Chat» en el menú, con la lista de sus contactos (Secretaría, Administrador y la gente de sus edificios) y sus conversaciones privadas, con texto, enlaces, fotos, no leídos y avisos como el resto del equipo; no tiene «Grupo General» y el selector de edificio sólo ofrece los de su empresa. Los demás roles ven a las ECA entre sus contactos con un rótulo que dice que es de una conservadora y de cuál. Mismo diseño que el chat actual: cambia a quién se le muestra. Decisión y diseño: docs/decisiones/2026-11-28-eca-en-el-chat/README.md.
+
+**Condiciones de aprobación**
+
+1. Dado un usuario ECA, cuando entra a la aplicación, entonces el menú tiene «Chat» y la pantalla muestra sus contactos y sus conversaciones privadas, y no aparece «Grupo General».
+2. Dado un usuario ECA, cuando escribe, adjunta una foto o abre una foto, entonces anda igual que para el resto del equipo (HU-19 RF-05 y RF-06): foto reducida, aviso de envío fallido y estado de la conexión.
+3. Dado un Firmante, un Técnico, la Secretaría o el Administrador, cuando abre sus contactos, entonces ve a los usuarios de ECA que le corresponden con el rótulo «ECA · nombre de la empresa», distinguidos de los internos.
+4. Dado el selector de edificio, cuando lo usa una ECA, entonces ofrece sólo los edificios de su empresa.
+5. La web compila, sus pruebas siguen en verde y una prueba con Playwright, en un celular de 360 px, con una ECA y un Firmante conversando (texto y foto) y una segunda ECA que no ve nada de eso, con capturas.
 
 ## RO-01: RO-01: Setup del proyecto y entorno de desarrollo verificable
 

@@ -1,7 +1,13 @@
+import type { Rol } from '../auth/auth.types';
+
 /** Aviso de una falla crítica a la ECA y al Firmante: nada sale hasta que la Secretaría lo aprueba (HU-11 RF-05). */
 export type EstadoAviso = 'Pendiente de revisión' | 'Enviado' | 'Falló el envío';
 
-export type CanalAviso = 'whatsapp_eca' | 'whatsapp_firmante' | 'email_eca';
+/**
+ * Por dónde sale un aviso. Desde HU-11 RF-16 el Firmante lo recibe por el chat interno (`chat_firmante`) y la ECA por correo (`email_eca`) y por su
+ * Portal. Los dos canales de WhatsApp ya no se usan: quedan sólo para leer los envíos viejos (la tarea siguiente los retira).
+ */
+export type CanalAviso = 'chat_firmante' | 'whatsapp_eca' | 'whatsapp_firmante' | 'email_eca';
 
 export interface EnvioAviso {
   canal: CanalAviso;
@@ -11,8 +17,10 @@ export interface EnvioAviso {
   estado: string;
   motivo?: string;
   fecha: string;
-  /** Id del mensaje que devolvió el proveedor de WhatsApp (wamid o SM): con él se sigue el estado real del envío (HU-11 RF-14). */
+  /** Id del mensaje que devolvió el proveedor de WhatsApp (wamid o SM): con él se sigue el estado real del envío (HU-11 RF-14). Sólo en los envíos viejos. */
   idMensaje?: string;
+  /** Id del mensaje privado del chat con el que le llegó el aviso al Firmante (canal `chat_firmante`). */
+  mensajeChatId?: string;
   /** Cuándo el proveedor informó que este envío, ya aceptado, no se entregó (HU-11 RF-14). */
   falloInformadoEn?: string;
   /** Archivo PDF legal adjunto cuando el canal es `email_eca`. */
@@ -52,19 +60,29 @@ export interface AvisoFalla {
   aprobadoEn: string | null;
   /** Hasta cuándo sirve el enlace del informe que va en el aviso (7 días desde el envío); null mientras no se envió (HU-11 RF-06). */
   enlaceVenceEn: string | null;
-  /** El enlace del informe que viaja en el aviso; sólo lo ven la Secretaría y el Administrador (si el WhatsApp falla se puede mandar a mano). */
+  /** El enlace del informe que viaja en el aviso; sólo lo ven la Secretaría y el Administrador (si un envío falla se puede mandar a mano). */
   enlace: string | null;
   /** Constancia formal del envío del PDF legal MAICON S.R.L. por email a la ECA (HU-06 RF-02). */
   constanciaEmailLegal: ConstanciaEmailLegal | null;
-  /** Cada envío intentado al aprobar (WhatsApp a la ECA y al Firmante, y el correo a la ECA). */
+  /** Cada envío intentado al aprobar (el mensaje del chat al Firmante y el correo a la ECA; los de WhatsApp son de antes de HU-11 RF-16). */
   envios: EnvioAviso[];
 }
 
 /** Destinos que se pueden indicar al aprobar; sin ellos se usan los provisorios (todavía no hay agenda de contactos por ECA). */
 export interface DestinosAviso {
+  /** Ya no se usa: el aviso al Firmante va por el chat (HU-11 RF-16). Se acepta y se ignora para no romper a quien todavía lo manda. */
   telefonoEca?: string;
+  /** Ya no se usa: el aviso al Firmante va por el chat (HU-11 RF-16). Se acepta y se ignora para no romper a quien todavía lo manda. */
   telefonoFirmante?: string;
   emailEca?: string;
+}
+
+/** Quién aprueba el aviso: con su `id` y `rol` el mensaje del chat sale a su nombre; sin ellos se lo busca por su usuario. */
+export interface QuienAprueba {
+  usuario: string;
+  id?: string;
+  rol?: Rol;
+  eca?: string | null;
 }
 
 export const DESTINOS_PROVISORIOS = {

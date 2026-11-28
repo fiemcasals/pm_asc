@@ -1,6 +1,6 @@
 # Grafo de Dependencias -- mant_asc
 
-_Generado automaticamente el 2026-11-28T18:23:08.317Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-11-28T18:57:47.802Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ```mermaid
 graph TD
@@ -95,6 +95,7 @@ graph TD
     REQ_1795872287077["RF-17: [FIX] Retirar el envío por WhatsApp de la API"]
     REQ_1795872287159["RF-18: [FIX] Retirar WhatsApp de las pantallas"]
     REQ_1795872287233["RF-19: [FIX] Retirar WhatsApp de la documentación, la configuración y los datos de demo"]
+    REQ_1795892264624["RF-20: El aviso aprobado también le llega a la ECA por un mensaje privado del chat"]
   end
   subgraph US_1794486885074["HU-12: HU-12: Interfaz NEO Linear, Sidebar Colapsable y Buscador Global Inline"]
     REQ_1794486918351["RF-01: Shell Visual NEO Linear (Dark/Light), Sidebar Colapsable, Cobertura Neón y Buscador Global Inline"]
@@ -161,6 +162,8 @@ graph TD
     REQ_1795778247270["RF-09: El chat marca lo que no leíste: contador por conversación, en el menú y en el título de la pestaña"]
     REQ_1795778247416["RF-10: Avisos del navegador cuando llega un mensaje nuevo del chat"]
     REQ_1795876195557["RF-11: [FIX] chat-hilo.e2e-spec carga los 205 mensajes directo en el repositorio y no se pasa del tope con la máquina ocupada"]
+    REQ_1795892264215["RF-12: La ECA entra al chat: sólo conversaciones privadas con la Secretaría, el Administrador y la gente de sus edificios, nunca el grupo general ni otra ECA"]
+    REQ_1795892264438["RF-13: La ECA ve el Chat en su Portal: sus conversaciones privadas, sin grupo general"]
   end
   REQ_1791560828605 --> REQ_1791909582859
   REQ_1791909582859 --> REQ_1791910394885
@@ -236,9 +239,12 @@ graph TD
   REQ_1794493274385 --> REQ_1795263642081
   REQ_1795778246963 --> REQ_1795872286993
   REQ_1795872286993 --> REQ_1795872287077
+  REQ_1795892264624 --> REQ_1795872287077
   REQ_1795872287077 --> REQ_1795872287159
   REQ_1795872287077 --> REQ_1795872287233
   REQ_1795872287159 --> REQ_1795872287233
+  REQ_1795872286993 --> REQ_1795892264624
+  REQ_1795892264215 --> REQ_1795892264624
   REQ_1794486918351 --> REQ_1794488168014
   REQ_1791560828605 --> REQ_1794493998753
   REQ_1794493998753 --> REQ_1794493998996
@@ -289,4 +295,6 @@ graph TD
   REQ_1795778246174 --> REQ_1795778247270
   REQ_1795778246351 --> REQ_1795778247270
   REQ_1795778247270 --> REQ_1795778247416
+  REQ_1795778246963 --> REQ_1795892264215
+  REQ_1795892264215 --> REQ_1795892264438
 ```

@@ -5,7 +5,8 @@ import { InMemoryUsuariosRepository } from '../src/auth/usuarios.repository';
 import { WhatsAppConnectorService } from '../src/whatsapp/whatsapp-connector.service';
 import { createTestApp, InMemoryConsorciosRepository, MailerDePrueba } from './create-test-app';
 import { textoDelPdf } from './pdf-extraer-texto';
-import { crearSesiones, NombreSesion } from './sesiones-e2e';
+import { crearSesiones, NombreSesion, USUARIO_DE } from './sesiones-e2e';
+import { mensajesDelAvisoAlFirmante, prepararChatDeAvisos } from './avisos-chat-e2e';
 
 const BASE_ENV = {
   AUTH_JWT_SECRET: 'secreto-e2e-pdf-legal-maicon-123456',
@@ -23,15 +24,19 @@ describe('HU-06 RF-02 · Generación de PDF Legal MAICON S.R.L. y envío por ema
   let whatsapp: WhatsAppConnectorService;
   let sesiones: Record<NombreSesion, string>;
   let waEnviados: number;
+  let usuariosDelApp: InMemoryUsuariosRepository;
+  let firmanteId: string;
 
   beforeAll(async () => {
     consorciosRepo = new InMemoryConsorciosRepository();
     const usuarios = new InMemoryUsuariosRepository();
+    usuariosDelApp = usuarios;
     const res = await createTestApp(BASE_ENV, undefined, consorciosRepo, undefined, { usuarios });
     app = res.app;
     mailer = app.get(Mailer) as unknown as MailerDePrueba;
     whatsapp = app.get(WhatsAppConnectorService);
     sesiones = await crearSesiones(app, usuarios);
+    firmanteId = (await prepararChatDeAvisos(app)).id; // HU-11 RF-16: el aviso le llega al Firmante por el chat
   });
 
   afterAll(async () => {
@@ -159,7 +164,7 @@ describe('HU-06 RF-02 · Generación de PDF Legal MAICON S.R.L. y envío por ema
     expect(correo.adjuntos![0].content.subarray(0, 5).toString('ascii')).toBe('%PDF-');
   });
 
-  it('Criterio 4: si el envío del email falla, queda registrado como "Envío fallido" con el motivo y se puede reintentar sin duplicar WhatsApp', async () => {
+  it('Criterio 4: si el envío del email falla, queda registrado como "Envío fallido" con el motivo y se puede reintentar sin duplicar el mensaje del chat al Firmante', async () => {
     const informeId = await registrarFallaCritica();
     mailer.errorAlEnviar = new Error('SMTP 550 Mailbox unavailable');
 
@@ -181,7 +186,12 @@ describe('HU-06 RF-02 · Generación de PDF Legal MAICON S.R.L. y envío por ema
       estado: 'Envío fallido',
       motivo: 'SMTP 550 Mailbox unavailable',
     });
-    expect(waEnviados).toBe(2);
+    const secretariaId = (await usuariosDelApp.buscarPorUsuario(USUARIO_DE.secretaria))!.id;
+    const idMensaje = fallo.body.envios.find((e: { canal: string }) => e.canal === 'chat_firmante').mensajeChatId as string;
+    const delAviso = async () => (await mensajesDelAvisoAlFirmante(app, firmanteId, secretariaId)).filter((m) => m.id === idMensaje);
+    expect(fallo.body.envios.find((e: { canal: string }) => e.canal === 'chat_firmante')).toMatchObject({ ok: true });
+    expect(await delAviso()).toHaveLength(1); // el Firmante ya recibió el aviso por el chat
+    expect(waEnviados).toBe(0); // y no sale ningún WhatsApp
 
     // Recuperar SMTP y reintentar el envío de correo
     mailer.errorAlEnviar = null;
@@ -199,6 +209,8 @@ describe('HU-06 RF-02 · Generación de PDF Legal MAICON S.R.L. y envío por ema
     });
     expect(mailer.enviados).toHaveLength(1);
     expect(mailer.enviados[0].adjuntos![0].content.subarray(0, 5).toString('ascii')).toBe('%PDF-');
-    expect(waEnviados).toBe(2); // Los WhatsApp NO se reenviaron
+    expect(await delAviso()).toHaveLength(1); // el mensaje del chat NO se reenvió
+    expect(reintento.body.envios.filter((e: { canal: string }) => e.canal === 'chat_firmante')).toHaveLength(1);
+    expect(waEnviados).toBe(0);
   });
 });

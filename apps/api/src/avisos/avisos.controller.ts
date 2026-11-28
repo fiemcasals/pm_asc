@@ -32,10 +32,13 @@ export class AvisosController {
     res.send(pdf.buffer);
   }
 
-  /** «Aprobar y enviar»: WhatsApp a la ECA y al Firmante y correo con PDF legal a la ECA, a nombre de quien aprueba. */
+  /**
+   * «Aprobar y enviar»: mensaje privado del chat al Firmante, a nombre de quien aprueba, y correo con PDF legal a la ECA (HU-11 RF-16).
+   * Si algo no salió el aviso queda «Falló el envío» con el motivo; volver a aprobarlo manda sólo lo que no salió.
+   */
   @Post(':id/aprobar')
   aprobar(@Param('id') id: string, @Body() destinos: DestinosAviso, @UsuarioActual() usuario: UsuarioAutenticado): Promise<AvisoFalla> {
-    return this.service.aprobar(id, { usuario: usuario.usuario }, destinos ?? {});
+    return this.service.aprobar(id, { usuario: usuario.usuario, id: usuario.id, rol: usuario.rol, eca: usuario.eca }, destinos ?? {});
   }
 
   /** Reintenta únicamente el envío del email legal con PDF a la ECA cuando el envío anterior falló (HU-06 RF-02). */

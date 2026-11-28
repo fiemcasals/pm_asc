@@ -4,7 +4,9 @@ import request from 'supertest';
 import { Rol } from '../src/auth/auth.types';
 import { InMemoryUsuariosRepository } from '../src/auth/usuarios.repository';
 import { Mailer } from '../src/auth/mailer';
+import { ChatRepository, InMemoryChatRepository } from '../src/chat/chat.repository';
 import { WhatsAppConnectorService } from '../src/whatsapp/whatsapp-connector.service';
+import { enlaceDelAviso, mensajesDelAvisoAlFirmante, prepararChatDeAvisos } from './avisos-chat-e2e';
 import { createTestApp, MailerDePrueba } from './create-test-app';
 
 // HU-11 RF-05 por HTTP, con roles reales: ningún aviso sale hasta que la Secretaría lo aprueba.
@@ -16,10 +18,13 @@ describe('Avisos de falla crítica con revisión de la Secretaría (HU-11 RF-05)
   let whatsapp: WhatsAppConnectorService;
   let correo: MailerDePrueba;
   let enviados: { to: string; text: string }[];
+  let firmanteId: string;
+  let secretariaId: string;
+  const usuariosDelApp = new InMemoryUsuariosRepository();
   const tokens: Record<string, string> = {};
 
   beforeAll(async () => {
-    const usuarios = new InMemoryUsuariosRepository();
+    const usuarios = usuariosDelApp;
     ({ app } = await createTestApp({ NODE_ENV: 'development' }, undefined, undefined, undefined, { usuarios }));
     whatsapp = app.get(WhatsAppConnectorService);
     correo = app.get(Mailer) as unknown as MailerDePrueba;
@@ -29,6 +34,9 @@ describe('Avisos de falla crítica con revisión de la Secretaría (HU-11 RF-05)
       await usuarios.crear({ usuario, nombre: usuario, rol, passwordHash: hash, eca: rol === 'eca' ? 'ECA-E2E' : null });
       tokens[usuario] = (await request(app.getHttpServer()).post('/api/auth/login').send({ usuario, password: PASSWORD })).body.accessToken;
     }
+    // HU-11 RF-16: el Firmante («gonza») recibe el aviso por el chat
+    firmanteId = (await prepararChatDeAvisos(app)).id;
+    secretariaId = (await usuarios.buscarPorUsuario('secretaria'))!.id;
   });
   afterAll(async () => {
     await app?.close();
@@ -64,21 +72,24 @@ describe('Avisos de falla crítica con revisión de la Secretaría (HU-11 RF-05)
     });
   });
 
-  it('criterio 2 y 4: al aprobar se mandan el WhatsApp a la ECA y al Firmante y el correo a la ECA; pasa a «Enviado» y queda quién aprobó y cuándo', async () => {
+  it('criterio 2 y 4: al aprobar el Firmante recibe el aviso por el chat y la ECA el correo; no sale ningún WhatsApp; pasa a «Enviado» y queda quién aprobó y cuándo', async () => {
     const id = await informar();
+    const antes = (await mensajesDelAvisoAlFirmante(app, firmanteId, secretariaId)).length;
 
-    const res = await con('secretaria').aprobar(id, { telefonoEca: '+5491100000001', telefonoFirmante: '+5491100000002', emailEca: 'eca@test.com' });
+    const res = await con('secretaria').aprobar(id, { emailEca: 'eca@test.com' });
 
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject({ estado: 'Enviado', aprobadoPor: 'secretaria' });
     expect(Number.isNaN(Date.parse(res.body.aprobadoEn))).toBe(false);
-    expect(res.body.envios.map((e: { canal: string }) => e.canal)).toEqual(['whatsapp_eca', 'whatsapp_firmante', 'email_eca']);
+    expect(res.body.envios.map((e: { canal: string }) => e.canal)).toEqual(['chat_firmante', 'email_eca']);
     expect(correo.enviados.at(-1)).toMatchObject({ a: 'eca@test.com', asunto: expect.stringContaining('Falla crítica'), texto: expect.stringContaining('/api/informe-aviso/') });
-    expect(enviados.map((m) => m.to)).toEqual(['+5491100000001', '+5491100000002']);
-    expect(enviados[0].text).toMatch(/\/api\/informe-aviso\/[A-Za-z0-9_-]{43}/); // el enlace del aviso, con token aleatorio
-    const historial = whatsapp.getHistorialEnvios(id);
-    expect(historial).toHaveLength(2);
-    expect(historial.every((h) => h.aprobadoPor === 'secretaria' && !!h.aprobadoEn)).toBe(true);
+    expect(enviados).toEqual([]); // ningún WhatsApp
+    expect(whatsapp.getHistorialEnvios(id)).toEqual([]);
+    const mensajes = (await mensajesDelAvisoAlFirmante(app, firmanteId, secretariaId)).slice(antes);
+    expect(mensajes).toHaveLength(1);
+    expect(mensajes[0]).toMatchObject({ emisorId: secretariaId, tipoSala: 'directo', destinatarioId: firmanteId, id: res.body.envios[0].mensajeChatId }); // a nombre de quien aprobó
+    expect(enlaceDelAviso(mensajes[0].contenido)).toMatch(/\/api\/informe-aviso\/[A-Za-z0-9_-]{43}$/); // el enlace del aviso, con token aleatorio
+    expect(mensajes[0].contenido).toContain('M1');
     expect((await con('secretaria').lista('Pendiente de revisión')).body.some((a: { alertaId: string }) => a.alertaId === id)).toBe(false);
   });
 
@@ -98,35 +109,37 @@ describe('Avisos de falla crítica con revisión de la Secretaría (HU-11 RF-05)
 
   it('un aviso aprobado no se aprueba de nuevo (409)', async () => {
     const id = await informar();
+    const antes = (await mensajesDelAvisoAlFirmante(app, firmanteId, secretariaId)).length;
     await con('secretaria').aprobar(id);
 
     expect((await con('secretaria').aprobar(id)).status).toBe(409);
-    expect(enviados).toHaveLength(2);
+    expect(enviados).toEqual([]); // ningún WhatsApp
+    expect((await mensajesDelAvisoAlFirmante(app, firmanteId, secretariaId)).length - antes).toBe(1); // y el aviso no se manda de nuevo por el chat
   });
 
-  it('si el WhatsApp del Firmante falla el aviso queda «Falló el envío», conserva quién aprobó y al reintentar sólo se manda lo que no salió', async () => {
+  it('si el Firmante no puede recibir el mensaje del chat el aviso queda «Falló el envío», conserva quién aprobó y al reintentar sólo se manda lo que no salió', async () => {
     const id = await informar();
-    whatsapp.setTransport({
-      postMessage: async (_u, p) => {
-        const msg = p as { to: string; text: string };
-        if (msg.to === '+5491100000002') throw new Error('Proveedor caído');
-        enviados.push(msg);
-        return { status: 200 };
-      },
-    });
+    const antesSec = (await mensajesDelAvisoAlFirmante(app, firmanteId, secretariaId)).length;
+    // El Firmante deja de ser un contacto del chat (por ejemplo, su usuario se dio de baja)
+    const chat = app.get(ChatRepository) as InMemoryChatRepository;
+    chat.setContactos((await chat.listarContactos('nadie')).filter((c) => c.id !== firmanteId));
 
-    const falla = await con('secretaria').aprobar(id, { telefonoEca: '+5491100000001', telefonoFirmante: '+5491100000002' });
+    const falla = await con('secretaria').aprobar(id, { emailEca: 'eca@test.com' });
     expect(falla.body).toMatchObject({ estado: 'Falló el envío', aprobadoPor: 'secretaria' });
-    expect(falla.body.envios.find((e: { canal: string }) => e.canal === 'whatsapp_eca').ok).toBe(true);
-    expect(falla.body.envios.find((e: { canal: string }) => e.canal === 'whatsapp_firmante').ok).toBe(false);
-    expect(enviados.map((m) => m.to)).toEqual(['+5491100000001']);
+    expect(falla.body.envios.find((e: { canal: string }) => e.canal === 'chat_firmante')).toMatchObject({ ok: false, motivo: expect.stringContaining('contacto del chat') });
+    expect(falla.body.envios.find((e: { canal: string }) => e.canal === 'email_eca').ok).toBe(true);
+    expect((await mensajesDelAvisoAlFirmante(app, firmanteId, secretariaId)).length).toBe(antesSec); // no salió ningún mensaje
+    const correosAntes = correo.enviados.length;
 
-    whatsapp.setTransport({ postMessage: async (_u, p) => { enviados.push(p as { to: string; text: string }); return { status: 200 }; } });
-    const ok = await con('administrador').aprobar(id, { telefonoEca: '+5491100000001', telefonoFirmante: '+5491100000002' });
+    await prepararChatDeAvisos(app); // se corrige: el Firmante vuelve a ser contacto
+    const ok = await con('administrador').aprobar(id, { emailEca: 'eca@test.com' });
 
     expect(ok.body.estado).toBe('Enviado');
     expect(ok.body.aprobadoPor).toBe('secretaria'); // la primera aprobación se conserva
-    expect(enviados.map((m) => m.to)).toEqual(['+5491100000001', '+5491100000002']); // la ECA no recibe el aviso dos veces
+    expect(correo.enviados).toHaveLength(correosAntes); // la ECA no recibe el correo dos veces
+    const mensajes = await mensajesDelAvisoAlFirmante(app, firmanteId, (await usuariosDelApp.buscarPorUsuario('administrador'))!.id);
+    expect(mensajes.filter((m) => m.id === ok.body.envios.find((e: { canal: string; ok: boolean }) => e.canal === 'chat_firmante' && e.ok).mensajeChatId)).toHaveLength(1); // el mensaje sale una sola vez, a nombre de quien reintentó
+    expect(enviados).toEqual([]); // ningún WhatsApp
   });
 
   it('criterio 3: el disparo de un aviso no aprobado responde 409 con el motivo y no manda nada', async () => {

@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-11-30T14:02:58.970Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-11-30T14:32:05.062Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -49,7 +49,7 @@ Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indi
 | 41 | RF-09 | El chat marca lo que no leíste: contador por conversación, en el menú y en el título de la pestaña | HU-19 | — | — | tested ✓ | dev-ma-2 | RF-02, RF-03 | — |
 | 42 | RF-16 | Los avisos aprobados por la Secretaría llegan al Firmante por el chat interno | HU-11 | — | — | tested ✓ | germanG | RF-07 | — |
 | 43 | RF-12 | La ECA entra al chat: sólo conversaciones privadas con la Secretaría, el Administrador y la gente de sus edificios, nunca el grupo general ni otra ECA | HU-19 | — | — | tested ✓ | germanG | RF-07 | — |
-| 44 | RF-09 | [FIX] Las alertas dejan de llevar la foto adentro: el remito, el aviso y el backoffice la piden por la ruta | HU-10 | — | — | Hacer | germanG | RF-12 | — |
+| 44 | RF-09 | [FIX] Las alertas dejan de llevar la foto adentro: el remito, el aviso y el backoffice la piden por la ruta | HU-10 | — | — | Hacer | dev-ma-2 | RF-12 | — |
 | 45 | RF-02 | UI de Secretaría: Carga y Ficha de Edificios y Máquinas | HU-01 | — | — | tested ✓ | gonza | RF-01 | — |
 | 46 | RF-01 | API de Asignación Tripartita de Roles por Edificio | HU-02 | — | — | tested ✓ | germanG | RF-01 | — |
 | 47 | RNF-01 | Rechazar con 400 los textos que la base no puede guardar (carácter NUL) | HU-01 | — | — | tested ✓ | germanG | RF-01 | — |

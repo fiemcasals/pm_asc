@@ -1,4 +1,4 @@
-import { ConflictException, Inject, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
+import { ConflictException, forwardRef, Inject, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { Subscription } from 'rxjs';
 import { AvisosRepository } from './avisos.repository';
@@ -15,6 +15,7 @@ import { UsuarioAutenticado } from '../auth/auth.types';
 import { UsuariosRepository } from '../auth/usuarios.repository';
 import { ChatService } from '../chat/chat.service';
 import { LIMITE_CONTENIDO, LIMITE_MAQUINA } from '../chat/chat.types';
+import { FOTO_DATA_URL, ParadasService } from '../paradas/paradas.service';
 import { AvisoFalla, CanalAviso, DESTINOS_PROVISORIOS, DestinosAviso, EnvioAviso, QuienAprueba, VENCIMIENTO_ENLACE_MS } from './avisos.types';
 
 const TOKEN_VALIDO = /^[A-Za-z0-9_-]{43}$/;
@@ -25,6 +26,8 @@ interface Interno {
   token?: string;
   /** Cuándo se emitió el enlace (se renueva en cada intento de envío). */
   emitidoEn?: number;
+  /** Foto binaria para servir en /:token/foto (HU-10 RF-09). */
+  foto?: { tipo: string; datos: Buffer };
 }
 
 /**
@@ -59,6 +62,7 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
     /** El chat interno (HU-19) y los usuarios: por ahí le llega el aviso al Firmante (HU-11 RF-16). */
     @Optional() private readonly chat?: ChatService,
     @Optional() private readonly usuarios?: UsuariosRepository,
+    @Optional() @Inject(forwardRef(() => ParadasService)) private readonly paradas?: ParadasService,
   ) {
     this.appUrl = config?.appUrl ?? 'http://localhost:8050';
     this.pdfService = pdfLegal ?? new PdfLegalFallaService();
@@ -134,6 +138,12 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
     };
     this.avisos.set(e.informeId, aviso);
     const informe = this.fallas.obtenerInforme(e.informeId);
+    let fotoBinaria: { tipo: string; datos: Buffer } | undefined;
+    const dataUrl = (informe.fotografias ?? []).find((f) => FOTO_DATA_URL.test(f));
+    if (dataUrl) {
+      const m = FOTO_DATA_URL.exec(dataUrl);
+      if (m) fotoBinaria = { tipo: m[1], datos: Buffer.from(m[2], 'base64') };
+    }
     this.internos.set(e.informeId, {
       vista: {
         titulo: 'Falla crítica reportada',
@@ -146,6 +156,7 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
         observaciones: informe.observaciones,
         fotografias: informe.fotografias,
       },
+      ...(fotoBinaria ? { foto: fotoBinaria } : {}),
     });
     this.guardar(e.informeId);
     return aviso;
@@ -178,6 +189,11 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
       envios: [],
     };
     this.avisos.set(alerta.id, aviso);
+    let fotoBinaria = this.paradas?.obtenerFotoPorAlerta(alerta.id);
+    if (!fotoBinaria && alerta.fotografiaCabinaTrabada && FOTO_DATA_URL.test(alerta.fotografiaCabinaTrabada)) {
+      const m = FOTO_DATA_URL.exec(alerta.fotografiaCabinaTrabada);
+      if (m) fotoBinaria = { tipo: m[1], datos: Buffer.from(m[2], 'base64') };
+    }
     this.internos.set(alerta.id, {
       vista: {
         titulo: alerta.titulo,
@@ -190,6 +206,7 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
         observaciones: '',
         fotografias: alerta.fotografiaCabinaTrabada ? [alerta.fotografiaCabinaTrabada] : [],
       },
+      ...(fotoBinaria ? { foto: fotoBinaria } : {}),
     });
     this.guardar(alerta.id);
     return aviso;
@@ -203,9 +220,54 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
     if (typeof token !== 'string' || !TOKEN_VALIDO.test(token)) return { resultado: 'inexistente' };
     const alertaId = this.porToken.get(token);
     const interno = alertaId ? this.internos.get(alertaId) : undefined;
-    if (!interno || interno.token !== token || interno.emitidoEn === undefined) return { resultado: 'inexistente' };
+    if (!alertaId || !interno || interno.token !== token || interno.emitidoEn === undefined) return { resultado: 'inexistente' };
     if (Date.now() - interno.emitidoEn > VENCIMIENTO_ENLACE_MS) return { resultado: 'vencido' };
-    return { resultado: 'ok', vista: structuredClone(interno.vista) };
+    const vista = structuredClone(interno.vista);
+    const rutaFoto = `/api/informe-aviso/${token}/foto`;
+    if (this.tieneFotoParaToken(alertaId, interno)) {
+      vista.fotografias = [rutaFoto, ...vista.fotografias.filter((f) => !FOTO_DATA_URL.test(f) && f !== rutaFoto)];
+    }
+    return { resultado: 'ok', vista };
+  }
+
+  /**
+   * HU-10 RF-09: sirve la foto del informe del aviso de falla crítica sin sesión mientras el token sea válido.
+   * Si el token está vencido devuelve 'vencido' (410); si no existe o no tiene foto devuelve 'inexistente' (404).
+   */
+  fotoPorToken(token: string): { resultado: 'ok'; tipo: string; datos: Buffer } | { resultado: 'vencido' } | { resultado: 'inexistente' } {
+    if (typeof token !== 'string' || !TOKEN_VALIDO.test(token)) return { resultado: 'inexistente' };
+    const alertaId = this.porToken.get(token);
+    const interno = alertaId ? this.internos.get(alertaId) : undefined;
+    if (!alertaId || !interno || interno.token !== token || interno.emitidoEn === undefined) return { resultado: 'inexistente' };
+    if (Date.now() - interno.emitidoEn > VENCIMIENTO_ENLACE_MS) return { resultado: 'vencido' };
+
+    if (interno.foto) {
+      return { resultado: 'ok', tipo: interno.foto.tipo, datos: interno.foto.datos };
+    }
+    if (this.paradas) {
+      const p = this.paradas.obtenerFotoPorAlerta(alertaId);
+      if (p) {
+        interno.foto = p;
+        return { resultado: 'ok', tipo: p.tipo, datos: p.datos };
+      }
+    }
+    const dataUrl = interno.vista.fotografias.find((f) => FOTO_DATA_URL.test(f));
+    if (dataUrl) {
+      const m = FOTO_DATA_URL.exec(dataUrl);
+      if (m) {
+        const bin = { tipo: m[1], datos: Buffer.from(m[2], 'base64') };
+        interno.foto = bin;
+        return { resultado: 'ok', tipo: bin.tipo, datos: bin.datos };
+      }
+    }
+    return { resultado: 'inexistente' };
+  }
+
+  private tieneFotoParaToken(alertaId: string, interno?: Interno): boolean {
+    if (interno?.foto) return true;
+    if (this.paradas?.obtenerFotoUrlPorAlerta(alertaId)) return true;
+    if (interno?.vista.fotografias.some((f) => FOTO_DATA_URL.test(f))) return true;
+    return false;
   }
 
   /** El estado del aviso de una alerta o informe, o null si no tiene aviso todavía. */

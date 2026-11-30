@@ -1,7 +1,8 @@
-import { ConflictException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
+import { ConflictException, forwardRef, Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 import { getRlsContext, runWithEcaContext } from '../database/rls-context';
 import { FirmanteService } from '../firmante/firmante.service';
+import { ParadasService } from '../paradas/paradas.service';
 import {
   AcuseReciboResponse,
   AlertaFlotaItem,
@@ -58,6 +59,7 @@ export class EcaService {
   constructor(
     private readonly firmanteService: FirmanteService,
     @Optional() private readonly db?: DatabaseService,
+    @Optional() @Inject(forwardRef(() => ParadasService)) private readonly paradasService?: ParadasService,
   ) {}
 
   /**
@@ -334,6 +336,7 @@ export class EcaService {
     const maquina = this.maquinaDeAlerta(alertaId, opciones.ecaPermitida);
 
     const alerta = maquina.alertaCritica;
+    const foto = alerta.fotografiaCabinaTrabada || this.paradasService?.obtenerFotoUrlPorAlerta(alerta.id) || null;
 
     return {
       id: `REM-${alerta.id}`,
@@ -350,7 +353,7 @@ export class EcaService {
       tipoAlerta: alerta.tipo,
       titulo: alerta.titulo,
       motivo: alerta.motivo,
-      fotografiaCabinaTrabada: alerta.fotografiaCabinaTrabada,
+      fotografiaCabinaTrabada: foto,
       checklist: alerta.checklist,
       fechaDeteccion: alerta.fechaDeteccion,
       acuseLegal: {

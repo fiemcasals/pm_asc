@@ -157,13 +157,13 @@ describe('Reportes de parada sin imágenes y con la foto aparte (HU-17 RF-12)', 
   });
 
   describe('la alerta de la máquina', () => {
-    it('lleva la ruta de la foto, y conserva la imagen para el remito, el aviso y el backoffice', async () => {
+    it('lleva la ruta de la foto, y no incluye la imagen adentro (HU-10 RF-09)', async () => {
       const r = await registrar();
 
       const alerta = firmante.getMaquinas().find((m) => m.id === MAQUINA)!.alertaCritica!;
 
       expect(alerta.fotoRuta).toBe(`/api/paradas/${r.id}/foto`);
-      expect(alerta.fotografiaCabinaTrabada).toBe(FOTO);
+      expect(alerta.fotografiaCabinaTrabada).toBeNull();
     });
 
     it('después de un reinicio (se cargan los reportes guardados), la alerta vuelve a llevar la ruta', async () => {

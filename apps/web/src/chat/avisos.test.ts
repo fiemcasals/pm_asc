@@ -615,7 +615,8 @@ describe('cómo lo usa la aplicación', () => {
       expect(hook).toContain('for (const aviso of avisos) void mostrarAviso(armarAviso(aviso), (sala) => abrirRef.current(sala));');
     });
     it('la pantalla del chat dice qué conversación tiene abierta y la suelta al cerrarse', () => {
-      expect(vista).toMatch(/fijarConversacionVista\(canalActivoId\);\s*return \(\) => fijarConversacionVista\(null\);\s*\}, \[canalActivoId\]\);/);
+      // HU-19 RF-13: en un celular, con la lista a la vista, la conversación abierta no se está mirando: no cuenta como vista
+      expect(vista).toMatch(/fijarConversacionVista\(canalActivoId && conversacionVisible \? canalActivoId : null\);\s*return \(\) => fijarConversacionVista\(null\);\s*\}, \[canalActivoId, conversacionVisible\]\);/);
     });
     it('los estilos del estado de los avisos existen', () => {
       expect(estilos).toMatch(/\.chat-avisos\s*\{/);
@@ -643,7 +644,8 @@ describe('cómo lo usa la aplicación', () => {
       expect(app).toContain('avisos={avisosDelChat} conversacionPedida={conversacionPedida}');
     });
     it('la pantalla del chat abre la conversación pedida (cada pedido, aunque sea la misma)', () => {
-      expect(vista).toMatch(/useEffect\(\(\) => \{\s*if \(conversacionPedida\) setCanalActivoId\(conversacionPedida\.sala\);\s*\}, \[conversacionPedida\]\);/);
+      // HU-19 RF-13: y en un celular se pasa a la conversación (si no, quedaría la lista a la vista)
+      expect(vista).toMatch(/useEffect\(\(\) => \{\s*if \(conversacionPedida\) \{\s*setCanalActivoId\(conversacionPedida\.sala\);\s*setEnConversacion\(true\);\s*\}\s*\}, \[conversacionPedida\]\);/);
     });
   });
 

@@ -5,9 +5,20 @@ const ETIQUETAS: Record<string, string> = {
   rt_calle: 'Técnico RT',
   administrador: 'Admin',
   secretaria: 'Secretaría',
+  // HU-19 RF-13: la empresa conservadora aliada (la insignia de un contacto ECA lleva además su empresa, ver etiquetaDeContacto)
+  eca: 'ECA',
 };
 
 export function etiquetaDeRol(rol?: string | null): string {
   if (!rol) return '';
   return ETIQUETAS[rol] ?? rol;
+}
+
+/**
+ * La insignia de un contacto: la de su rol y, si es una ECA, «ECA · nombre de la empresa», para distinguirla del equipo interno (HU-19 RF-13).
+ * Sin el nombre de la empresa dice solo «ECA».
+ */
+export function etiquetaDeContacto(rol?: string | null, eca?: string | null): string {
+  if (rol === 'eca' && eca && eca.trim()) return `${etiquetaDeRol('eca')} · ${eca.trim()}`;
+  return etiquetaDeRol(rol);
 }

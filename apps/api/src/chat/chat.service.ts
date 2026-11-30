@@ -38,6 +38,7 @@ export class ChatService {
         nombre: c.nombre,
         usuario: c.usuario,
         rol: c.rol,
+        ...(c.rol === 'eca' ? { eca: c.eca ?? null } : {}),
         ultimoMensaje: ult?.contenido ?? null,
         ultimoMensajeHora: ult?.creadoEn ?? null,
         noLeidos: noLeidos[c.id] ?? 0,

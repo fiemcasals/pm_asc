@@ -40,14 +40,13 @@ export const NAV_ITEMS: ItemNavegacion[] = [
 
 /**
  * Las pestañas del menú lateral y de la barra del celular según quién ingresó. El RT de Calle ve su mapa, la inspección técnica y el chat
- * operativo (HU-19); el resto, los portales del sistema. Las empresas conservadoras (ECA) no tienen acceso al chat interno. Usuarios y permisos
- * es sólo del Administrador (la API además lo exige).
+ * operativo (HU-19); el resto, los portales del sistema. Las empresas conservadoras (ECA) también tienen «Chat» (HU-19 RF-13), pero sólo con
+ * conversaciones privadas, sin el grupo general. Usuarios y permisos es sólo del Administrador (la API además lo exige).
  */
 export function itemsDeNavegacion(rol: string): ItemNavegacion[] {
   if (rol === 'rt_calle') return [NAV_RT, ...NAV_ITEMS.filter((item) => item.id === 'inspeccion'), NAV_CHAT];
   return NAV_ITEMS.filter((item) => {
     if (item.id === 'usuarios' && rol !== 'administrador') return false;
-    if (item.id === 'chat' && rol === 'eca') return false;
     return true;
   });
 }

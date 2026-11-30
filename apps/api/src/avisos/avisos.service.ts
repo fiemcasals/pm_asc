@@ -30,7 +30,8 @@ interface Interno {
 /**
  * Avisos de falla crítica con revisión previa (HU-11 RF-05). Al registrarse una falla crítica el aviso queda «Pendiente de revisión»
  * y no sale ningún mensaje ni correo; la Secretaría lo aprueba y recién entonces le llega al Firmante del edificio, por un mensaje privado
- * del chat interno a nombre de quien aprobó (HU-11 RF-16), y a la ECA por correo con el PDF legal (y por su Portal).
+ * del chat interno a nombre de quien aprobó (HU-11 RF-16), y a la ECA por un mensaje privado del chat (HU-11 RF-20), por correo con el PDF legal
+ * y por su Portal.
  *
  * Desde HU-11 RF-11 los avisos se guardan en PostgreSQL (si hay repositorio) y se cargan al arrancar.
  */
@@ -226,9 +227,9 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
 
   /**
    * La Secretaría (o el Administrador) aprueba el aviso: se registra quién y cuándo, y se envían el mensaje privado del chat al Firmante,
-   * a nombre de quien aprueba (HU-11 RF-16), y el correo con el PDF legal y el enlace al informe a la ECA. Si el mensaje y el correo
-   * salen, el aviso pasa a «Enviado»; si alguno falla queda «Falló el envío» con el motivo (la aprobación se conserva) y se puede
-   * reintentar: sólo se vuelve a mandar lo que no salió. Ya no sale ningún WhatsApp.
+   * a nombre de quien aprueba (HU-11 RF-16), el mensaje privado del chat a la ECA (HU-11 RF-20) y el correo con el PDF legal y el enlace al
+   * informe a la ECA. Si los dos mensajes y el correo salen, el aviso pasa a «Enviado»; si alguno falla queda «Falló el envío» con el motivo
+   * (la aprobación se conserva) y se puede reintentar: sólo se vuelve a mandar lo que no salió. Ya no sale ningún WhatsApp.
    */
   async aprobar(id: string, quien: QuienAprueba, destinos: DestinosAviso = {}): Promise<AvisoFalla> {
     const aviso = this.buscar(id);
@@ -253,6 +254,11 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
       aviso.envios.push(await this.enviarPorChat(aviso, quien, enlace));
     }
 
+    // HU-11 RF-20: la ECA lo recibe también por el chat (a cada usuario suyo), además de su Portal y del correo. Un reintento no lo repite si ya salió.
+    if (!yaSalio('chat_eca')) {
+      aviso.envios.push(...(await this.enviarPorChatALaEca(aviso, quien, enlace)));
+    }
+
     if (!yaSalio('email_eca')) {
       const emailDestino = await this.resolverEmailEca(aviso, destinos.emailEca);
       aviso.envios.push(await this.enviarCorreoConPdfLegal(aviso, emailDestino, enlace));
@@ -264,11 +270,16 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
     return structuredClone(aviso);
   }
 
-  /** «Enviado» sólo si el mensaje del chat al Firmante salió y el correo a la ECA no falló; si no, «Falló el envío». */
+  /**
+   * «Enviado» sólo si salieron el mensaje del chat al Firmante y el de la ECA y el correo a la ECA no falló; si no, «Falló el envío».
+   * Un aviso aprobado antes de HU-11 RF-20 no tiene ningún envío por el chat a la ECA (no existía): no se le exige.
+   */
   private estadoTrasEnviar(aviso: AvisoFalla): AvisoFalla['estado'] {
     const chatOk = aviso.envios.some((e) => e.canal === 'chat_firmante' && e.ok);
+    const delChatEca = aviso.envios.filter((e) => e.canal === 'chat_eca');
+    const chatEcaOk = delChatEca.length === 0 || delChatEca.some((e) => e.ok);
     const emailFallo = aviso.constanciaEmailLegal?.estado === 'Envío fallido';
-    return chatOk && !emailFallo ? 'Enviado' : 'Falló el envío';
+    return chatOk && chatEcaOk && !emailFallo ? 'Enviado' : 'Falló el envío';
   }
 
   /**
@@ -290,36 +301,81 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
       if (!remitente) return fallo('No se encontró el usuario de quien aprobó el aviso para mandar el mensaje.', destino);
 
       const edificio = await this.consorcioDelAviso(aviso);
-      const detalle = aviso.detalle.length > 1200 ? `${aviso.detalle.slice(0, 1197)}...` : aviso.detalle;
-      const contenido = [
-        '🚨 Falla crítica aprobada por la Secretaría',
-        `Edificio: ${aviso.direccion} (${aviso.consorcio})`,
-        `Equipo: ${aviso.equipo}`,
-        `Falla: ${detalle}`,
-        `Informe (sin contraseña, vence en 7 días): ${enlace}`,
-        `Aprobó: ${aviso.aprobadoPor ?? remitente.usuario}`,
-      ].join('\n');
-      const enviar = (conEtiqueta: boolean) =>
-        this.chat!.enviarMensaje(
-          {
-            tipoSala: 'directo',
-            destinatarioId: firmante.id,
-            contenido: contenido.slice(0, LIMITE_CONTENIDO),
-            ...(conEtiqueta && edificio ? { consorcioId: edificio.id, maquinaRef: aviso.equipo.slice(0, LIMITE_MAQUINA) } : {}),
-          },
-          remitente,
-        );
-      let mensaje;
-      try {
-        mensaje = await enviar(true);
-      } catch (err) {
-        // La etiqueta del edificio es un adorno: si el chat no la acepta, un aviso de falla crítica no puede quedar sin salir por eso.
-        if (!edificio) throw err;
-        mensaje = await enviar(false);
-      }
+      const mensaje = await this.mandarAlChat(aviso, remitente, firmante.id, enlace, edificio);
       return { canal: 'chat_firmante', destino, ok: true, estado: 'enviado', fecha, mensajeChatId: mensaje.id };
     } catch (err) {
       return fallo(err instanceof Error && err.message ? err.message : 'No se pudo mandar el mensaje por el chat.');
+    }
+  }
+
+  /**
+   * HU-11 RF-20: le manda el aviso a la ECA del edificio como un mensaje privado del chat a **cada usuario activo de esa ECA**, desde el usuario de quien
+   * aprobó, con el mismo texto que recibe el Firmante (la etiqueta del edificio y del equipo, el detalle de la falla y el enlace al informe). Devuelve un
+   * envío por usuario. Si la ECA no tiene usuario en el chat, o no se puede mandar, devuelve un envío fallido con el motivo escrito: el aviso no se pierde,
+   * sigue por el Portal y por el correo, y la Secretaría puede reintentar. Nunca lanza. El aviso cuenta el mensaje a la ECA como salido si le llegó a
+   * alguno de sus usuarios.
+   */
+  private async enviarPorChatALaEca(aviso: AvisoFalla, quien: QuienAprueba, enlace: string): Promise<EnvioAviso[]> {
+    const fecha = new Date().toISOString();
+    const fallo = (motivo: string, destino = aviso.eca.trim() || 'ECA'): EnvioAviso[] => [{ canal: 'chat_eca', destino, ok: false, estado: 'Envío fallido', motivo, fecha }];
+    if (!this.chat || !this.usuarios) return fallo('El chat interno no está disponible en este servidor.');
+    const empresa = aviso.eca.trim();
+    if (!empresa) return fallo('El edificio no tiene una ECA asignada.');
+    try {
+      // Los usuarios de la ECA son los de su empresa, con el nombre exacto (igual que el aislamiento entre ECA, HU-15)
+      const usuariosDeLaEca = (await this.usuarios.listar()).filter((u) => u.rol === 'eca' && u.activo && (u.eca ?? '').trim() === empresa);
+      if (usuariosDeLaEca.length === 0) return fallo('La ECA no tiene usuario en el chat.', empresa);
+
+      const remitente = await this.usuarioQueAprueba(quien);
+      if (!remitente) return fallo('No se encontró el usuario de quien aprobó el aviso para mandar el mensaje.', empresa);
+      const edificio = await this.consorcioDelAviso(aviso);
+
+      const envios: EnvioAviso[] = [];
+      for (const u of usuariosDeLaEca) {
+        const destino = `${u.nombre} (${u.usuario})`;
+        try {
+          const mensaje = await this.mandarAlChat(aviso, remitente, u.id, enlace, edificio);
+          envios.push({ canal: 'chat_eca', destino, ok: true, estado: 'enviado', fecha, mensajeChatId: mensaje.id });
+        } catch (err) {
+          envios.push({ canal: 'chat_eca', destino, ok: false, estado: 'Envío fallido', motivo: err instanceof Error && err.message ? err.message : 'No se pudo mandar el mensaje por el chat.', fecha });
+        }
+      }
+      return envios;
+    } catch (err) {
+      return fallo(err instanceof Error && err.message ? err.message : 'No se pudo mandar el mensaje por el chat.');
+    }
+  }
+
+  /**
+   * El mensaje privado del aviso (HU-11 RF-16 y RF-20): el mismo texto para el Firmante y para la ECA, con la etiqueta del edificio y del equipo
+   * (HU-19 RF-07) si el edificio está en la base. La etiqueta es un adorno: si el chat no la acepta, el mensaje sale igual sin ella.
+   */
+  private async mandarAlChat(aviso: AvisoFalla, remitente: UsuarioAutenticado, destinatarioId: string, enlace: string, edificio: { id: string } | null) {
+    const detalle = aviso.detalle.length > 1200 ? `${aviso.detalle.slice(0, 1197)}...` : aviso.detalle;
+    const contenido = [
+      '🚨 Falla crítica aprobada por la Secretaría',
+      `Edificio: ${aviso.direccion} (${aviso.consorcio})`,
+      `Equipo: ${aviso.equipo}`,
+      `Falla: ${detalle}`,
+      `Informe (sin contraseña, vence en 7 días): ${enlace}`,
+      `Aprobó: ${aviso.aprobadoPor ?? remitente.usuario}`,
+    ].join('\n');
+    const enviar = (conEtiqueta: boolean) =>
+      this.chat!.enviarMensaje(
+        {
+          tipoSala: 'directo',
+          destinatarioId,
+          contenido: contenido.slice(0, LIMITE_CONTENIDO),
+          ...(conEtiqueta && edificio ? { consorcioId: edificio.id, maquinaRef: aviso.equipo.slice(0, LIMITE_MAQUINA) } : {}),
+        },
+        remitente,
+      );
+    try {
+      return await enviar(true);
+    } catch (err) {
+      // La etiqueta del edificio es un adorno: si el chat no la acepta, un aviso de falla crítica no puede quedar sin salir por eso.
+      if (!edificio) throw err;
+      return enviar(false);
     }
   }
 
@@ -527,7 +583,7 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
   private sincronizarConProveedor(aviso: AvisoFalla): void {
     let fallo = false;
     for (const envio of aviso.envios) {
-      if (!envio.ok || !envio.idMensaje || envio.canal === 'email_eca' || envio.canal === 'chat_firmante') continue;
+      if (!envio.ok || !envio.idMensaje || envio.canal === 'email_eca' || envio.canal === 'chat_firmante' || envio.canal === 'chat_eca') continue;
       const registro = this.whatsapp.registroDeMensaje(envio.idMensaje);
       if (registro?.estadoEntrega !== 'fallido') continue;
       envio.ok = false;

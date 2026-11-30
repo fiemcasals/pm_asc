@@ -10,6 +10,15 @@ echo "OK: verificando recolección, parseo SSE y cola offline en IndexedDB (Vite
 npx vitest run src/checklist/checklist.test.ts src/fallas/fallas.test.ts --root apps/web
 
 if [[ "$CARGA" == "--carga" ]]; then
+  # HU-08 RF-10: antes cargaba contra la máquina de ejemplo de Callao (M1), que la API con base ya no tiene. Ahora crea un edificio propio
+  # «DP H17RF08 …» (requiere los datos de demo) y lo borra al terminar. Las comprobaciones son las mismas. Igual falla por otra causa,
+  # anterior a esta Tarea: manda los informes sin sesión, y desde HU-06 RF-06 hace falta la de un RT de Calle (401).
+  . "$(dirname "${BASH_SOURCE[0]}")/../_comun/datos-propios.sh"
+  trap dp_limpiar EXIT
+  dp_iniciar H17RF08
+  dp_usuario dp.h17rf08.rt rt_calle
+  dp_usuario dp.h17rf08.firmante firmante
+  dp_edificio CALLAO "DP H17RF08 Callao" "Av. Callao H17RF08 850, CABA" dp.h17rf08.rt dp.h17rf08.firmante "Elevadores San Martín" M1
   echo "== RF-08 Prueba de carga y deduplicación ($CARGA_N iteraciones sobre /api/fallas-criticas/informes) =="
   NODE_BIN="$(command -v node || command -v node.exe)"
   "$NODE_BIN" -e "
@@ -23,7 +32,7 @@ if [[ "$CARGA" == "--carga" ]]; then
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           clientReportId,
-          maquinaId: 'MAQ-CALLAO-M1',
+          maquinaId: '$CALLAO_M1',
           inspector: 'Carga RF-08',
           cablesDesgastados: false,
           limitadorAnulado: false,
@@ -43,7 +52,7 @@ if [[ "$CARGA" == "--carga" ]]; then
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           clientReportId,
-          maquinaId: 'MAQ-CALLAO-M1',
+          maquinaId: '$CALLAO_M1',
           inspector: 'Carga RF-08',
           cablesDesgastados: false,
           limitadorAnulado: false,

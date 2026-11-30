@@ -72,7 +72,7 @@ describe('Avisos de falla crítica con revisión de la Secretaría (HU-11 RF-05)
     });
   });
 
-  it('criterio 2 y 4: al aprobar el Firmante recibe el aviso por el chat y la ECA el correo; no sale ningún WhatsApp; pasa a «Enviado» y queda quién aprobó y cuándo', async () => {
+  it('criterio 2 y 4: al aprobar el Firmante recibe el aviso por el chat y la ECA por el chat (HU-11 RF-20) y el correo; no sale ningún WhatsApp; pasa a «Enviado» y queda quién aprobó y cuándo', async () => {
     const id = await informar();
     const antes = (await mensajesDelAvisoAlFirmante(app, firmanteId, secretariaId)).length;
 
@@ -81,7 +81,7 @@ describe('Avisos de falla crítica con revisión de la Secretaría (HU-11 RF-05)
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject({ estado: 'Enviado', aprobadoPor: 'secretaria' });
     expect(Number.isNaN(Date.parse(res.body.aprobadoEn))).toBe(false);
-    expect(res.body.envios.map((e: { canal: string }) => e.canal)).toEqual(['chat_firmante', 'email_eca']);
+    expect(res.body.envios.map((e: { canal: string }) => e.canal)).toEqual(['chat_firmante', 'chat_eca', 'email_eca']); // HU-11 RF-20: y la ECA también por el chat
     expect(correo.enviados.at(-1)).toMatchObject({ a: 'eca@test.com', asunto: expect.stringContaining('Falla crítica'), texto: expect.stringContaining('/api/informe-aviso/') });
     expect(enviados).toEqual([]); // ningún WhatsApp
     expect(whatsapp.getHistorialEnvios(id)).toEqual([]);

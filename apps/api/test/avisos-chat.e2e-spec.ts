@@ -73,7 +73,7 @@ describe('Aviso de falla crítica por el chat al Firmante, por HTTP (HU-11 RF-16
     const res = await aprobar(id).expect(201);
 
     expect(res.body).toMatchObject({ estado: 'Enviado', aprobadoPor: USUARIO_DE.secretaria });
-    expect(res.body.envios.map((e: { canal: string }) => e.canal)).toEqual(['chat_firmante', 'email_eca']);
+    expect(res.body.envios.map((e: { canal: string }) => e.canal)).toEqual(['chat_firmante', 'chat_eca', 'email_eca']); // HU-11 RF-20: la ECA también lo recibe por el chat (ver avisos-chat-eca.e2e-spec.ts)
     const mensajes = await delFirmante();
     const m = mensajes.find((x) => x.id === res.body.envios[0].mensajeChatId)!;
     expect(m).toBeDefined();
@@ -162,15 +162,17 @@ describe('Aviso de falla crítica por el chat al Firmante, por HTTP (HU-11 RF-16
     expect(whatsappEnviados).toBe(0);
   });
 
-  // Desde HU-19 RF-12 la ECA entra al chat (solo en privado): lo que no cambia en RF-16 es que el aviso NO le llega por ahí (eso es HU-11 RF-20).
-  it('la ECA no recibe nada del aviso por el chat: no le suma ni un mensaje, no le llega aviso, no ve el grupo y el correo sale', async () => {
+  // Desde HU-11 RF-20 la ECA recibe el aviso por su chat privado (lo prueba avisos-chat-eca.e2e-spec.ts); el grupo general sigue sin ser suyo (HU-19 RF-12).
+  it('la ECA recibe el aviso solo en su conversación privada: no ve el grupo, y el correo sale igual', async () => {
+    const sinLeer = async () => (await http().get('/api/chat/no-leidos').set('Authorization', bearer(sesiones.ecaPortena)).expect(200)).body as { total: number; conversaciones: { sala: string }[] };
+    const antes = (await sinLeer()).total; // el servidor se comparte entre las pruebas de este archivo
     const id = await informar();
     await aprobar(id, 'secretaria', { emailEca: 'eca@test.com' }).expect(201);
 
-    expect((await http().get('/api/chat/no-leidos').set('Authorization', bearer(sesiones.ecaPortena)).expect(200)).body).toEqual({ total: 0, conversaciones: [] });
+    const resumen = await sinLeer();
+    expect(resumen.total).toBe(antes + 1);
+    expect(resumen.conversaciones.map((c) => c.sala)).toEqual([secretariaId]); // en su privado con quien aprobó
     expect((await http().get('/api/chat/mensajes?sala=global').set('Authorization', bearer(sesiones.ecaPortena))).status).toBe(403);
-    const canales = (await http().get('/api/chat/canales').set('Authorization', bearer(sesiones.ecaPortena)).expect(200)).body as { ultimoMensaje: string | null }[];
-    expect(canales.every((c) => !c.ultimoMensaje)).toBe(true);
     expect(correo.enviados.at(-1)).toMatchObject({ a: 'eca@test.com' });
   });
 

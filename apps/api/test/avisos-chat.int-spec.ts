@@ -24,7 +24,7 @@ describe('Aviso de falla crítica por el chat contra PostgreSQL real (HU-11 RF-1
   let app: INestApplication;
   let pool: Pool;
   let config: ReturnType<typeof loadConfig>;
-  const s = {} as Record<'rt' | 'secretaria' | 'administrador' | 'firmante', Sesion>;
+  const s = {} as Record<'rt' | 'secretaria' | 'administrador' | 'firmante' | 'eca', Sesion>;
   let consorcioId = '';
   let maquinaId = '';
   let whatsappEnviados = 0;
@@ -67,6 +67,8 @@ describe('Aviso de falla crítica por el chat contra PostgreSQL real (HU-11 RF-1
     s.secretaria = await asegurarUsuarioPrueba(pool, config, { usuario: `${PREFIJO}-secretaria`, rol: 'secretaria' });
     s.administrador = await asegurarUsuarioPrueba(pool, config, { usuario: `${PREFIJO}-admin`, rol: 'administrador' });
     s.firmante = await asegurarUsuarioPrueba(pool, config, { usuario: `${PREFIJO}-firmante`, rol: 'firmante' });
+    // HU-11 RF-20: la ECA del edificio («ECA Int», la de su terna) también recibe el aviso por el chat: tiene que tener usuario
+    s.eca = await asegurarUsuarioPrueba(pool, config, { usuario: `${PREFIJO}-eca`, rol: 'eca', eca: 'ECA Int' });
     app = await NestFactory.create(AppModule.register(config), { logger: false });
     configureApp(app, config);
     await app.init();
@@ -104,7 +106,7 @@ describe('Aviso de falla crítica por el chat contra PostgreSQL real (HU-11 RF-1
   afterAll(async () => {
     await limpiar();
     if (consorcioId) await pool.query('DELETE FROM consorcios WHERE id = $1', [consorcioId]);
-    await pool.query('DELETE FROM usuarios WHERE usuario = ANY($1)', [[`${PREFIJO}-rt`, `${PREFIJO}-secretaria`, `${PREFIJO}-admin`, `${PREFIJO}-firmante`]]);
+    await pool.query('DELETE FROM usuarios WHERE usuario = ANY($1)', [[`${PREFIJO}-rt`, `${PREFIJO}-secretaria`, `${PREFIJO}-admin`, `${PREFIJO}-firmante`, `${PREFIJO}-eca`]]);
     await app.close();
     await pool.end();
   });

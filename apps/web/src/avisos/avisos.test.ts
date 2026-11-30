@@ -73,6 +73,7 @@ describe('cargarAvisos y aprobarAviso', () => {
 describe('etiquetaCanal', () => {
   it('nombra cada canal', () => {
     expect(etiquetaCanal('chat_firmante')).toBe('Chat al Firmante'); // HU-11 RF-16: el aviso al Firmante va por el chat
+    expect(etiquetaCanal('chat_eca')).toBe('Chat a la ECA'); // HU-11 RF-20: y a la ECA también
     expect(etiquetaCanal('whatsapp_eca')).toBe('WhatsApp a la ECA');
     expect(etiquetaCanal('whatsapp_firmante')).toBe('WhatsApp al Firmante');
     expect(etiquetaCanal('email_eca')).toBe('Correo a la ECA');

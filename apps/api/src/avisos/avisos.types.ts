@@ -5,9 +5,10 @@ export type EstadoAviso = 'Pendiente de revisión' | 'Enviado' | 'Falló el env�
 
 /**
  * Por dónde sale un aviso. Desde HU-11 RF-16 el Firmante lo recibe por el chat interno (`chat_firmante`) y la ECA por correo (`email_eca`) y por su
- * Portal. Los dos canales de WhatsApp ya no se usan: quedan sólo para leer los envíos viejos (la tarea siguiente los retira).
+ * Portal; desde HU-11 RF-20 la ECA lo recibe además por un mensaje privado del chat (`chat_eca`, uno por cada usuario de la ECA). Los dos canales de
+ * WhatsApp ya no se usan: quedan sólo para leer los envíos viejos (la tarea siguiente los retira).
  */
-export type CanalAviso = 'chat_firmante' | 'whatsapp_eca' | 'whatsapp_firmante' | 'email_eca';
+export type CanalAviso = 'chat_firmante' | 'chat_eca' | 'whatsapp_eca' | 'whatsapp_firmante' | 'email_eca';
 
 export interface EnvioAviso {
   canal: CanalAviso;
@@ -19,7 +20,7 @@ export interface EnvioAviso {
   fecha: string;
   /** Id del mensaje que devolvió el proveedor de WhatsApp (wamid o SM): con él se sigue el estado real del envío (HU-11 RF-14). Sólo en los envíos viejos. */
   idMensaje?: string;
-  /** Id del mensaje privado del chat con el que le llegó el aviso al Firmante (canal `chat_firmante`). */
+  /** Id del mensaje privado del chat con el que le llegó el aviso al Firmante (canal `chat_firmante`) o a un usuario de la ECA (canal `chat_eca`). */
   mensajeChatId?: string;
   /** Cuándo el proveedor informó que este envío, ya aceptado, no se entregó (HU-11 RF-14). */
   falloInformadoEn?: string;
@@ -64,7 +65,7 @@ export interface AvisoFalla {
   enlace: string | null;
   /** Constancia formal del envío del PDF legal MAICON S.R.L. por email a la ECA (HU-06 RF-02). */
   constanciaEmailLegal: ConstanciaEmailLegal | null;
-  /** Cada envío intentado al aprobar (el mensaje del chat al Firmante y el correo a la ECA; los de WhatsApp son de antes de HU-11 RF-16). */
+  /** Cada envío intentado al aprobar (el mensaje del chat al Firmante, el de cada usuario de la ECA y el correo a la ECA; los de WhatsApp son de antes de HU-11 RF-16). */
   envios: EnvioAviso[];
 }
 

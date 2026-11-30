@@ -25,8 +25,8 @@ cd "$RAIZ"
 # Los que terminan en verde (con equipo propio) y lo que se espera de los demás (bien / con error, por las causas de su cabecera).
 VERDES="hu-06-hu-06-gestion-de-fallas-critic/RF-06 hu-06-hu-06-gestion-de-fallas-critic/RF-02 hu-06-hu-06-gestion-de-fallas-critic/RF-05
   hu-06-hu-06-gestion-de-fallas-critic/RF-07 hu-11-hu-11-notificaciones-automatic/RF-06 hu-11-hu-11-notificaciones-automatic/RF-11
-  hu-17-hu-17-inspeccion-tecnica-por-s/RF-03 hu-17-hu-17-inspeccion-tecnica-por-s/RF-08"
-CON_MOTIVO="hu-05-hu-05-tablero-dinamico-de-moni/RF-01:20/2 hu-05-hu-05-tablero-dinamico-de-moni/RF-02:11/8 hu-06-hu-06-gestion-de-fallas-critic/RF-01:1/7
+  hu-17-hu-17-inspeccion-tecnica-por-s/RF-03 hu-17-hu-17-inspeccion-tecnica-por-s/RF-08 hu-05-hu-05-tablero-dinamico-de-moni/RF-01"
+CON_MOTIVO="hu-05-hu-05-tablero-dinamico-de-moni/RF-02:16/3 hu-06-hu-06-gestion-de-fallas-critic/RF-01:1/7
   hu-06-hu-06-gestion-de-fallas-critic/RF-03:0/25 hu-06-hu-06-gestion-de-fallas-critic/RF-04:1/9 hu-08-hu-08-panel-de-liquidacion-rap/RF-01:0/9
   hu-08-hu-08-panel-de-liquidacion-rap/RF-03:4/7 hu-08-hu-08-panel-de-liquidacion-rap/RF-04:14/2 hu-10-hu-10-centro-de-alertas-critic/RF-04:1/8
   hu-11-hu-11-notificaciones-automatic/RF-03:3/3 hu-11-hu-11-notificaciones-automatic/RF-05:12/2 hu-11-hu-11-notificaciones-automatic/RF-14:7/6"
@@ -77,8 +77,8 @@ if [ "$CARGA" -gt 0 ]; then
       [ "$RC" = "0" ] || { MAL=$((MAL+1)); echo "     falló $s en la corrida $i"; }
     done
   done
-  echo "  corridas: $((CARGA * 7)) · fallidas: $MAL · la más lenta: ${MAX} s"
-  [ "$MAL" = "0" ] && pass "repetibles: $((CARGA * 7)) corridas, 0 fallidas" || fail "$MAL corridas fallidas"
+  echo "  corridas: $((CARGA * 8)) · fallidas: $MAL · la más lenta: ${MAX} s"
+  [ "$MAL" = "0" ] && pass "repetibles: $((CARGA * 8)) corridas, 0 fallidas" || fail "$MAL corridas fallidas"
 fi
 
 echo; echo "Resultado: $OK ok, $KO con error"

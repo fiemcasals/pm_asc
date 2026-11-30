@@ -43,8 +43,8 @@ rama. Todos los «después» se corrieron dos veces seguidas con el mismo result
 
 | Script | Antes (bien / con error) | Después | ¿Fallaba por la máquina? | Lo que queda y por qué |
 |---|---|---|---|---|
-| HU-05 RF-01 | 9 / 13 | **20 / 2** | Sí | 2 piden un equipo en «Advertencia»: hoy ningún flujo lo produce → HU-07 RF-08 |
-| HU-05 RF-02 | 4 / 15 | **11 / 8** | Sí | 5 por «Advertencia» (HU-07 RF-08); 2 por el checklist de la alerta, que ningún flujo carga; 1 por la foto de cables vacía, que la API ya no acepta (HU-18 RF-02) |
+| HU-05 RF-01 | 9 / 13 | **20 / 2** → **22 / 0** con HU-07 RF-08 | Sí | — (las 2 pedían un equipo en «Advertencia», que desde HU-07 RF-08 deja la visita fallida) |
+| HU-05 RF-02 | 4 / 15 | **11 / 8** → **16 / 3** con HU-07 RF-08 | Sí | 2 por el checklist de la alerta, que ningún flujo carga; 1 por la foto de cables vacía, que la API ya no acepta (HU-18 RF-02). Las 5 de «Advertencia» pasan desde HU-07 RF-08 |
 | HU-06 RF-01 | 1 / 7 | 1 / 7 | No | Es de antes del login y del cuerpo nuevo del informe: 401 |
 | HU-06 RF-02 | 0 / 1 | **5 / 0** | Sí (y `demo.rt`, que los datos de demo no crean) | — |
 | HU-06 RF-03 | 0 / 25 | 0 / 25 | No | Entra como Secretaría; desde HU-06 RF-06 sólo el RT registra fallas: 403 |
@@ -72,7 +72,8 @@ que encuentran la máquina.
 ## Lo que se encontró y no es de esta Tarea
 
 1. **Ningún flujo deja una máquina en «Advertencia».** Una visita fallida no cambia el estado de la máquina; sólo existía en el semillero.
-   Por eso el backoffice nunca muestra una advertencia y «Reclamar a Admin» siempre contesta 409. → **HU-07 RF-08** (REQ-1796069211848).
+   Por eso el backoffice nunca muestra una advertencia y «Reclamar a Admin» siempre contesta 409. → **HU-07 RF-08** (REQ-1796069211848),
+   ya resuelto: la visita fallida deja las máquinas del edificio en «Advertencia».
 2. **Ningún flujo carga el checklist de una alerta.** El backoffice lo lee de `alertaCritica.checklist`, que sólo tenía el semillero: con
    datos reales, el visor de HU-05 muestra siempre el checklist vacío.
 3. **Borrar un edificio no saca de la memoria de la API sus avisos de plazo ni sus reportes de parada**, hasta que se reinicia. La bandeja

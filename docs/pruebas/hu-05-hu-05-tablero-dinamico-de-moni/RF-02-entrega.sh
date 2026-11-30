@@ -13,7 +13,7 @@
 # no tiene. Ahora arma los mismos cinco equipos en edificios propios «DP H05RF02 …» (mismas ECAs, fechas y estados: informe de visita del
 # RT, y un reporte de parada con foto para la cabina trabada de Santa Fe M2) y los borra al terminar. Las consultas del listado llevan
 # eca=h05rf02 para mirar sólo esos cinco. Las comprobaciones son las mismas. Las que no pueden pasar con datos reales, y por qué:
-#   - las que piden una visita en «Advertencia» (Callao): hoy ningún flujo deja una máquina en ese estado → HU-07 RF-08 (REQ-1796069211848);
+#   (la visita en «Advertencia» de Callao sale de la visita fallida del RT desde HU-07 RF-08, y esas comprobaciones ya pasan)
 #   - las que piden 4 ítems de checklist en la alerta: ningún flujo carga el checklist de una alerta (sólo lo tenía el ejemplo);
 #   - «una foto vacía no cuenta»: la API ya no acepta un informe con la foto de cables vacía (HU-18 RF-02), así que no se puede armar.
 

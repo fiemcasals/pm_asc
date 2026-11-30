@@ -1,6 +1,6 @@
 # Grafo de Dependencias -- mant_asc
 
-_Generado automaticamente el 2026-11-30T19:55:49.867Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-11-30T19:57:57.537Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ```mermaid
 graph TD
@@ -69,6 +69,7 @@ graph TD
     REQ_1795480710843["RF-08: El Portal Firmante pide la foto de cables sólo a los equipos con cables de tracción"]
     REQ_1795527710974["RF-09: Que el informe cerrado sólo cree visitas en las máquinas de su propio edificio"]
     REQ_1795879393954["RF-10: [FIX] Los scripts de entrega que prueban la API en vivo con las máquinas de ejemplo (MAQ-CORRIENTES, MAQ-SANTAFE, MAQ-CALLAO) usan equipos que existen"]
+    REQ_1796068672996["RF-11: [FIX] Las pruebas de integración que todavía usan máquinas de ejemplo prueban con un edificio propio"]
   end
   subgraph US_1791560829397["HU-09: HU-09: Portal de Monitoreo de Cobertura para Empresas Conservadoras"]
     REQ_1791910396167["RF-01: API de Cobertura de Flota por Empresa Conservadora"]

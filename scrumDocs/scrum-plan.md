@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-11-30T19:58:00.765Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-11-30T20:03:54.877Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -257,7 +257,7 @@ PR #134 contra dev. Un solo archivo de apps/ cambia: apps/api/test/chat-hilo.e2e
 - Estimado: 2h
 
 ### RF-10 — [FIX] Los scripts de entrega que prueban la API en vivo con las máquinas de ejemplo (MAQ-CORRIENTES, MAQ-SANTAFE, MAQ-CALLAO) usan equipos que existen
-30/11 avance (dev-ma-2). HECHO, commit eed66154: avisos-persistencia y fallas-persistencia usan un edificio de prueba propio (test/edificio-prueba.ts), 3/3 en dos corridas seguidas y sin dejar datos. fallas-persistencia ya no borra al usuario gonza. LÍNEA DE BASE de los 21 scripts contra la API en vivo con los datos de demo (RF-02-datos-demo.sh): 20 fallan y 1 pasa (HU-17 RF-08). HU-05 RF-02 da 4 bien y 15 con error, como decía la tarjeta. FALTA: adaptar los 20 scripts y escribir la tabla antes/después. FUERA DEL ALCANCE ESCRITO, pendiente de decisión del SM: otras 6 suites de integración fallan por la misma causa (acuse-persistencia, acuse-unico, alertas-avisos, backoffice, firmante-persistencia, portal-eca-sesion), además de alertas-payload-fotos, que es de HU-10 RF-09.
+30/11 avance (dev-ma-2). Commit eed66154: avisos-persistencia y fallas-persistencia con edificio propio, 3/3. Commit 61d48f92: biblioteca docs/pruebas/_comun/datos-propios.sh (edificios, ternas, informes de visita y visitas fallidas por la API, y limpieza completa) y HU-05 RF-01, que pasó de 9 bien y 13 con error a 20 bien y 2 con error, repetible y sin dejar datos. HALLAZGO: hoy ningún flujo de la API deja una máquina en «Advertencia» (la visita fallida no cambia su estado; sólo existía en el semillero de ejemplo), así que las comprobaciones que lo piden no pueden pasar con datos reales: las 2 de HU-05 RF-01 y la sección «Reclamar a Admin» de HU-05 RF-02. Las otras 6 suites de integración pasaron a HU-08 RF-11 (REQ-1796068672996). FALTAN 19 scripts y la tabla antes/después.
 - Estimado: 8h
 
 ### RF-01 — API y Modelo de Datos de Consorcios y Máquinas

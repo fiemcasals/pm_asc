@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { fetchConSesion } from '../auth/sesion';
-import { type DetalleVisita, cargarDetalle, fecha, fotoSegura } from './monitoreo';
+import { FotoDeAlerta } from '../eca/FotoDeAlerta';
+import { type DetalleVisita, cargarDetalle, comoMostrarFoto, fecha } from './monitoreo';
 
 /** Visor de fotos e informe de una visita (HU-05 RF-02): las fotos, el checklist con su estado y el motivo. */
 export function VisorVisita({ maquinaId, onCerrar }: { maquinaId: string; onCerrar: () => void }) {
@@ -76,7 +77,9 @@ export function VisorVisita({ maquinaId, onCerrar }: { maquinaId: string; onCerr
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }} data-testid="visor-fotos">
             {detalle.fotos.map((f) => (
               <figure key={f.etiqueta} style={{ margin: 0, maxWidth: 160 }}>
-                {fotoSegura(f.url) ? (
+                {comoMostrarFoto(f.url) === 'ruta-con-sesion' ? (
+                  <FotoDeAlerta ruta={f.url} respaldo="" alt={f.etiqueta} className="visor-foto" testId="visor-foto-cabina" />
+                ) : comoMostrarFoto(f.url) === 'directa' ? (
                   <a href={f.url} target="_blank" rel="noopener noreferrer">
                     <img src={f.url} alt={f.etiqueta} style={{ maxWidth: '100%', borderRadius: 6 }} />
                   </a>

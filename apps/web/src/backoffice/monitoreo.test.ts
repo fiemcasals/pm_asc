@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  accionDe, cargarDetalle, cargarMonitoreo, enviarRemitoEca, fecha, FILTROS_VACIOS, fotoSegura, reclamarAdmin, resumenChecklist, textoFirmante, urlMonitoreo, type FilaMonitoreo,
+  accionDe, cargarDetalle, cargarMonitoreo, comoMostrarFoto, enviarRemitoEca, fecha, FILTROS_VACIOS, fotoSegura, reclamarAdmin, resumenChecklist, textoFirmante, urlMonitoreo, type FilaMonitoreo,
 } from './monitoreo';
 
 // HU-05 RF-02: tablero de monitoreo.
@@ -103,5 +103,20 @@ describe('llamadas a la API', () => {
     expect(ok).toHaveBeenLastCalledWith('/api/backoffice/reclamo-admin', expect.anything());
     expect(await enviarRemitoEca('M', vi.fn().mockResolvedValue(respuesta(409, { message: 'El remito de esta visita ya se mandó.' })))).toEqual({ ok: false, error: 'El remito de esta visita ya se mandó.' });
     expect(await reclamarAdmin('M', vi.fn().mockRejectedValue(new Error('Sin conexión')))).toEqual({ ok: false, error: 'Sin conexión' });
+  });
+});
+
+describe('comoMostrarFoto (visor del backoffice, HU-10 RF-09)', () => {
+  it('la foto de la cabina trabada de un reporte de parada se pide por la ruta con sesión', () => {
+    expect(comoMostrarFoto('/api/paradas/PAR-3f2a9c1e-8b7d-4c6a-9e5f-0a1b2c3d4e5f/foto')).toBe('ruta-con-sesion');
+  });
+  it('las fotos del informe (https o data:image) se muestran directo', () => {
+    expect(comoMostrarFoto('https://storage.nuestrocamino.cloud/fotos/a.jpg')).toBe('directa');
+    expect(comoMostrarFoto('data:image/jpeg;base64,AAAA')).toBe('directa');
+  });
+  it('cualquier otra cosa no se muestra', () => {
+    expect(comoMostrarFoto('/api/otra-ruta/foto')).toBe('no-disponible');
+    expect(comoMostrarFoto('javascript:alert(1)')).toBe('no-disponible');
+    expect(comoMostrarFoto('/api/paradas/../usuarios/foto')).toBe('no-disponible');
   });
 });

@@ -8,11 +8,17 @@
 # el de esta prueba queda hasta que se reinicie (Ctrl+C y de nuevo npm run dev). Corré el script una sola vez por arranque.
 # La alarma que se repite hasta abrir la alerta es de pantalla: se prueba a mano (ver RF-04-alarma-y-apertura.md). BASE_URL por defecto http://127.0.0.1:3050.
 
+# HU-08 RF-10: antes probaba con la máquina de ejemplo MAQ-CORRIENTES-M1 (de un edificio con gonza de Firmante), que la API con base ya no
+# tiene. Ahora crea un edificio propio «DP H06RF04 …» con gonza como Firmante de su terna, y lo borra al terminar con su informe. Las
+# comprobaciones son las mismas. Igual falla por otra causa, anterior a esta Tarea: registra la falla sin sesión, y desde HU-06 RF-06 hace
+# falta la de un RT de Calle (401). Ojo: el script borra y recrea los usuarios gonza y otro.firmante (ya lo hacía).
+
 set -u
 BASE_URL="${BASE_URL:-http://127.0.0.1:3050}"
 DB_CONTAINER="${DB_CONTAINER:-mant-asc-db}"
 REPO_ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
-TMP="$(mktemp -d)"; trap 'limpiar; rm -rf "$TMP"' EXIT
+TMP="$(mktemp -d)"; trap 'limpiar; rm -rf "$TMP"; dp_limpiar' EXIT
+. "$(dirname "${BASH_SOURCE[0]}")/../_comun/datos-propios.sh"
 OK=0; KO=0
 pass() { echo "  ✅ $1"; OK=$((OK+1)); }
 fail() { echo "  ❌ $1"; KO=$((KO+1)); }
@@ -28,11 +34,14 @@ echo "== HU-06 / RF-04 contra $BASE_URL"
 limpiar
 HASH="$(cd "$REPO_ROOT" && node -e 'console.log(require("bcryptjs").hashSync("Demo-Clave-2026",4))')"
 for u in gonza otro.firmante; do sql "insert into usuarios (usuario, nombre, rol, password_hash) values ('$u','$u','firmante','$HASH')" >/dev/null; done
+dp_iniciar H06RF04
+dp_usuario dp.h06rf04.rt rt_calle
+dp_edificio CORR "DP H06RF04 Corrientes" "Av. Corrientes H06RF04 1234, CABA" dp.h06rf04.rt gonza "ECA DP H06RF04" M1
 SEC="$(login demo.secretaria)"; GONZA="$(login gonza)"; OTRO="$(login otro.firmante)"
 for t in "$SEC" "$GONZA" "$OTRO"; do [ -n "$t" ] && [ "$t" != "undefined" ] || { echo "  ❌ no pude ingresar (¿corriste RF-02-datos-demo.sh?)"; exit 1; }; done
 
 echo "1. La alerta la ve el Firmante asignado al edificio"
-printf '{"maquinaId":"MAQ-CORRIENTES-M1","inspector":"Ing. Prueba","fallasCriticas":["PARACAIDAS_ANOMALIA"]}' > "$TMP/b.json"
+printf '{"maquinaId":"%s","inspector":"Ing. Prueba","fallasCriticas":["PARACAIDAS_ANOMALIA"]}' "$CORR_M1" > "$TMP/b.json"
 curl -s -o "$TMP/inf.json" -X POST -H 'Content-Type: application/json' -d @"$TMP/b.json" "$BASE_URL/api/fallas-criticas/informes"
 ID="$(json "$TMP/inf.json" 'b.informe.id')"; [ -n "$ID" ] && [ "$ID" != "undefined" ] && pass "se registra una Falla Crítica en el edificio de gonza ($ID)" || fail "no se pudo registrar el informe: $(head -c 200 "$TMP/inf.json")"
 api "$GONZA" GET /api/fallas-criticas/informes

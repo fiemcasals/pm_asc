@@ -6,10 +6,17 @@
 # Requiere la API levantada (npm run dev) y los datos demo de HU-04 (bash docs/pruebas/hu-04-hu-04-semaforo-de-control-mens/RF-02-datos-demo.sh,
 # que crea demo.secretaria). OJO: los informes de fallas son datos EN MEMORIA de la API: los de esta prueba quedan hasta que se reinicie la
 # API (Ctrl+C y de nuevo npm run dev). Corré el script una sola vez por arranque. BASE_URL por defecto http://127.0.0.1:3050.
+#
+# HU-08 RF-10: antes probaba con las máquinas de ejemplo MAQ-CORRIENTES-M1 (tracción) y MAQ-CORRIENTES-M2 (hidráulica), que la API con base
+# ya no tiene. Ahora crea un edificio propio «DP H06RF03 …» con una máquina de tracción y una hidráulica, y lo borra al terminar (con sus
+# informes). Las comprobaciones son las mismas. Igual falla por otra causa, anterior a esta Tarea: entra como Secretaría, y desde HU-06 RF-06
+# sólo el RT de Calle registra fallas (403). Cambiar con quién entra es cambiar lo que prueba, y eso no es de HU-08 RF-10.
 
 set -u
 BASE_URL="${BASE_URL:-http://127.0.0.1:3050}"
-TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+TMP="$(mktemp -d)"
+. "$(dirname "${BASH_SOURCE[0]}")/../_comun/datos-propios.sh"
+trap 'rm -rf "$TMP"; dp_limpiar' EXIT
 OK=0; KO=0
 pass() { echo "  ✅ $1"; OK=$((OK+1)); }
 fail() { echo "  ❌ $1"; KO=$((KO+1)); }
@@ -19,7 +26,11 @@ curl -s -o "$TMP/lr.json" -X POST -H 'Content-Type: application/json' -d @"$TMP/
 SEC="$(json "$TMP/lr.json" 'b.accessToken')"
 [ -n "$SEC" ] && [ "$SEC" != "undefined" ] || { echo "  ❌ no pude ingresar como demo.secretaria: corré antes RF-02-datos-demo.sh"; exit 1; }
 informe() { printf '{"maquinaId":"%s","inspector":"Ing. Prueba","fallasCriticas":%s}' "$1" "$2" > "$TMP/b.json"; CODE="$(curl -s -o "$TMP/r.json" -w '%{http_code}' -X POST -H "Authorization: Bearer $SEC" -H 'Content-Type: application/json' -d @"$TMP/b.json" "$BASE_URL/api/fallas-criticas/informes")"; }
-TRACCION=MAQ-CORRIENTES-M1; HIDRAULICA=MAQ-CORRIENTES-M2
+dp_iniciar H06RF03
+dp_usuario dp.h06rf03.rt rt_calle
+dp_usuario dp.h06rf03.firmante firmante
+dp_edificio CORR "DP H06RF03 Corrientes" "Av. Corrientes H06RF03 1234, CABA" dp.h06rf03.rt dp.h06rf03.firmante "ECA DP H06RF03" M1 M2:hidraulico
+TRACCION="$CORR_M1"; HIDRAULICA="$CORR_M2"
 
 echo "== HU-06 / RF-03 contra $BASE_URL"
 echo "1. Cada ítem de la lista del cliente genera la alerta de Falla Crítica"

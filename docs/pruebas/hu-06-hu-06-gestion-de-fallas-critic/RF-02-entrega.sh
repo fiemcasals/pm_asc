@@ -5,6 +5,10 @@
 #   bash docs/pruebas/hu-06-hu-06-gestion-de-fallas-critic/RF-02-entrega.sh --carga 25
 #
 # Requiere `npm run db:up`, la API levantada y usuarios demo (RF-02-datos-demo.sh).
+#
+# HU-08 RF-10: antes probaba con la máquina de ejemplo MAQ-CORRIENTES-M1, que la API con base ya no tiene, y entraba con demo.rt, que los
+# datos de demo no crean. Ahora crea un edificio propio «DP H06RF02 …» con demo.rt como RT de su terna (y demo.rt, si no existe) y borra
+# al terminar el edificio, la falla, el aviso y el usuario que haya creado. Las comprobaciones son las mismas.
 
 set -u
 BASE_URL="${BASE_URL:-http://127.0.0.1:3050}"
@@ -18,9 +22,15 @@ OK=0; KO=0
 pass() { echo "  ✅ $1"; OK=$((OK+1)); }
 fail() { echo "  ❌ $1"; KO=$((KO+1)); }
 json() { node -e 'const b=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log(eval(process.argv[2]))' "$1" "$2"; }
-trap 'rm -rf "$TMP"' EXIT
+. "$(dirname "${BASH_SOURCE[0]}")/../_comun/datos-propios.sh"
+trap 'rm -rf "$TMP"; dp_limpiar' EXIT
 
 echo "== HU-06 / RF-02 (PDF Legal MAICON S.R.L. y email a ECA) contra $BASE_URL"
+
+dp_iniciar H06RF02
+dp_usuario_si_falta demo.rt rt_calle
+dp_usuario dp.h06rf02.firmante firmante
+dp_edificio CORR "DP H06RF02 Corrientes" "Av. Corrientes H06RF02 1234, CABA" demo.rt dp.h06rf02.firmante "ECA DP H06RF02" M1
 
 # Login Secretaría y RT de Calle (RF-06 exige sesión rt_calle para registrar fallas críticas)
 printf '{"usuario":"demo.secretaria","password":"Demo-Clave-2026"}' > "$TMP/login.json"
@@ -42,7 +52,7 @@ fi
 echo "1. Registrar Falla Crítica NO envía ningún email (Criterio 2)"
 cat > "$TMP/falla.json" <<'JSON'
 {
-  "maquinaId": "MAQ-CORRIENTES-M1",
+  "maquinaId": "__MAQUINA__",
   "inspector": "demo.rt",
   "fallasCriticas": ["BOTON_PARE_FALLA", "CABLES_TRACCION_DESGASTADOS"],
   "observaciones": "Verificacion RF-02 PDF Legal MAICON S.R.L.",
@@ -52,6 +62,7 @@ cat > "$TMP/falla.json" <<'JSON'
   ]
 }
 JSON
+sed -i "s/__MAQUINA__/$CORR_M1/" "$TMP/falla.json"
 CODE="$(curl -s -o "$TMP/falla_res.json" -w '%{http_code}' -X POST -H "Authorization: Bearer $TOKEN_RT" -H 'Content-Type: application/json' -d @"$TMP/falla.json" "$BASE_URL/api/fallas-criticas/informes")"
 INF_ID="$(json "$TMP/falla_res.json" 'b.informe && b.informe.id')"
 if [ "$CODE" = "201" ] && [ -n "$INF_ID" ] && [ "$INF_ID" != "undefined" ]; then

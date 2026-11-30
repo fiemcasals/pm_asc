@@ -78,11 +78,23 @@ dp_usuario() {
   DP_USUARIOS+=("$1")
 }
 
+# dp_usuario_si_falta <usuario> <rol> [eca]: para los scripts que entran con un usuario de nombre fijo (demo.rt, gonza…) que los datos de
+# demo no crean. Lo crea con la clave de demo sólo si no existe, y dp_limpiar borra sólo los que creó: una cuenta que ya estaba no se toca.
+DP_CREADOS=()
+dp_usuario_si_falta() {
+  [ "$(dp_sql "select count(*) from usuarios where lower(usuario)=lower('$1')")" = "0" ] || return 0
+  local eca="null"; [ -n "${3:-}" ] && eca="'$3'"
+  dp_sql "insert into usuarios (usuario, nombre, rol, password_hash, eca, telefono, email) values ('$1','$1','$2','$DP_HASH',$eca,'11 0000-0000','$1@dp.test')" >/dev/null
+  DP_CREADOS+=("$1")
+}
+
 # dp_edificio <VAR> <nombre> <direccion> <rt> <firmante> <eca> <ref>...: alta del edificio con sus máquinas y su terna, por la API.
 dp_edificio() {
   local var="$1" nombre="$2" direccion="$3" rt="$4" firmante="$5" eca="$6"; shift 6
   case "$nombre" in "DP "*) ;; *) dp_falla "dp_edificio: el nombre «$nombre» tiene que empezar con «DP »";; esac
-  local maqs; maqs="$(node -e 'console.log(JSON.stringify(process.argv.slice(1).map(r=>({referenciaAgc:r}))))' "$@")"
+  # Cada máquina es <ref> o <ref>:<tipo> (traccion por defecto; p. ej. M2:hidraulico).
+  local maqs; maqs="$(node -e 'console.log(JSON.stringify(process.argv.slice(1).map(r=>{const [ref,tipo]=r.split(":");return tipo?{referenciaAgc:ref,tipo}:{referenciaAgc:ref};})))' "$@")"
+  set -- $(printf '%s\n' "$@" | cut -d: -f1)
   dp_api "$DP_ADMIN" POST /api/consorcios "$(node -e 'console.log(JSON.stringify({nombre:process.argv[1],direccion:process.argv[2],administracion:{nombre:"Admin DP",telefono:"11 0000-0000",email:"admin@dp.test"},maquinas:JSON.parse(process.argv[3])}))' "$nombre" "$direccion" "$maqs")"
   [ "$DP_CODE" = "201" ] || dp_falla "no pude crear el edificio «$nombre»: $DP_CODE $(head -c 300 "$DP_TMP/r.json")"
   local id; id="$(dp_json "$DP_TMP/r.json" 'b.id')"
@@ -160,6 +172,11 @@ dp_limpiar() {
   local id
   for id in "${DP_EDIFICIOS[@]}"; do dp_borrar_edificio "$id"; done
   DP_EDIFICIOS=()
+  local u
+  for u in "${DP_CREADOS[@]}"; do
+    dp_sql "delete from chat_mensajes where emisor_id in (select id from usuarios where usuario='$u') or destinatario_id in (select id from usuarios where usuario='$u'); delete from intentos_login where usuario='$u'; delete from usuarios where usuario='$u'" >/dev/null 2>&1
+  done
+  DP_CREADOS=()
   dp_limpiar_restos
   rm -rf "$DP_TMP"
 }

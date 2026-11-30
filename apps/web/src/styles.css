@@ -2739,3 +2739,9 @@ dd {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* HU-10 RF-09: la foto de la cabina trabada en el visor del backoffice, pedida con la sesión. */
+.visor-foto {
+  max-width: 100%;
+  border-radius: 6px;
+}

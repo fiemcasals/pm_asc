@@ -25,7 +25,7 @@ http() { # http <token|-> <metodo> <ruta> [cuerpo] → código en $CODE, cuerpo 
   if [ -n "${4:-}" ]; then printf '%s' "$4" > "$TMP/b.json"; CODE="$(curl -s -o "$TMP/r.json" -w '%{http_code}' -X "$2" "${auth[@]}" -H 'Content-Type: application/json' -d @"$TMP/b.json" "$BASE_URL$3")";
   else CODE="$(curl -s -o "$TMP/r.json" -w '%{http_code}' -X "$2" "${auth[@]}" "$BASE_URL$3")"; fi
 }
-limpiar() { sql "delete from usuarios where usuario='demo.rt.avisos'" >/dev/null; rm -rf "$TMP"; }
+limpiar() { sql "delete from usuarios where usuario='demo.rt.avisos'" >/dev/null; rm -rf "$TMP"; type dp_limpiar >/dev/null 2>&1 && dp_limpiar; }
 trap limpiar EXIT
 
 echo "== HU-11 / RF-05 contra $BASE_URL"
@@ -35,12 +35,20 @@ sql "delete from usuarios where usuario='demo.rt.avisos'" >/dev/null
 sql "insert into usuarios (usuario, nombre, rol, password_hash) values ('demo.rt.avisos','demo.rt.avisos','rt_calle','$HASH')" >/dev/null
 # Ingresar con un usuario que no existe suma intentos fallidos y a los 5 bloquea la cuenta 15 minutos: antes se revisa que estén los datos de demo.
 [ "$(docker exec "${DB_CONTAINER:-mant-asc-db}" psql -U ascensores -d ascensores -tAc "select count(*) from usuarios where usuario in ('demo.secretaria')" 2>/dev/null | tr -d '\r')" = "1" ] || { echo "  ❌ faltan los datos de demo (o no hay docker): corré antes bash docs/pruebas/hu-04-hu-04-semaforo-de-control-mens/RF-02-datos-demo.sh"; exit 2; }
+# HU-08 RF-10: antes probaba con la máquina de ejemplo de Corrientes (M1), que la API con base ya no tiene. Ahora crea un edificio propio «DP …» con el mismo RT en su terna
+# y lo borra al terminar, con lo que cuelga de él. Las comprobaciones son las mismas.
+. "$(dirname "${BASH_SOURCE[0]}")/../_comun/datos-propios.sh"
+dp_iniciar H11RF05
+dp_usuario dp.h11rf05.firmante firmante
+# El aviso aprobado sale por el chat al Firmante y a la ECA del edificio (HU-11 RF-16 y RF-20): los dos tienen que tener usuario.
+dp_usuario dp.h11rf05.eca eca "Conservación Porteña S.R.L."
+dp_edificio CORR "DP H11RF05 Corrientes" "Av. Corrientes H11RF05 1234, CABA" demo.rt.avisos dp.h11rf05.firmante "Conservación Porteña S.R.L." M1
 SEC="$(login demo.secretaria)"; RT="$(login demo.rt.avisos)"
 { [ -n "$SEC" ] && [ "$SEC" != "undefined" ] && [ -n "$RT" ] && [ "$RT" != "undefined" ]; } || { echo "  ❌ no pude ingresar: corré antes RF-02-datos-demo.sh"; exit 1; }
 
 echo "1. Al registrarse una falla crítica no sale nada: el aviso queda «Pendiente de revisión» en la bandeja"
 # Sólo el RT registra el informe y el inspector es el usuario de la sesión (HU-06 RF-06).
-http "$RT" POST /api/fallas-criticas/informes '{"maquinaId":"MAQ-CORRIENTES-M1","fallasCriticas":["BOTON_PARE_FALLA"]}'
+http "$RT" POST /api/fallas-criticas/informes '{"maquinaId":"'"$CORR_M1"'","fallasCriticas":["BOTON_PARE_FALLA"]}'
 ID="$(json "$TMP/r.json" 'b.informe.id')"
 [ "$CODE" = "201" ] && [ -n "$ID" ] && pass "informe con falla crítica registrado ($ID)" || { fail "informe → $CODE $(cat "$TMP/r.json" | head -c 200)"; exit 1; }
 http "$SEC" GET "/api/whatsapp/historial?alertaId=$ID"

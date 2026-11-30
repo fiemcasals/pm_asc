@@ -8,10 +8,16 @@
 # Las alertas de ejemplo se detectaron el 6/11/2026: ya pasaron las 24 h y las 48 h. Para probar «acuse antes», se registra un
 # acuse de ALT-MAICON-002 a las 2 h de detectada. Al terminar se borran los avisos y ese acuse. BASE_URL por defecto http://127.0.0.1:3050.
 
+# HU-08 RF-10: el acuse de prueba se guardaba a nombre de la máquina de ejemplo de MAICON en Santa Fe (M2), que la API con base ya no
+# tiene. Ahora se guarda a nombre de una máquina de un edificio propio «DP H10RF04 …», que se borra al terminar. Las comprobaciones son las
+# mismas. Igual falla por dos causas anteriores a esta Tarea: usa las alertas de ejemplo ALT-CP-001, ALT-MAICON-001 y ALT-MAICON-002 (con
+# fecha del 6/11, para que venzan las 24 y las 48 h), que tampoco existen con base, y consulta el Portal ECA sin sesión (401, HU-14).
+
 set -u
 BASE_URL="${BASE_URL:-http://127.0.0.1:3050}"
 DB_CONTAINER="${DB_CONTAINER:-mant-asc-db}"
-TMP="$(mktemp -d)"; trap 'limpiar; rm -rf "$TMP"' EXIT
+TMP="$(mktemp -d)"; trap 'limpiar; rm -rf "$TMP"; dp_limpiar' EXIT
+. "$(dirname "${BASH_SOURCE[0]}")/../_comun/datos-propios.sh"
 OK=0; KO=0
 pass() { echo "  ✅ $1"; OK=$((OK+1)); }
 fail() { echo "  ❌ $1"; KO=$((KO+1)); }
@@ -25,9 +31,13 @@ SEC="$(json "$TMP/lr.json" 'b.accessToken')"
 [ -n "$SEC" ] && [ "$SEC" != "undefined" ] || { echo "  ❌ no pude ingresar como demo.secretaria: corré antes RF-02-datos-demo.sh"; exit 1; }
 
 echo "== HU-10 / RF-04 contra $BASE_URL"
+dp_iniciar H10RF04
+dp_usuario dp.h10rf04.rt rt_calle
+dp_usuario dp.h10rf04.firmante firmante
+dp_edificio SANTAFE "DP H10RF04 Santa Fe" "Av. Santa Fe H10RF04 3200, CABA" dp.h10rf04.rt dp.h10rf04.firmante "MAICON Mantenimiento" M2
 limpiar
 sql "delete from acuses_recibo_legal where alerta_id = 'ALT-MAICON-002'" >/dev/null
-sql "insert into acuses_recibo_legal (alerta_id, maquina_id, eca, usuario, fecha_hora, tipo_alerta) values ('ALT-MAICON-002','MAQ-SANTAFE-M2','MAICON Mantenimiento','RF04.entrega','2026-11-06T09:45:00Z','Falla')" >/dev/null
+sql "insert into acuses_recibo_legal (alerta_id, maquina_id, eca, usuario, fecha_hora, tipo_alerta) values ('ALT-MAICON-002','$SANTAFE_M2','MAICON Mantenimiento','RF04.entrega','2026-11-06T09:45:00Z','Falla')" >/dev/null
 
 echo "1. Una alerta sin acuse: recordatorio a la ECA (24 h) y aviso a la Secretaría (48 h)"
 curl -s -o "$TMP/cp.json" "$BASE_URL/api/eca/alertas?eca=porte%C3%B1a"

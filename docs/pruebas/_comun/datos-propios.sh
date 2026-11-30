@@ -111,6 +111,35 @@ dp_edificio() {
   [ "$DP_CODE" = "200" ] || dp_falla "no pude asignar la terna de «$nombre»: $DP_CODE $(head -c 300 "$DP_TMP/r.json")"
 }
 
+# dp_iniciar_sin_api <prefijo>: para los scripts que levantan su propia API y no usan los datos de demo. No entra a ninguna API: los
+# edificios se crean con dp_edificio_sql antes de arrancarla (la API los carga al iniciar) y se borran por SQL.
+dp_iniciar_sin_api() {
+  DP_PREFIJO="$1"
+  DP_ADMIN=""
+  local repo; repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+  DP_HASH="$(cd "$repo" && node -e 'console.log(require("bcryptjs").hashSync(process.argv[1],4))' "$DP_CLAVE")"
+  dp_limpiar_restos
+}
+
+# dp_edificio_sql <VAR> <nombre> <direccion> <rt> <firmante> <eca> <ref>...: como dp_edificio, pero directo en la base.
+dp_edificio_sql() {
+  local var="$1" nombre="$2" direccion="$3" rt="$4" firmante="$5" eca="$6"; shift 6
+  case "$nombre" in "DP "*) ;; *) dp_falla "dp_edificio_sql: el nombre «$nombre» tiene que empezar con «DP »";; esac
+  local id; id="$(dp_sql "insert into consorcios (nombre, direccion, eca_nombre, administracion_nombre, administracion_telefono, administracion_email) values ('$nombre','$direccion','$eca','Admin DP','11 0000-0000','admin@dp.test') returning id" | head -1)"
+  [ -n "$id" ] || dp_falla "no pude crear el edificio «$nombre» en la base"
+  DP_EDIFICIOS+=("$id")
+  local ref raw
+  for ref in "$@"; do
+    raw="$(dp_sql "insert into maquinas (consorcio_id, referencia_agc, descripcion, tipo) values ('$id','$ref','$ref','traccion') returning id" | head -1)"
+    printf -v "${var}_${ref}_RAW" '%s' "$raw"
+    printf -v "${var}_${ref}" '%s' "MAQ-$id-$raw"
+  done
+  printf -v "${var}_ID" '%s' "$id"
+  dp_sql "insert into roles_edificio (consorcio_id, rt_calle_nombre, rt_calle_telefono, rt_calle_email, firmante_nombre, firmante_telefono, firmante_email, eca_nombre, eca_telefono, eca_email)
+          values ('$id','$rt','11 0000-0000','rt@dp.test','$firmante','11 0000-0001','f@dp.test','$eca','11 0000-0002','e@dp.test')" >/dev/null \
+    || dp_falla "no pude asignar la terna de «$nombre» en la base"
+}
+
 # dp_informe <token-rt> <VAR> <fecha-iso> <ref>...: el RT del edificio cierra el informe de la visita, firmado por el encargado. Las
 # máquinas nombradas quedan «Recorrida» con fecha <fecha-iso>, inspector = el RT, y fotos de frente y cables.
 dp_informe() {

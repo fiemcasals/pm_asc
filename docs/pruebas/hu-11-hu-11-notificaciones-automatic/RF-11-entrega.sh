@@ -33,6 +33,7 @@ limpiar() {
   [ -n "$API_PID" ] && kill "$API_PID" >/dev/null 2>&1
   for p in "${PIDS[@]:-}"; do [ -n "$p" ] && kill "$p" >/dev/null 2>&1 || true; done
   rm -rf "$TMP"
+  type dp_limpiar >/dev/null 2>&1 && dp_limpiar
 }
 trap limpiar EXIT
 
@@ -58,6 +59,15 @@ HASH="$(cd "$REPO_ROOT" && node -e 'console.log(require("bcryptjs").hashSync("Cl
 sql "delete from usuarios where usuario in ('$SEC_USUARIO','$RT_USUARIO')" >/dev/null
 sql "insert into usuarios (usuario, nombre, rol, password_hash) values ('$SEC_USUARIO','Secretaría QA','secretaria','$HASH'), ('$RT_USUARIO','RT QA','rt_calle','$HASH')" >/dev/null \
   || { echo "No pude crear los usuarios temporales (¿npm run db:up?)"; exit 1; }
+# HU-08 RF-10: antes probaba con la máquina de ejemplo de Corrientes (M1), que la API con base ya no tiene. Ahora crea en la base, antes de
+# arrancar la API, un edificio propio «DP H11RF11 …» con el RT temporal en su terna, y lo borra al terminar con lo que cuelga de él. Las
+# comprobaciones son las mismas.
+. "$(dirname "${BASH_SOURCE[0]}")/../_comun/datos-propios.sh"
+dp_iniciar_sin_api H11RF11
+# El aviso aprobado sale por el chat al Firmante y a la ECA del edificio (HU-11 RF-16 y RF-20): los dos tienen que tener usuario.
+dp_usuario dp.h11rf11.firmante firmante
+dp_usuario dp.h11rf11.eca eca "Conservación Porteña S.R.L."
+dp_edificio_sql CORR "DP H11RF11 Corrientes" "Av. Corrientes H11RF11 1234, CABA" "$RT_USUARIO" "dp.h11rf11.firmante" "Conservación Porteña S.R.L." M1
 
 login() {
   printf '{"usuario":"%s","password":"Clave-QA-2026"}' "$1" > "$TMP/l.json"
@@ -77,7 +87,7 @@ levantar() {
 apagar() { kill "$API_PID" >/dev/null 2>&1; wait "$API_PID" 2>/dev/null; API_PID=""; }
 
 informar() {
-  printf '{"maquinaId":"MAQ-CORRIENTES-M1","fallasCriticas":["BOTON_PARE_FALLA"]}' > "$TMP/inf.json"
+  printf '{"maquinaId":"'"$CORR_M1"'","fallasCriticas":["BOTON_PARE_FALLA"]}' > "$TMP/inf.json"
   curl -s -o "$TMP/inf-r.json" -X POST -H "Authorization: Bearer $RT" -H 'Content-Type: application/json' -d @"$TMP/inf.json" "$API/api/fallas-criticas/informes"
   json "$TMP/inf-r.json" 'b.informe.id'
 }

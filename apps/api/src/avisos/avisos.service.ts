@@ -11,7 +11,11 @@ import { EventoFallaCritica } from '../fallas-criticas/fallas-criticas.types';
 import { FallasCriticasService } from '../fallas-criticas/fallas-criticas.service';
 import { MaquinaAsignada } from '../firmante/firmante.types';
 import { WhatsAppConnectorService } from '../whatsapp/whatsapp-connector.service';
-import { AvisoFalla, CanalAviso, DESTINOS_PROVISORIOS, DestinosAviso, EnvioAviso, VENCIMIENTO_ENLACE_MS } from './avisos.types';
+import { UsuarioAutenticado } from '../auth/auth.types';
+import { UsuariosRepository } from '../auth/usuarios.repository';
+import { ChatService } from '../chat/chat.service';
+import { LIMITE_CONTENIDO, LIMITE_MAQUINA } from '../chat/chat.types';
+import { AvisoFalla, CanalAviso, DESTINOS_PROVISORIOS, DestinosAviso, EnvioAviso, QuienAprueba, VENCIMIENTO_ENLACE_MS } from './avisos.types';
 
 const TOKEN_VALIDO = /^[A-Za-z0-9_-]{43}$/;
 
@@ -25,7 +29,8 @@ interface Interno {
 
 /**
  * Avisos de falla crítica con revisión previa (HU-11 RF-05). Al registrarse una falla crítica el aviso queda «Pendiente de revisión»
- * y no sale ningún WhatsApp ni correo; la Secretaría lo aprueba y recién entonces se envía a la ECA y al Firmante del edificio.
+ * y no sale ningún mensaje ni correo; la Secretaría lo aprueba y recién entonces le llega al Firmante del edificio, por un mensaje privado
+ * del chat interno a nombre de quien aprobó (HU-11 RF-16), y a la ECA por correo con el PDF legal (y por su Portal).
  *
  * Desde HU-11 RF-11 los avisos se guardan en PostgreSQL (si hay repositorio) y se cargan al arrancar.
  */
@@ -50,6 +55,9 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
     @Optional() pdfLegal?: PdfLegalFallaService,
     @Optional() private readonly consorcios?: ConsorciosRepository,
     @Optional() private readonly repo?: AvisosRepository,
+    /** El chat interno (HU-19) y los usuarios: por ahí le llega el aviso al Firmante (HU-11 RF-16). */
+    @Optional() private readonly chat?: ChatService,
+    @Optional() private readonly usuarios?: UsuariosRepository,
   ) {
     this.appUrl = config?.appUrl ?? 'http://localhost:8050';
     this.pdfService = pdfLegal ?? new PdfLegalFallaService();
@@ -217,11 +225,12 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * La Secretaría (o el Administrador) aprueba el aviso: se registra quién y cuándo, y se envían el WhatsApp a la ECA y al Firmante
-   * y el correo con el enlace al informe a la ECA. Si todos los WhatsApp salen, el aviso pasa a «Enviado»; si alguno falla queda
-   * «Falló el envío» (la aprobación se conserva) y se puede reintentar: sólo se vuelve a mandar lo que no salió.
+   * La Secretaría (o el Administrador) aprueba el aviso: se registra quién y cuándo, y se envían el mensaje privado del chat al Firmante,
+   * a nombre de quien aprueba (HU-11 RF-16), y el correo con el PDF legal y el enlace al informe a la ECA. Si el mensaje y el correo
+   * salen, el aviso pasa a «Enviado»; si alguno falla queda «Falló el envío» con el motivo (la aprobación se conserva) y se puede
+   * reintentar: sólo se vuelve a mandar lo que no salió. Ya no sale ningún WhatsApp.
    */
-  async aprobar(id: string, quien: { usuario: string }, destinos: DestinosAviso = {}): Promise<AvisoFalla> {
+  async aprobar(id: string, quien: QuienAprueba, destinos: DestinosAviso = {}): Promise<AvisoFalla> {
     const aviso = this.buscar(id);
     if (aviso.estado === 'Enviado') {
       throw new ConflictException('Este aviso ya fue aprobado y enviado.');
@@ -238,27 +247,10 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
     const enlace = `${this.appUrl}/api/informe-aviso/${interno.token}`;
     aviso.enlace = enlace;
     const yaSalio = (canal: CanalAviso) => aviso.envios.some((e) => e.canal === canal && e.ok);
-    const contexto = { origen: 'manual' as const, alertaId: aviso.alertaId, maquinaId: aviso.maquinaId, enlaceDirecto: `${this.appUrl}/api/informe-aviso/[token]`, aprobadoPor: aviso.aprobadoPor, aprobadoEn: aviso.aprobadoEn };
-    const mensaje = (telefono: string, nombre: string) => ({
-      telefonoDestino: telefono,
-      nombreEca: nombre,
-      consorcio: `${aviso.direccion} (${aviso.consorcio})`,
-      equipo: aviso.equipo,
-      estado: 'Falla crítica',
-      detalle: aviso.detalle,
-      remitoUrl: enlace,
-      fechaDeteccion: aviso.creadoEn,
-    });
 
-    const telefonoEca = await this.resolverTelefonoEca(aviso, destinos.telefonoEca);
-    const whatsappA: [CanalAviso, string, string][] = [
-      ['whatsapp_eca', telefonoEca, aviso.eca],
-      ['whatsapp_firmante', destinos.telefonoFirmante ?? DESTINOS_PROVISORIOS.telefonoFirmante, aviso.firmanteUsername || 'Firmante'],
-    ];
-    for (const [canal, telefono, nombre] of whatsappA) {
-      if (yaSalio(canal)) continue;
-      const r = await this.whatsapp.enviarMensajeAlerta(mensaje(telefono, nombre), 3, 50, contexto);
-      aviso.envios.push({ canal, destino: r.telefonoDestino, ok: r.ok, estado: r.estadoEntrega, ...(r.error ? { motivo: r.error } : {}), ...(r.idMensaje ? { idMensaje: r.idMensaje } : {}), fecha: r.timestampEnvio });
+    // HU-11 RF-16: el Firmante recibe el aviso por el chat. Un reintento no repite el mensaje que ya salió.
+    if (!yaSalio('chat_firmante')) {
+      aviso.envios.push(await this.enviarPorChat(aviso, quien, enlace));
     }
 
     if (!yaSalio('email_eca')) {
@@ -266,12 +258,91 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
       aviso.envios.push(await this.enviarCorreoConPdfLegal(aviso, emailDestino, enlace));
     }
 
-    const whatsappOk = whatsappA.every(([canal]) => yaSalio(canal));
-    const emailFallo = aviso.constanciaEmailLegal?.estado === 'Envío fallido';
-    aviso.estado = whatsappOk && !emailFallo ? 'Enviado' : 'Falló el envío';
+    aviso.estado = this.estadoTrasEnviar(aviso);
     this.guardar(aviso.alertaId);
     await this.esperarGuardados();
     return structuredClone(aviso);
+  }
+
+  /** «Enviado» sólo si el mensaje del chat al Firmante salió y el correo a la ECA no falló; si no, «Falló el envío». */
+  private estadoTrasEnviar(aviso: AvisoFalla): AvisoFalla['estado'] {
+    const chatOk = aviso.envios.some((e) => e.canal === 'chat_firmante' && e.ok);
+    const emailFallo = aviso.constanciaEmailLegal?.estado === 'Envío fallido';
+    return chatOk && !emailFallo ? 'Enviado' : 'Falló el envío';
+  }
+
+  /**
+   * HU-11 RF-16: le manda el aviso al Firmante del edificio como un mensaje privado del chat, desde el usuario de quien aprobó, con la etiqueta
+   * del edificio y del equipo (HU-19 RF-07), el detalle de la falla y el enlace al informe. Nunca lanza: si no sale, devuelve el envío fallido
+   * con el motivo escrito para que figure en la bandeja y se pueda reintentar.
+   */
+  private async enviarPorChat(aviso: AvisoFalla, quien: QuienAprueba, enlace: string): Promise<EnvioAviso> {
+    const fecha = new Date().toISOString();
+    const fallo = (motivo: string, destino = aviso.firmanteUsername || 'Firmante'): EnvioAviso => ({ canal: 'chat_firmante', destino, ok: false, estado: 'Envío fallido', motivo, fecha });
+    if (!this.chat || !this.usuarios) return fallo('El chat interno no está disponible en este servidor.');
+    if (!aviso.firmanteUsername) return fallo('El edificio no tiene un Firmante asignado.');
+    try {
+      const firmante = await this.usuarios.buscarPorUsuario(aviso.firmanteUsername);
+      if (!firmante || firmante.rol !== 'firmante' || !firmante.activo) return fallo('El Firmante no tiene usuario en el chat.');
+      const destino = `${firmante.nombre} (${firmante.usuario})`;
+
+      const remitente = await this.usuarioQueAprueba(quien);
+      if (!remitente) return fallo('No se encontró el usuario de quien aprobó el aviso para mandar el mensaje.', destino);
+
+      const edificio = await this.consorcioDelAviso(aviso);
+      const detalle = aviso.detalle.length > 1200 ? `${aviso.detalle.slice(0, 1197)}...` : aviso.detalle;
+      const contenido = [
+        '🚨 Falla crítica aprobada por la Secretaría',
+        `Edificio: ${aviso.direccion} (${aviso.consorcio})`,
+        `Equipo: ${aviso.equipo}`,
+        `Falla: ${detalle}`,
+        `Informe (sin contraseña, vence en 7 días): ${enlace}`,
+        `Aprobó: ${aviso.aprobadoPor ?? remitente.usuario}`,
+      ].join('\n');
+      const enviar = (conEtiqueta: boolean) =>
+        this.chat!.enviarMensaje(
+          {
+            tipoSala: 'directo',
+            destinatarioId: firmante.id,
+            contenido: contenido.slice(0, LIMITE_CONTENIDO),
+            ...(conEtiqueta && edificio ? { consorcioId: edificio.id, maquinaRef: aviso.equipo.slice(0, LIMITE_MAQUINA) } : {}),
+          },
+          remitente,
+        );
+      let mensaje;
+      try {
+        mensaje = await enviar(true);
+      } catch (err) {
+        // La etiqueta del edificio es un adorno: si el chat no la acepta, un aviso de falla crítica no puede quedar sin salir por eso.
+        if (!edificio) throw err;
+        mensaje = await enviar(false);
+      }
+      return { canal: 'chat_firmante', destino, ok: true, estado: 'enviado', fecha, mensajeChatId: mensaje.id };
+    } catch (err) {
+      return fallo(err instanceof Error && err.message ? err.message : 'No se pudo mandar el mensaje por el chat.');
+    }
+  }
+
+  /** El usuario con el que sale el mensaje: el que aprobó, con su id y rol; si no vinieron, se lo busca por su usuario. */
+  private async usuarioQueAprueba(quien: QuienAprueba): Promise<UsuarioAutenticado | null> {
+    if (quien.id && quien.rol) return { id: quien.id, usuario: quien.usuario, rol: quien.rol, eca: quien.eca ?? null };
+    const u = await this.usuarios?.buscarPorUsuario(quien.usuario);
+    return u ? { id: u.id, usuario: u.usuario, rol: u.rol, eca: u.eca } : null;
+  }
+
+  /**
+   * El edificio del aviso para etiquetar el mensaje, por su dirección **exacta** (una dirección que es prefijo de otra no alcanza: la etiqueta
+   * rotularía mal). Si no se lo encuentra, el mensaje sale igual, sin etiqueta y con el edificio escrito en el texto.
+   */
+  private async consorcioDelAviso(aviso: AvisoFalla): Promise<{ id: string } | null> {
+    if (!this.consorcios) return null;
+    try {
+      const dirNorm = aviso.direccion.trim().toLowerCase();
+      const exacto = (await this.consorcios.listar()).find((c) => c.direccion.trim().toLowerCase() === dirNorm);
+      return exacto ? { id: exacto.id } : null;
+    } catch {
+      return null;
+    }
   }
 
   /** Genera el PDF formal MAICON S.R.L. para el aviso (con membrete, datos del edificio/máquina, fallas y fotos adjuntas). */
@@ -314,42 +385,10 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
     const emailDestino = await this.resolverEmailEca(aviso, destinos.emailEca);
     aviso.envios.push(await this.enviarCorreoConPdfLegal(aviso, emailDestino, enlace));
 
-    const whatsappOk = (['whatsapp_eca', 'whatsapp_firmante'] as CanalAviso[]).every((canal) =>
-      aviso.envios.some((e) => e.canal === canal && e.ok),
-    );
-    const emailFallo = aviso.constanciaEmailLegal?.estado === 'Envío fallido';
-    aviso.estado = whatsappOk && !emailFallo ? 'Enviado' : 'Falló el envío';
+    aviso.estado = this.estadoTrasEnviar(aviso);
     this.guardar(aviso.alertaId);
     await this.esperarGuardados();
     return structuredClone(aviso);
-  }
-
-  private async resolverTelefonoEca(aviso: AvisoFalla, telefonoExplicito?: string): Promise<string> {
-    if (telefonoExplicito !== undefined) return telefonoExplicito.trim();
-    if (this.consorcios) {
-      try {
-        const [edificios, roles] = await Promise.all([
-          this.consorcios.listar(),
-          this.consorcios.listarRoles(),
-        ]);
-        const dirNorm = aviso.direccion.trim().toLowerCase();
-        const consorcioMatch = edificios.find((c) => {
-          const cDir = c.direccion.trim().toLowerCase();
-          return cDir === dirNorm || dirNorm.startsWith(cDir) || cDir.startsWith(dirNorm);
-        });
-        if (consorcioMatch) {
-          const rolEdificio = roles.find((r) => r.consorcioId === consorcioMatch.id);
-          // Si el edificio existe en la base, se respeta estrictamente su terna (sin número fijo hardcodeado).
-          return rolEdificio?.eca?.telefono?.trim() ?? '';
-        }
-        const ecaNorm = aviso.eca.trim().toLowerCase();
-        const porEca = roles.find((r) => r.eca?.nombre.trim().toLowerCase() === ecaNorm);
-        if (porEca) return porEca.eca?.telefono?.trim() ?? '';
-      } catch {
-        // Fallback abajo si la consulta no está disponible.
-      }
-    }
-    return DESTINOS_PROVISORIOS.telefonoEca;
   }
 
   private async resolverEmailEca(aviso: AvisoFalla, emailExplicito?: string): Promise<string> {
@@ -488,7 +527,7 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
   private sincronizarConProveedor(aviso: AvisoFalla): void {
     let fallo = false;
     for (const envio of aviso.envios) {
-      if (!envio.ok || !envio.idMensaje || envio.canal === 'email_eca') continue;
+      if (!envio.ok || !envio.idMensaje || envio.canal === 'email_eca' || envio.canal === 'chat_firmante') continue;
       const registro = this.whatsapp.registroDeMensaje(envio.idMensaje);
       if (registro?.estadoEntrega !== 'fallido') continue;
       envio.ok = false;

@@ -63,7 +63,9 @@ Antes: «Notificaciones Automáticas por WhatsApp a la ECA», con dos condicione
 ### Por qué la ECA no recibe el aviso por el chat
 **HU-19, criterio 7, dice que las ECA y los ajenos no tienen acceso al chat interno**, y el chat sólo admite los roles `rt_calle`, `firmante`, `administrador` y `secretaria`. El pedido «usar el mensajero interno» se cumple para el Firmante, pero no para la ECA sin cambiar esa regla.
 
-**Decisión pendiente de German (o del cliente):**
+> **Resuelto el 28/11/2026, más tarde: German eligió la opción B, «que entre la ECA al chat».** El criterio 7 de HU-19 se reescribió y la ECA recibe el aviso también por el chat. Lo que sigue es el análisis de ese momento; la decisión, el diseño y las tareas nuevas están en [2026-11-28-eca-en-el-chat](../2026-11-28-eca-en-el-chat/README.md).
+
+**Decisión que estaba pendiente de German (o del cliente):**
 - **Opción A (la que está escrita):** la ECA sigue como hasta ahora, por su Portal y por correo. No cambia HU-19.
 - **Opción B:** abrirle el chat a la ECA. Obliga a cambiar el criterio 7 de HU-19, sumar el rol `eca` al chat, decidir qué ve y con quién puede hablar, y revisar la seguridad por edificio. Es una tarea grande, no un arreglo.
 

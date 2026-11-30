@@ -3,15 +3,21 @@ import request from 'supertest';
 import { InMemoryAvisosRepository } from '../src/avisos/avisos.repository';
 import { AvisosService } from '../src/avisos/avisos.service';
 import { VENCIMIENTO_ENLACE_MS } from '../src/avisos/avisos.types';
+import { Mailer } from '../src/auth/mailer';
+import { InMemoryChatRepository } from '../src/chat/chat.repository';
 import { InMemoryHistorialWhatsAppRepository } from '../src/whatsapp/historial-whatsapp.repository';
 import { WhatsAppConnectorService } from '../src/whatsapp/whatsapp-connector.service';
-import { createTestApp } from './create-test-app';
+import { prepararChatDeAvisos } from './avisos-chat-e2e';
+import { aprobarComoAntesDeRf16 } from './avisos-viejo-whatsapp';
+import { createTestApp, MailerDePrueba } from './create-test-app';
 
 /** HU-11 / RF-11: los avisos de falla crítica de la bandeja sobreviven a un reinicio de la API (reinicio simulado sobre los mismos repositorios). */
 
 describe('HU-11 RF-11 · Los avisos de la bandeja sobreviven a un reinicio', () => {
   let avisosRepo: InMemoryAvisosRepository;
   let historialRepo: InMemoryHistorialWhatsAppRepository;
+  // Como la base de verdad, el chat sobrevive al «reinicio»: se comparte entre las dos aplicaciones.
+  let chatRepo: InMemoryChatRepository;
   let app: INestApplication;
   let enviados: number;
   let silencio: jest.SpyInstance[];
@@ -19,10 +25,14 @@ describe('HU-11 RF-11 · Los avisos de la bandeja sobreviven a un reinicio', () 
   const arrancar = async () => {
     ({ app } = await createTestApp(
       {}, undefined, undefined, undefined, {}, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined,
-      historialRepo, avisosRepo,
+      historialRepo, avisosRepo, undefined, undefined, chatRepo,
     ));
+    // HU-11 RF-16: el aviso le llega al Firmante por el chat; ya no sale ningún WhatsApp al aprobar
     app.get(WhatsAppConnectorService).setTransport({ proveedor: 'meta', postMessage: async () => ({ status: 200, providerMessageId: `wamid.RF11.${++enviados}` }) } as never);
+    await prepararChatDeAvisos(app);
   };
+  /** Cuántos mensajes se guardaron en el chat: en estas pruebas todos son avisos al Firmante, y el chat compartido sobrevive al reinicio. */
+  const mensajesAlFirmante = async () => (chatRepo as unknown as { mensajes: unknown[] }).mensajes.length;
   const reiniciar = async () => {
     await app.get(AvisosService).esperarGuardados();
     await app.get(WhatsAppConnectorService).esperarGuardados();
@@ -40,6 +50,7 @@ describe('HU-11 RF-11 · Los avisos de la bandeja sobreviven a un reinicio', () 
     silencio = [jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined), jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined)];
     avisosRepo = new InMemoryAvisosRepository();
     historialRepo = new InMemoryHistorialWhatsAppRepository();
+    chatRepo = new InMemoryChatRepository();
     enviados = 0;
     await arrancar();
   });
@@ -59,7 +70,8 @@ describe('HU-11 RF-11 · Los avisos de la bandeja sobreviven a un reinicio', () 
     expect(await aviso(id)).toEqual(antes);
     const aprobado = (await aprobar(id).expect(201)).body;
     expect(aprobado.estado).toBe('Enviado');
-    expect(enviados).toBe(2); // WhatsApp a la ECA y al Firmante
+    expect(await mensajesAlFirmante()).toBe(1); // el mensaje al Firmante por el chat
+    expect(enviados).toBe(0); // y ningún WhatsApp
   });
 
   it('criterio 2: el enlace sigue abriendo el informe después de reiniciar y vence a los 7 días de emitido, no del reinicio', async () => {
@@ -92,26 +104,33 @@ describe('HU-11 RF-11 · Los avisos de la bandeja sobreviven a un reinicio', () 
     expect(despues.estado).toBe('Enviado');
     expect(despues.envios).toEqual(aprobado.envios);
     await aprobar(id).expect(409);
-    expect(enviados).toBe(2);
+    expect(await mensajesAlFirmante()).toBe(1); // no se vuelve a mandar
+    expect(enviados).toBe(0);
   });
 
   it('un aviso que falló y se reintenta después del reinicio manda sólo lo que no salió', async () => {
     const id = await informar();
-    app.get(WhatsAppConnectorService).setTransport({ proveedor: 'meta', postMessage: async () => ({ status: 500, body: { error: { message: 'caído' } } }) } as never);
-    expect((await aprobar(id).expect(201)).body.estado).toBe('Falló el envío');
+    chatRepo.setContactos([]); // el Firmante no puede recibir el mensaje del chat
+    const falla = (await aprobar(id).expect(201)).body;
+    expect(falla.estado).toBe('Falló el envío');
+    expect(falla.envios.find((e: any) => e.canal === 'chat_firmante').ok).toBe(false);
+    expect(falla.envios.find((e: any) => e.canal === 'email_eca').ok).toBe(true);
 
-    await reiniciar();
+    await reiniciar(); // el chat sobrevive, como en la base; el Firmante vuelve a ser contacto (arrancar() se lo deja abierto)
 
     const r = (await aprobar(id).expect(201)).body;
     expect(r.estado).toBe('Enviado');
     expect(r.aprobadoPor).toBeTruthy();
-    expect(enviados).toBe(2);
+    expect(await mensajesAlFirmante()).toBe(1); // el mensaje salió una sola vez
+    expect(r.envios.filter((e: any) => e.canal === 'email_eca')).toHaveLength(1); // el correo que ya había salido no se repite
+    expect((app.get(Mailer) as unknown as MailerDePrueba).enviados).toHaveLength(0); // ni se mandó otro después del reinicio
+    expect(enviados).toBe(0);
   });
 
-  it('un aviso que el proveedor informó como fallido después de enviado sigue «Falló el envío» tras reiniciar (RF-14 + RF-12)', async () => {
+  it('un aviso viejo, aprobado por WhatsApp antes de HU-11 RF-16, que el proveedor informó como fallido sigue «Falló el envío» tras reiniciar (RF-14 + RF-12)', async () => {
     const id = await informar();
-    const aprobado = (await aprobar(id).expect(201)).body;
-    const wamid = aprobado.envios.find((e: any) => e.canal === 'whatsapp_eca').idMensaje;
+    await aprobarComoAntesDeRf16(app, id); // se arma como lo dejaba aprobar() cuando el aviso salía por WhatsApp
+    const wamid = (await aviso(id)).envios.find((e: any) => e.canal === 'whatsapp_eca').idMensaje as string;
     app.get(WhatsAppConnectorService).registrarEventoProveedor(wamid, { estado: 'fallido', codigoError: '131026' });
     expect((await aviso(id)).estado).toBe('Falló el envío');
     await reiniciar();

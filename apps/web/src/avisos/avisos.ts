@@ -3,13 +3,15 @@
 export type EstadoAviso = 'Pendiente de revisión' | 'Enviado' | 'Falló el envío';
 
 export interface EnvioAviso {
-  canal: 'whatsapp_eca' | 'whatsapp_firmante' | 'email_eca';
+  canal: 'chat_firmante' | 'whatsapp_eca' | 'whatsapp_firmante' | 'email_eca';
   destino: string;
   ok: boolean;
   estado: string;
   motivo?: string;
-  /** Id del mensaje del proveedor: identifica el registro exacto del historial (HU-11 RF-14). */
+  /** Id del mensaje del proveedor: identifica el registro exacto del historial (HU-11 RF-14). Sólo en los envíos viejos de WhatsApp. */
   idMensaje?: string;
+  /** Id del mensaje privado del chat con el que le llegó el aviso al Firmante (HU-11 RF-16). */
+  mensajeChatId?: string;
   fecha: string;
   archivoPdf?: string;
   pdfSha256?: string;
@@ -50,6 +52,7 @@ export interface AvisoFalla {
 type Enviar = (url: string, init?: RequestInit) => Promise<Response>;
 
 const ETIQUETA_CANAL: Record<EnvioAviso['canal'], string> = {
+  chat_firmante: 'Chat al Firmante',
   whatsapp_eca: 'WhatsApp a la ECA',
   whatsapp_firmante: 'WhatsApp al Firmante',
   email_eca: 'Correo a la ECA',

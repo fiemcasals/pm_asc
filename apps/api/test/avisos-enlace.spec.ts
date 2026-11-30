@@ -4,6 +4,7 @@ import { FallasCriticasService } from '../src/fallas-criticas/fallas-criticas.se
 import { FirmanteService } from '../src/firmante/firmante.service';
 import { WhatsAppConnectorService } from '../src/whatsapp/whatsapp-connector.service';
 import { WhatsAppFormatterService } from '../src/whatsapp/whatsapp-formatter.service';
+import { chatDePrueba, tokenDelEnlace } from './avisos-chat-doble';
 
 // HU-11 RF-06 (servicio, con el reloj congelado): el token del enlace y su vencimiento exacto a los 7 días.
 const DIA = 24 * 60 * 60 * 1000;
@@ -12,13 +13,13 @@ const T0 = new Date('2026-11-17T12:00:00.000Z').getTime();
 describe('Token y vencimiento del enlace del aviso (HU-11 RF-06)', () => {
   let avisos: AvisosService;
   let fallas: FallasCriticasService;
-  let mensajes: string[];
+  let mensajes: string[]; // lo que el aviso mandó por el chat al Firmante (HU-11 RF-16)
 
   const aprobar = async (): Promise<{ id: string; token: string }> => {
     const informe = fallas.registrarInforme({ maquinaId: 'MAQ-CORRIENTES-M1', inspector: 'rt1', fallasCriticas: ['BOTON_PARE_FALLA'] }).informe;
-    mensajes = [];
+    mensajes.length = 0;
     await avisos.aprobar(informe.id, { usuario: 'sec1' });
-    return { id: informe.id, token: /\/api\/informe-aviso\/([A-Za-z0-9_-]+)/.exec(mensajes[0])![1] };
+    return { id: informe.id, token: tokenDelEnlace(mensajes[0])! };
   };
 
   beforeEach(() => {
@@ -27,10 +28,12 @@ describe('Token y vencimiento del enlace del aviso (HU-11 RF-06)', () => {
     const firmante = new FirmanteService();
     fallas = new FallasCriticasService(firmante);
     const conector = new WhatsAppConnectorService(new WhatsAppFormatterService());
+    const doble = chatDePrueba();
     mensajes = [];
-    conector.setTransport({ postMessage: async (_u, p) => { mensajes.push((p as { text: string }).text); return { status: 200 }; } });
+    const original = doble.chat.enviarMensaje.bind(doble.chat);
+    doble.chat.enviarMensaje = async (dto, de) => { mensajes.push(dto.contenido); return original(dto, de); };
     const mailer = { habilitado: false, enviar: async () => undefined } as unknown as Mailer;
-    avisos = new AvisosService(fallas, conector, mailer);
+    avisos = new AvisosService(fallas, conector, mailer, undefined, undefined, undefined, undefined, doble.chat, doble.usuarios);
     avisos.onModuleInit();
   });
   afterEach(() => {
@@ -69,7 +72,7 @@ describe('Token y vencimiento del enlace del aviso (HU-11 RF-06)', () => {
     const informe = fallas.registrarInforme({ maquinaId: 'MAQ-CORRIENTES-M1', inspector: 'rt1', fallasCriticas: ['BOTON_PARE_FALLA'] }).informe;
     jest.setSystemTime(T0 + 3 * DIA); // el aviso espera 3 días la revisión
     await avisos.aprobar(informe.id, { usuario: 'sec1' });
-    const token = /\/api\/informe-aviso\/([A-Za-z0-9_-]+)/.exec(mensajes[0])![1];
+    const token = tokenDelEnlace(mensajes[0])!;
 
     jest.setSystemTime(T0 + 3 * DIA + 6 * DIA);
 

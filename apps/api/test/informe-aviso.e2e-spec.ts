@@ -4,7 +4,10 @@ import request from 'supertest';
 import { Rol } from '../src/auth/auth.types';
 import { InMemoryUsuariosRepository } from '../src/auth/usuarios.repository';
 import { WhatsAppConnectorService } from '../src/whatsapp/whatsapp-connector.service';
-import { createTestApp } from './create-test-app';
+import { Mailer } from '../src/auth/mailer';
+import { ChatRepository, InMemoryChatRepository } from '../src/chat/chat.repository';
+import { mensajesDelAvisoAlFirmante, prepararChatDeAvisos } from './avisos-chat-e2e';
+import { createTestApp, MailerDePrueba } from './create-test-app';
 
 // HU-11 RF-06 por HTTP: el enlace del aviso abre el informe sin sesión, con token imposible de adivinar y vencimiento a los 7 días.
 const PASSWORD = 'Clave-Segura-2026';
@@ -14,7 +17,9 @@ jest.setTimeout(30_000);
 describe('Enlace del aviso sin contraseña y válido por 7 días (HU-11 RF-06)', () => {
   let app: INestApplication;
   let whatsapp: WhatsAppConnectorService;
-  let mensajes: { to: string; text: string }[];
+  let correo: MailerDePrueba;
+  let firmanteId = '';
+  let secretariaId = '';
   let tokenSecretaria = '';
   let tokenRt = '';
 
@@ -23,8 +28,12 @@ describe('Enlace del aviso sin contraseña y válido por 7 días (HU-11 RF-06)',
     ({ app } = await createTestApp({ NODE_ENV: 'development' }, undefined, undefined, undefined, { usuarios }));
     whatsapp = app.get(WhatsAppConnectorService);
     const hash = await bcrypt.hash(PASSWORD, 4);
+    correo = app.get(Mailer) as unknown as MailerDePrueba;
     const cuentas: [string, Rol][] = [['secretaria', 'secretaria'], ['rt1', 'rt_calle']];
     for (const [usuario, rol] of cuentas) await usuarios.crear({ usuario, nombre: usuario, rol, passwordHash: hash, eca: null });
+    // HU-11 RF-16: el aviso le llega al Firmante («gonza») por el chat
+    firmanteId = (await prepararChatDeAvisos(app)).id;
+    secretariaId = (await usuarios.buscarPorUsuario('secretaria'))!.id;
     tokenSecretaria = (await request(app.getHttpServer()).post('/api/auth/login').send({ usuario: 'secretaria', password: PASSWORD })).body.accessToken;
     tokenRt = (await request(app.getHttpServer()).post('/api/auth/login').send({ usuario: 'rt1', password: PASSWORD })).body.accessToken;
   });
@@ -32,25 +41,15 @@ describe('Enlace del aviso sin contraseña y válido por 7 días (HU-11 RF-06)',
     jest.useRealTimers();
     await app?.close();
   });
-  beforeEach(() => {
-    mensajes = [];
-    whatsapp.setTransport({
-      postMessage: async (_u, p) => {
-        mensajes.push(p as { to: string; text: string });
-        return { status: 200 };
-      },
-    });
-  });
-
   const http = () => request(app.getHttpServer());
   const informar = async (extra: Record<string, unknown> = {}, maquinaId = 'MAQ-CORRIENTES-M1') =>
     (await http().post('/api/fallas-criticas/informes').set('Authorization', `Bearer ${tokenRt}`).send({ maquinaId, inspector: 'rt1', fallasCriticas: ['BOTON_PARE_FALLA'], ...extra })).body.informe.id as string;
   const aprobar = (id: string) => http().post(`/api/avisos/${id}/aprobar`).set('Authorization', `Bearer ${tokenSecretaria}`).send({});
-  /** Aprueba el aviso y devuelve la ruta del enlace que viajó en el WhatsApp. */
+  /** Aprueba el aviso y devuelve la ruta del enlace que le llegó al Firmante en el mensaje del chat (HU-11 RF-16). */
   const enlaceDe = async (id: string): Promise<string> => {
-    mensajes = [];
     await aprobar(id);
-    return /(\/api\/informe-aviso\/[A-Za-z0-9_-]+)/.exec(mensajes[0].text)![1];
+    const ultimo = (await mensajesDelAvisoAlFirmante(app, firmanteId, secretariaId)).at(-1)!;
+    return /(\/api\/informe-aviso\/[A-Za-z0-9_-]+)/.exec(ultimo.contenido)![1];
   };
 
   it('criterio 1: el enlace abre el informe de la falla sin iniciar sesión', async () => {
@@ -182,22 +181,15 @@ describe('Enlace del aviso sin contraseña y válido por 7 días (HU-11 RF-06)',
 
   it('un reintento de envío conserva el mismo token: el enlace que ya recibió la ECA sigue valiendo', async () => {
     const id = await informar();
-    whatsapp.setTransport({
-      postMessage: async (_u, p) => {
-        const m = p as { to: string; text: string };
-        if (m.to === '+5491100000002') throw new Error('Proveedor caído'); // el Firmante no recibe el aviso
-        mensajes.push(m);
-        return { status: 200 };
-      },
-    });
-    mensajes = [];
-    await http().post(`/api/avisos/${id}/aprobar`).set('Authorization', `Bearer ${tokenSecretaria}`).send({ telefonoEca: '+5491100000001', telefonoFirmante: '+5491100000002' });
-    const enlaceDeLaEca = /(\/api\/informe-aviso\/[A-Za-z0-9_-]+)/.exec(mensajes[0].text)![1];
+    const chat = app.get(ChatRepository) as InMemoryChatRepository;
+    chat.setContactos((await chat.listarContactos('nadie')).filter((c) => c.id !== firmanteId)); // el Firmante no puede recibir el mensaje
+    await http().post(`/api/avisos/${id}/aprobar`).set('Authorization', `Bearer ${tokenSecretaria}`).send({ emailEca: 'eca@test.com' });
+    const enlaceDeLaEca = /(\/api\/informe-aviso\/[A-Za-z0-9_-]+)/.exec(correo.enviados.at(-1)!.texto)![1]; // el que salió por correo a la ECA
 
-    mensajes = [];
-    whatsapp.setTransport({ postMessage: async (_u, p) => { mensajes.push(p as { to: string; text: string }); return { status: 200 }; } });
-    await http().post(`/api/avisos/${id}/aprobar`).set('Authorization', `Bearer ${tokenSecretaria}`).send({ telefonoEca: '+5491100000001', telefonoFirmante: '+5491100000002' });
-    const enlaceDelFirmante = /(\/api\/informe-aviso\/[A-Za-z0-9_-]+)/.exec(mensajes[0].text)![1];
+    await prepararChatDeAvisos(app); // se corrige y se reintenta: ahora le llega al Firmante
+    await http().post(`/api/avisos/${id}/aprobar`).set('Authorization', `Bearer ${tokenSecretaria}`).send({ emailEca: 'eca@test.com' });
+    const ultimo = (await mensajesDelAvisoAlFirmante(app, firmanteId, secretariaId)).at(-1)!;
+    const enlaceDelFirmante = /(\/api\/informe-aviso\/[A-Za-z0-9_-]+)/.exec(ultimo.contenido)![1];
 
     expect(enlaceDelFirmante).toBe(enlaceDeLaEca);
     expect((await http().get(enlaceDeLaEca)).status).toBe(200);

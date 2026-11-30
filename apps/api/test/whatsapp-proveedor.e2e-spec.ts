@@ -503,7 +503,7 @@ describe('HU-11 RF-08 · El aviso sale como plantilla aprobada, nunca como texto
     },
   );
 
-  it('Criterio 3: al aprobar el aviso en la bandeja sin plantilla configurada, tampoco sale ningún WhatsApp', async () => {
+  it('Criterio 3: al aprobar el aviso en la bandeja no sale ningún WhatsApp (desde HU-11 RF-16 el aviso va por el chat), con o sin plantilla configurada', async () => {
     await conProveedor(
       { status: 200, cuerpo: RESPUESTA_META },
       (url) => envMeta(url),
@@ -514,11 +514,10 @@ describe('HU-11 RF-08 · El aviso sale como plantilla aprobada, nunca como texto
         await avisos.aprobar('ALT-MAICON-001', { usuario: 'sec1' }, { telefonoEca: '+5491100000001', telefonoFirmante: '+5491100000002' });
 
         expect(peticiones).toHaveLength(0);
+        // Antes de RF-16 cada envío quedaba en el historial como «no_configurado» por falta de plantilla; ahora aprobar ni lo intenta.
         const hist = await request(app.getHttpServer()).get('/api/whatsapp/historial').expect(200);
-        const registros = hist.body.registros as { alertaId?: string; estadoEntrega: string; motivo?: string }[];
-        const delAviso = registros.filter((r) => r.alertaId === 'ALT-MAICON-001');
-        expect(delAviso.length).toBeGreaterThan(0);
-        expect(delAviso.every((r) => r.estadoEntrega === 'no_configurado' && /plantilla/.test(r.motivo ?? ''))).toBe(true);
+        const registros = hist.body.registros as { alertaId?: string }[];
+        expect(registros.filter((r) => r.alertaId === 'ALT-MAICON-001')).toEqual([]);
       },
     );
   });

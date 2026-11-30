@@ -8,12 +8,12 @@
 # Entra como demo.secretaria y un RT temporal (demo.rt.backoffice, se borra). Deja la base sin los remitos que registra.
 # BASE_URL por defecto http://127.0.0.1:3050 (la API directa).
 #
-# HU-08 RF-10: antes probaba con las máquinas de ejemplo (MAQ-CALLAO-M1, MAQ-SANTAFE-M1/M2, MAQ-CORRIENTES-M1/M2), que la API con base ya
+# HU-08 RF-10: antes probaba con las máquinas de ejemplo (Callao M1, Santa Fe M1 y M2, Corrientes M1 y M2), que la API con base ya
 # no tiene. Ahora arma los mismos cinco equipos en tres edificios propios «DP H05RF01 …» (con las mismas ECAs, fechas de visita y estados,
 # cargadas por el RT con un informe de visita) y los borra al terminar. Las consultas del listado llevan eca=h05rf01 para mirar sólo esos
 # cinco: la base tiene además los equipos de los datos de demo. Las comprobaciones son las mismas.
-# La del equipo «Advertencia» (MAQ-CALLAO-M1 en el ejemplo) no se puede reproducir: hoy ningún flujo de la API deja una máquina en ese
-# estado (una visita fallida no lo cambia), así que esas dos comprobaciones fallan. Ver docs/decisiones/HU-08-RF-10-scripts-de-entrega.md.
+# La del equipo «Advertencia» (Callao M1 en el ejemplo) no se puede reproducir: hoy ningún flujo de la API deja una máquina en ese
+# estado (una visita fallida no lo cambia), así que esas dos comprobaciones fallan. Ver docs/decisiones/2026-11-30-scripts-de-entrega-con-equipos-propios/README.md.
 
 set -u
 BASE_URL="${BASE_URL:-http://127.0.0.1:3050}"

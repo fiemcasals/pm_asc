@@ -22,10 +22,22 @@ async function login(usuario) {
   return (await r.json()).accessToken;
 }
 
+// HU-08 RF-10: antes registraba la falla sobre la máquina de ejemplo de Corrientes (M1), que la API con base ya no tiene. Ahora usa la M1 de
+// «DEMO Corrientes 100», el edificio de los datos de demo que tiene a rt.beto de RT.
+async function maquinaDeDemo(tokenSecretaria) {
+  const h = { Authorization: `Bearer ${tokenSecretaria}` };
+  const lista = await (await fetch(`${API}/api/consorcios`, { headers: h })).json();
+  const edificio = (Array.isArray(lista) ? lista : lista.items || []).find((c) => c.nombre === 'DEMO Corrientes 100');
+  if (!edificio) throw new Error('Falta el edificio «DEMO Corrientes 100»: corré antes RF-02-datos-demo.sh de HU-04.');
+  const ficha = await (await fetch(`${API}/api/consorcios/${edificio.id}`, { headers: h })).json();
+  return `MAQ-${edificio.id}-${ficha.maquinas[0].id}`;
+}
+
 (async () => {
   // Un aviso «Pendiente de revisión», registrado ahora por un RT de demo.
   const rt = await login('rt.beto');
-  const r = await fetch(`${API}/api/fallas-criticas/informes`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${rt}` }, body: JSON.stringify({ maquinaId: 'MAQ-CORRIENTES-M1', fallasCriticas: ['BOTON_PARE_FALLA'] }) });
+  const maquinaId = await maquinaDeDemo(await login('demo.secretaria'));
+  const r = await fetch(`${API}/api/fallas-criticas/informes`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${rt}` }, body: JSON.stringify({ maquinaId, fallasCriticas: ['BOTON_PARE_FALLA'] }) });
   ok(r.status === 201, `informe con falla crítica registrado (${r.status})`);
   const ahora = new Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
   console.log(`hora actual en Buenos Aires: ${ahora}`);

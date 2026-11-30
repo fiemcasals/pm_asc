@@ -9,7 +9,7 @@
 # el navegador: Secretaría › pestaña «Monitoreo»). Acá se verifica lo que la API le da al visor y las acciones: GET .../visitas/:maquinaId,
 # POST .../remito-eca y POST .../reclamo-admin. Deja la base sin los remitos ni reclamos que registra. BASE_URL por defecto http://127.0.0.1:3050.
 #
-# HU-08 RF-10: antes probaba con las máquinas de ejemplo (MAQ-CALLAO-M1, MAQ-SANTAFE-M1/M2, MAQ-CORRIENTES-M1/M2), que la API con base ya
+# HU-08 RF-10: antes probaba con las máquinas de ejemplo (Callao M1, Santa Fe M1 y M2, Corrientes M1 y M2), que la API con base ya
 # no tiene. Ahora arma los mismos cinco equipos en edificios propios «DP H05RF02 …» (mismas ECAs, fechas y estados: informe de visita del
 # RT, y un reporte de parada con foto para la cabina trabada de Santa Fe M2) y los borra al terminar. Las consultas del listado llevan
 # eca=h05rf02 para mirar sólo esos cinco. Las comprobaciones son las mismas. Las que no pueden pasar con datos reales, y por qué:

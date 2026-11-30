@@ -9,7 +9,7 @@
 # Crea usuarios temporales (un RT, un Firmante y una ECA) y la inspección de prueba, y los borra al terminar. BASE_URL por defecto http://127.0.0.1:3050.
 # Lo que hace el celular (la cola de fallas críticas, que no pierde nada con la sesión vencida) se prueba en las pruebas de la web y a mano: ver RF-06-entrega.md.
 
-# HU-08 RF-10: antes probaba con las máquinas de ejemplo MAQ-CORRIENTES-M1 y M2, que la API con base ya no tiene. Ahora crea un edificio
+# HU-08 RF-10: antes probaba con las máquinas de ejemplo de Corrientes (M1 y M2), que la API con base ya no tiene. Ahora crea un edificio
 # propio «DP H06RF06 …» con h06r-rt en su terna y dos máquinas, y lo borra al terminar con sus informes. Las comprobaciones son las mismas.
 
 set -u

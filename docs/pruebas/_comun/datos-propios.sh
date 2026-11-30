@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # Datos propios para los scripts de entrega de docs/pruebas (HU-08 RF-10).
 #
-# Contra la API en vivo con base, las máquinas de ejemplo (MAQ-CORRIENTES-…, MAQ-SANTAFE-…, MAQ-CALLAO-…) no existen: HU-08 RF-06 las retira.
+# Contra la API en vivo con base, las máquinas de ejemplo (las de Corrientes, Santa Fe y Callao) no existen: HU-08 RF-06 las retira.
 # Un script que necesita equipos con un estado conocido (una visita «Recorrida», una «Advertencia», una ECA, un Firmante) los arma con esto,
 # por la API y como lo haría la Secretaría y el RT, y los borra al terminar sin depender de que otro script haya corrido antes.
 #

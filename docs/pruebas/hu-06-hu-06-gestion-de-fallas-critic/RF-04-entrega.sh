@@ -8,7 +8,7 @@
 # el de esta prueba queda hasta que se reinicie (Ctrl+C y de nuevo npm run dev). Corré el script una sola vez por arranque.
 # La alarma que se repite hasta abrir la alerta es de pantalla: se prueba a mano (ver RF-04-alarma-y-apertura.md). BASE_URL por defecto http://127.0.0.1:3050.
 
-# HU-08 RF-10: antes probaba con la máquina de ejemplo MAQ-CORRIENTES-M1 (de un edificio con gonza de Firmante), que la API con base ya no
+# HU-08 RF-10: antes probaba con la máquina de ejemplo de Corrientes (M1) (de un edificio con gonza de Firmante), que la API con base ya no
 # tiene. Ahora crea un edificio propio «DP H06RF04 …» con gonza como Firmante de su terna, y lo borra al terminar con su informe. Las
 # comprobaciones son las mismas. Igual falla por otra causa, anterior a esta Tarea: registra la falla sin sesión, y desde HU-06 RF-06 hace
 # falta la de un RT de Calle (401). Ojo: el script borra y recrea los usuarios gonza y otro.firmante (ya lo hacía).

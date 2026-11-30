@@ -76,3 +76,13 @@ No hace falta base de datos. Máquinas válidas para `maquinaId`: las del semill
 - **Eventos perdidos:** el canal entrega lo que pasa mientras está conectado. Si la Secretaría no
   tiene la página abierta en ese momento, no ve la notificación después: no hay historial de
   alertas pendientes.
+
+## HU-08 RF-10 (30/11/2026): el script usa su propio equipo
+
+Las máquinas de ejemplo con que probaba (las de Corrientes, Santa Fe o Callao del semillero viejo) ya no existen cuando la API corre con
+base (HU-08 RF-06). Ahora `RF-01-entrega.sh` arma su propio edificio, con sus máquinas y la misma terna que tenían, usando
+`docs/pruebas/_comun/datos-propios.sh`, y lo borra al terminar. **Lo único que cambió es el equipo**: las comprobaciones son las mismas.
+
+- Contra la API en vivo con los datos de demo: antes **1 / 7**, ahora **1 / 7** (bien / con error).
+- Falla por otra causa: es de antes del login y del cuerpo nuevo del informe (401).
+- El detalle está en la cabecera del script y en [la tabla de HU-08 RF-10](../../decisiones/2026-11-30-scripts-de-entrega-con-equipos-propios/README.md).

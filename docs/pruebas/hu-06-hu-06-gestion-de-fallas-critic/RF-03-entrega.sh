@@ -7,7 +7,7 @@
 # que crea demo.secretaria). OJO: los informes de fallas son datos EN MEMORIA de la API: los de esta prueba quedan hasta que se reinicie la
 # API (Ctrl+C y de nuevo npm run dev). Corré el script una sola vez por arranque. BASE_URL por defecto http://127.0.0.1:3050.
 #
-# HU-08 RF-10: antes probaba con las máquinas de ejemplo MAQ-CORRIENTES-M1 (tracción) y MAQ-CORRIENTES-M2 (hidráulica), que la API con base
+# HU-08 RF-10: antes probaba con las máquinas de ejemplo de Corrientes, M1 (tracción) y M2 (hidráulica), que la API con base
 # ya no tiene. Ahora crea un edificio propio «DP H06RF03 …» con una máquina de tracción y una hidráulica, y lo borra al terminar (con sus
 # informes). Las comprobaciones son las mismas. Igual falla por otra causa, anterior a esta Tarea: entra como Secretaría, y desde HU-06 RF-06
 # sólo el RT de Calle registra fallas (403). Cambiar con quién entra es cambiar lo que prueba, y eso no es de HU-08 RF-10.

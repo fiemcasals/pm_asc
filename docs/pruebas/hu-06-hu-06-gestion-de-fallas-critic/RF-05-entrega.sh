@@ -8,7 +8,7 @@
 # los borra. El estado de las máquinas es de ejemplo EN MEMORIA: queda hasta reiniciar la API (Ctrl+C y de nuevo npm run dev). Corré el script una
 # sola vez por arranque. BASE_URL por defecto http://127.0.0.1:3050.
 
-# HU-08 RF-10: antes probaba con la máquina de ejemplo MAQ-CORRIENTES-M1 (de Conservación Porteña, con rt.beto y gonza en la terna), que la
+# HU-08 RF-10: antes probaba con la máquina de ejemplo de Corrientes (M1) (de Conservación Porteña, con rt.beto y gonza en la terna), que la
 # API con base ya no tiene. Ahora crea un edificio propio «DP H06RF05 …» con esa misma terna y la ECA «Conservación Porteña S.R.L.» (la que resuelve eca=porteña), y lo
 # borra al terminar con sus reportes de parada. Las comprobaciones son las mismas. Ojo (ya lo hacía): al terminar deja a rt.beto sin poder
 # ingresar (password_hash='sin-login') y borra los usuarios gonza y otro.firmante.

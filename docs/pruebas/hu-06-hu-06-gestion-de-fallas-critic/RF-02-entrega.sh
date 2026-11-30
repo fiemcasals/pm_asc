@@ -6,7 +6,7 @@
 #
 # Requiere `npm run db:up`, la API levantada y usuarios demo (RF-02-datos-demo.sh).
 #
-# HU-08 RF-10: antes probaba con la máquina de ejemplo MAQ-CORRIENTES-M1, que la API con base ya no tiene, y entraba con demo.rt, que los
+# HU-08 RF-10: antes probaba con la máquina de ejemplo de Corrientes (M1), que la API con base ya no tiene, y entraba con demo.rt, que los
 # datos de demo no crean. Ahora crea un edificio propio «DP H06RF02 …» con demo.rt como RT de su terna (y demo.rt, si no existe) y borra
 # al terminar el edificio, la falla, el aviso y el usuario que haya creado. Las comprobaciones son las mismas.
 

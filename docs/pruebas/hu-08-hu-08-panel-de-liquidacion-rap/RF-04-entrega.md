@@ -68,3 +68,13 @@ Se recorrió en un navegador real (los cuatro casos) y los usuarios de prueba se
 - **El Firmante se identifica por su usuario de login**, que tiene que coincidir con el Firmante asignado a la máquina. Los datos de demostración (máquinas, visitas, Firmante `gonza`) viven en memoria de la API; el vínculo con la terna de roles por edificio (HU-02) queda para cuando esos datos vengan de la base.
 - **Las demás rutas públicas** (fallas críticas, checklist, WhatsApp, `seguridad/rls`) siguen sin sesión: son las tarjetas siguientes. El «cartel de falla crítica» del portal del Firmante todavía llama a una ruta pública.
 - La Secretaría y el Administrador ven las máquinas de **todos** los Firmantes; no hay un selector en pantalla (la API acepta `?firmante=`).
+
+## HU-08 RF-10 (30/11/2026): el script usa su propio equipo
+
+Las máquinas de ejemplo con que probaba (las de Corrientes, Santa Fe o Callao del semillero viejo) ya no existen cuando la API corre con
+base (HU-08 RF-06). Ahora `RF-04-entrega.sh` arma su propio edificio, con sus máquinas y la misma terna que tenían, usando
+`docs/pruebas/_comun/datos-propios.sh`, y lo borra al terminar. **Lo único que cambió es el equipo**: las comprobaciones son las mismas.
+
+- Contra la API en vivo con los datos de demo: antes **7 / 9**, ahora **14 / 2** (bien / con error).
+- Las 2 que fallan cuentan todas las máquinas de la base, que con los datos de demo son más de 5.
+- El detalle está en la cabecera del script y en [la tabla de HU-08 RF-10](../../decisiones/2026-11-30-scripts-de-entrega-con-equipos-propios/README.md).

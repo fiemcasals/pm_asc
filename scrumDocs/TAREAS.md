@@ -1,6 +1,6 @@
 # Tareas -- mant_asc
 
-_Generado automaticamente el 2026-11-30T20:03:58.086Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-11-30T20:06:54.688Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -446,6 +446,18 @@ En el celular del RT, sin señal, el mapa muestra los pines con los últimos dat
 - 4. Dado un error del servidor (respuesta no 2xx) con conexión, entonces se muestra el aviso de error con «Reintentar», no «Cargando…».
 - 5. La lista guardada es solo la del RT que inició sesión: al cerrar sesión se borra y otro usuario en el mismo celular no la ve.
 - 6. Las pruebas de la web cubren cargando, error sin conexión, error del servidor y lista guardada; npm run verify sigue en verde, y una prueba con Playwright en 360 px y la red cortada comprueba los criterios 1 y 2.
+
+### RF-08: [FIX] Una visita fallida deja las máquinas del edificio en «Advertencia» en el backoffice, la vista de firma y el Portal ECA (Funcional)
+
+Al trabajar HU-08 RF-10 (30/11/2026) se encontró que ningún flujo de la API deja una máquina en estado «Advertencia». POST /api/visitas-fallidas registra la visita fallida y la advertencia del edificio, pero la máquina sigue en «Pendiente de Visita»: FirmanteService.registrarVisita sólo lo llama informes.service, al cerrar un informe. «Advertencia» existía únicamente en el semillero de máquinas de ejemplo que HU-08 RF-06 retiró. Por eso, con datos reales, el backoffice (HU-05) nunca muestra una visita con advertencia, el filtro estado=Advertencia devuelve vacío, «Reclamar a Admin» (POST /api/backoffice/reclamo-admin) siempre contesta 409, y el Portal ECA cuenta 0 advertencias. Esta Tarea hace que la visita fallida marque las máquinas del edificio en «Advertencia», con su visita (fecha, inspector y motivo), guardado en la base para que sobreviva a un reinicio, igual que hoy se guarda una visita «Recorrida».
+
+**Condiciones de aprobación**
+
+1. Dado un edificio con 2 máquinas, cuando el RT registra una visita fallida (POST /api/visitas-fallidas), entonces GET /api/backoffice/monitoreo muestra sus 2 máquinas con estadoVisita «Advertencia», la fecha de la visita fallida, el RT como inspector y la causa como motivoAdvertencia.
+2. Dada esa visita con advertencia, cuando la Secretaría hace «Reclamar a Admin» (POST /api/backoffice/reclamo-admin), entonces responde 201 con la administración del consorcio, y un segundo reclamo responde 409.
+3. Dada una máquina en «Advertencia», cuando la API se reinicia, entonces sigue en «Advertencia» con la misma visita; y cuando después el RT cierra un informe de visita de esa máquina en uso, pasa a «Recorrida».
+4. Dado el Portal ECA de esa ECA, cuando consulta la cobertura (GET /api/eca/cobertura), entonces cuenta esas máquinas en advertencias.
+5. Hay pruebas por HTTP y contra PostgreSQL real de los criterios 1 a 3, que crean y borran su propio edificio.
 
 ## HU-08: HU-08: Panel de Liquidación Rápida y Autorización de Firma AGC
 

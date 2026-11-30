@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-11-30T21:35:49.213Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-11-30T21:36:20.559Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -51,7 +51,7 @@ Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indi
 | 43 | RF-16 | Los avisos aprobados por la Secretaría llegan al Firmante por el chat interno | HU-11 | — | — | tested ✓ | germanG | RF-07 | — |
 | 44 | RF-12 | La ECA entra al chat: sólo conversaciones privadas con la Secretaría, el Administrador y la gente de sus edificios, nunca el grupo general ni otra ECA | HU-19 | — | — | tested ✓ | germanG | RF-07 | — |
 | 45 | RF-09 | [FIX] Las alertas dejan de llevar la foto adentro: el remito, el aviso y el backoffice la piden por la ruta | HU-10 | — | — | tested ✓ | dev-ma-2 | RF-12 | — |
-| 46 | RF-11 | [FIX] Las pruebas de integración que todavía usan máquinas de ejemplo prueban con un edificio propio | HU-08 | — | — | Hacer | dev-ma-2 | RF-10 | — |
+| 46 | RF-11 | [FIX] Las pruebas de integración que todavía usan máquinas de ejemplo prueban con un edificio propio | HU-08 | — | — | Haciendo | dev-ma-2 | RF-10, RF-08 | — |
 | 47 | RF-02 | UI de Secretaría: Carga y Ficha de Edificios y Máquinas | HU-01 | — | — | tested ✓ | gonza | RF-01 | — |
 | 48 | RF-01 | API de Asignación Tripartita de Roles por Edificio | HU-02 | — | — | tested ✓ | germanG | RF-01 | — |
 | 49 | RNF-01 | Rechazar con 400 los textos que la base no puede guardar (carácter NUL) | HU-01 | — | — | tested ✓ | germanG | RF-01 | — |
@@ -301,6 +301,7 @@ PR #137 contra dev. Al aprobar un aviso de falla crítica, el Firmante del edifi
 - Estimado: 10h
 
 ### RF-11 — [FIX] Las pruebas de integración que todavía usan máquinas de ejemplo prueban con un edificio propio
+Inicio de desarrollo del requerimiento
 - Estimado: 6h
 
 ### RF-02 — UI de Secretaría: Carga y Ficha de Edificios y Máquinas

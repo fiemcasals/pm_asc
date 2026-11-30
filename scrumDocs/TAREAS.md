@@ -1,6 +1,6 @@
 # Tareas -- mant_asc
 
-_Generado automaticamente el 2026-11-30T19:55:48.199Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-11-30T19:57:56.042Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -564,6 +564,16 @@ HU-08 RF-06 retiró las máquinas de ejemplo de la API en vivo, pero 21 scripts 
 2. Los scripts usan un equipo que existe: uno de los datos de demo, o uno que el propio script crea y borra al terminar, sin dejar datos ni depender de que otro script haya corrido antes.
 3. No se quita ninguna comprobación ni se baja una condición para que pase: lo único que cambia es el equipo con el que se prueba, y el RF-0X-entrega.md de cada script lo dice.
 4. Hay una tabla con cada script y su resultado antes (bien / con error) y después, en docs/decisiones/ o en el README de la Tarea, y la lista de los que ya no nombran equipos retirados (git grep de los tres nombres en docs/pruebas no devuelve scripts).
+
+### RF-11: [FIX] Las pruebas de integración que todavía usan máquinas de ejemplo prueban con un edificio propio (Funcional)
+
+Al trabajar HU-08 RF-10 (30/11/2026) se encontró que, además de avisos-persistencia y fallas-persistencia (arregladas ahí), otras 6 suites de apps/api/test fallan en npm run test:int por la misma causa: prueban con MAQ-CORRIENTES, MAQ-SANTAFE o MAQ-CALLAO, que HU-08 RF-06 retira cuando la API corre con base, y responden 404 o no encuentran la máquina. Son acuse-persistencia, acuse-unico, alertas-avisos, backoffice, firmante-persistencia y portal-eca-sesion: 6 archivos, unos 33 tests, comprobado sobre dev 420329b6 con una base limpia. Ya fallaban antes de HU-10 RF-09, en 843b141b. Esta Tarea hace que cada una arme su propio edificio de prueba con su terna, con el helper test/edificio-prueba.ts de HU-08 RF-10, y lo borre al terminar, sin cambiar lo que verifican. No incluye alertas-payload-fotos.int-spec.ts, que vuelve con HU-10 RF-09.
+
+**Condiciones de aprobación**
+
+1. Dada una base limpia (npm run db:up sin datos de demo), cuando se corre npm run test:int, entonces acuse-persistencia, acuse-unico, alertas-avisos, backoffice, firmante-persistencia y portal-eca-sesion pasan.
+2. Dadas esas 6 suites, cuando se corren dos veces seguidas, entonces pasan las dos veces y no dejan en la base edificios, máquinas, usuarios, informes, avisos, acuses ni mensajes de chat creados por ellas.
+3. Ninguna de esas suites nombra MAQ-CORRIENTES, MAQ-SANTAFE ni MAQ-CALLAO, ni crea o borra usuarios sin su prefijo de prueba, y no se quita ni se afloja ninguna comprobación: el diff de cada archivo sólo cambia el equipo, la terna y la limpieza.
 
 ## HU-09: HU-09: Portal de Monitoreo de Cobertura para Empresas Conservadoras
 

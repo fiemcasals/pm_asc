@@ -1,6 +1,6 @@
 # Grafo de Dependencias -- mant_asc
 
-_Generado automaticamente el 2026-11-30T20:03:59.768Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-11-30T20:06:56.700Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ```mermaid
 graph TD
@@ -57,6 +57,7 @@ graph TD
     REQ_1794493275712["RF-05: Edificio bloqueado fuera del recorrido y mínimo 1 día entre visitas fallidas"]
     REQ_1794494000358["RF-06: Pantalla de constancia de visita fallida en el celular del RT"]
     REQ_1795285543235["RF-07: FIX: La lista «Edificios pendientes de hoy» del RT no se queda en «Cargando…» sin conexión"]
+    REQ_1796069211848["RF-08: [FIX] Una visita fallida deja las máquinas del edificio en «Advertencia» en el backoffice, la vista de firma y el Portal ECA"]
   end
   subgraph US_1791560829306["HU-08: HU-08: Panel de Liquidación Rápida y Autorización de Firma AGC"]
     REQ_1791910395959["RF-01: API de Máquinas Asignadas y Autorización de Firma AGC"]

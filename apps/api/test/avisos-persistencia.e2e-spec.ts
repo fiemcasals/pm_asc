@@ -21,6 +21,9 @@ describe('HU-11 RF-11 · Los avisos de la bandeja sobreviven a un reinicio', () 
   let app: INestApplication;
   let enviados: number;
   let silencio: jest.SpyInstance[];
+  // Los usuarios en memoria se vuelven a crear al reiniciar (con otro id) y el chat sobrevive: se cuentan los mensajes de todos los ids que tuvieron
+  const idsDelFirmante = new Set<string>();
+  const idsDeLaEca = new Set<string>();
 
   const arrancar = async () => {
     ({ app } = await createTestApp(
@@ -29,10 +32,15 @@ describe('HU-11 RF-11 · Los avisos de la bandeja sobreviven a un reinicio', () 
     ));
     // HU-11 RF-16: el aviso le llega al Firmante por el chat; ya no sale ningún WhatsApp al aprobar
     app.get(WhatsAppConnectorService).setTransport({ proveedor: 'meta', postMessage: async () => ({ status: 200, providerMessageId: `wamid.RF11.${++enviados}` }) } as never);
-    await prepararChatDeAvisos(app);
+    const preparado = await prepararChatDeAvisos(app);
+    idsDelFirmante.add(preparado.id);
+    idsDeLaEca.add(preparado.eca!.id);
   };
-  /** Cuántos mensajes se guardaron en el chat: en estas pruebas todos son avisos al Firmante, y el chat compartido sobrevive al reinicio. */
-  const mensajesAlFirmante = async () => (chatRepo as unknown as { mensajes: unknown[] }).mensajes.length;
+  /** Cuántos mensajes de aviso se guardaron en el chat para ese usuario: el chat compartido sobrevive al reinicio. */
+  const mensajesA = (ids: Set<string>) => (chatRepo as unknown as { mensajes: { destinatarioId: string | null }[] }).mensajes.filter((m) => m.destinatarioId && ids.has(m.destinatarioId)).length;
+  const mensajesAlFirmante = async () => mensajesA(idsDelFirmante);
+  /** HU-11 RF-20: y los que le llegaron a la ECA. */
+  const mensajesALaEca = async () => mensajesA(idsDeLaEca);
   const reiniciar = async () => {
     await app.get(AvisosService).esperarGuardados();
     await app.get(WhatsAppConnectorService).esperarGuardados();
@@ -51,6 +59,8 @@ describe('HU-11 RF-11 · Los avisos de la bandeja sobreviven a un reinicio', () 
     avisosRepo = new InMemoryAvisosRepository();
     historialRepo = new InMemoryHistorialWhatsAppRepository();
     chatRepo = new InMemoryChatRepository();
+    idsDelFirmante.clear();
+    idsDeLaEca.clear();
     enviados = 0;
     await arrancar();
   });
@@ -71,6 +81,7 @@ describe('HU-11 RF-11 · Los avisos de la bandeja sobreviven a un reinicio', () 
     const aprobado = (await aprobar(id).expect(201)).body;
     expect(aprobado.estado).toBe('Enviado');
     expect(await mensajesAlFirmante()).toBe(1); // el mensaje al Firmante por el chat
+    expect(await mensajesALaEca()).toBe(1); // y el de la ECA (HU-11 RF-20)
     expect(enviados).toBe(0); // y ningún WhatsApp
   });
 
@@ -105,6 +116,7 @@ describe('HU-11 RF-11 · Los avisos de la bandeja sobreviven a un reinicio', () 
     expect(despues.envios).toEqual(aprobado.envios);
     await aprobar(id).expect(409);
     expect(await mensajesAlFirmante()).toBe(1); // no se vuelve a mandar
+    expect(await mensajesALaEca()).toBe(1);
     expect(enviados).toBe(0);
   });
 
@@ -122,6 +134,7 @@ describe('HU-11 RF-11 · Los avisos de la bandeja sobreviven a un reinicio', () 
     expect(r.estado).toBe('Enviado');
     expect(r.aprobadoPor).toBeTruthy();
     expect(await mensajesAlFirmante()).toBe(1); // el mensaje salió una sola vez
+    expect(await mensajesALaEca()).toBe(1); // y el de la ECA también, una sola vez (HU-11 RF-20)
     expect(r.envios.filter((e: any) => e.canal === 'email_eca')).toHaveLength(1); // el correo que ya había salido no se repite
     expect((app.get(Mailer) as unknown as MailerDePrueba).enviados).toHaveLength(0); // ni se mandó otro después del reinicio
     expect(enviados).toBe(0);

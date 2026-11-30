@@ -75,8 +75,9 @@ describe('Chat: el resumen para avisar, por la API (HU-19 RF-10)', () => {
     expect(await resumen('firmante')).toEqual({ total: 0, conversaciones: [] });
   });
 
-  it('el acceso: la ECA recibe 403 y sin sesión 401', async () => {
-    await http().get('/api/chat/no-leidos').set(como('ecaPortena')).expect(403);
+  it('el acceso: la ECA (HU-19 RF-12) entra y no tiene nada del grupo; sin sesión 401', async () => {
+    const eca = await http().get('/api/chat/no-leidos').set(como('ecaPortena')).expect(200);
+    expect(eca.body).toEqual({ total: 0, conversaciones: [] });
     await http().get('/api/chat/no-leidos').expect(401);
   });
 });

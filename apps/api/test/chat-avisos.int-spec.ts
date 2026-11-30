@@ -150,7 +150,7 @@ describe('Chat: el resumen para avisar contra PostgreSQL real (HU-19 RF-10)', ()
     expect(await comoBeto(() => repo.ultimoDeOtros(s.beto.id, s.ana.id))).toMatchObject({ id: m.id, emisorNombre: 'Ana Gómez', contenido: 'de Ana', conFoto: false });
   });
 
-  it('la ECA sigue sin chat (403)', async () => {
-    await como(s.eca)(http().get('/api/chat/no-leidos')).expect(403);
+  it('la ECA (HU-19 RF-12) entra al chat pero no tiene el grupo: nada que avisarle', async () => {
+    expect((await como(s.eca)(http().get('/api/chat/no-leidos')).expect(200)).body).toEqual({ total: 0, conversaciones: [] });
   });
 });

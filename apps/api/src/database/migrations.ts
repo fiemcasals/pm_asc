@@ -1192,4 +1192,91 @@ export const MIGRATIONS: Migration[] = [
        WHERE c.id = m.consorcio_id AND m.edificio_nombre IS NULL;
     `,
   },
+  {
+    id: '041_chat_eca',
+    sql: `
+      -- HU-19 RF-12 (decisión del 28/11/2026): la ECA entra al chat, solo en conversaciones privadas. Hasta ahora las políticas del chat solo
+      -- nombraban a los roles internos, así que una ECA no veía ninguna fila: acá se le abre lo mínimo, y el aislamiento entre ECA (HU-15) vale
+      -- también en la base, no solo en la API.
+
+      -- Quién es la persona de la sesión (app.usuario_actual es su nombre de usuario).
+      CREATE OR REPLACE FUNCTION chat_usuario_actual_id()
+      RETURNS uuid
+      LANGUAGE sql
+      STABLE
+      SECURITY DEFINER
+      SET search_path = public
+      AS $$
+        SELECT u.id
+          FROM usuarios u
+         WHERE NULLIF(current_setting('app.usuario_actual', true), '') IS NOT NULL
+           AND lower(u.usuario) = lower(current_setting('app.usuario_actual', true))
+         LIMIT 1;
+      $$;
+
+      -- ¿Puede la ECA de la sesión escribirle a este usuario? Solo a la Secretaría, al Administrador y a los Técnicos de Calle y Firmantes de los
+      -- edificios en cuya terna figura su empresa. Es la misma regla que aplica la API al armar los contactos.
+      CREATE OR REPLACE FUNCTION chat_eca_puede_escribirle(p_destinatario uuid)
+      RETURNS boolean
+      LANGUAGE sql
+      STABLE
+      SECURITY DEFINER
+      SET search_path = public
+      AS $$
+        SELECT NULLIF(current_setting('app.eca_actual', true), '') IS NOT NULL
+           AND EXISTS (
+             SELECT 1
+               FROM usuarios d
+              WHERE d.id = p_destinatario
+                AND d.activo = true
+                AND (
+                  d.rol IN ('secretaria', 'administrador')
+                  OR (d.rol = 'rt_calle' AND EXISTS (
+                        SELECT 1 FROM roles_edificio r
+                         WHERE r.eca_nombre = current_setting('app.eca_actual', true)
+                           AND (r.rt_calle_nombre = d.usuario OR r.rt_calle_email = d.usuario)))
+                  OR (d.rol = 'firmante' AND EXISTS (
+                        SELECT 1 FROM roles_edificio r
+                         WHERE r.eca_nombre = current_setting('app.eca_actual', true)
+                           AND (r.firmante_nombre = d.usuario OR r.firmante_email = d.usuario)))
+                )
+           );
+      $$;
+
+      REVOKE ALL ON FUNCTION chat_usuario_actual_id() FROM PUBLIC;
+      GRANT EXECUTE ON FUNCTION chat_usuario_actual_id() TO ascensores_app;
+      REVOKE ALL ON FUNCTION chat_eca_puede_escribirle(uuid) FROM PUBLIC;
+      GRANT EXECUTE ON FUNCTION chat_eca_puede_escribirle(uuid) TO ascensores_app;
+
+      -- Una ECA ve solo los privados donde es emisora o destinataria (nunca el grupo general ni lo de otra ECA) y solo escribe como ella misma,
+      -- en un privado, a un contacto suyo.
+      DROP POLICY IF EXISTS rls_chat_mensajes_eca ON chat_mensajes;
+      CREATE POLICY rls_chat_mensajes_eca ON chat_mensajes
+        USING (
+          NULLIF(current_setting('app.rol_actual', true), '') = 'eca'
+          AND tipo_sala = 'directo'
+          AND (emisor_id = chat_usuario_actual_id() OR destinatario_id = chat_usuario_actual_id())
+        )
+        WITH CHECK (
+          NULLIF(current_setting('app.rol_actual', true), '') = 'eca'
+          AND tipo_sala = 'directo'
+          AND emisor_id = chat_usuario_actual_id()
+          AND chat_eca_puede_escribirle(destinatario_id)
+        );
+
+      -- Hasta dónde leyó, solo lo suyo y solo de privados (el grupo no es suyo).
+      DROP POLICY IF EXISTS rls_chat_lecturas_eca ON chat_lecturas;
+      CREATE POLICY rls_chat_lecturas_eca ON chat_lecturas
+        USING (
+          NULLIF(current_setting('app.rol_actual', true), '') = 'eca'
+          AND sala <> 'global'
+          AND usuario_id = chat_usuario_actual_id()
+        )
+        WITH CHECK (
+          NULLIF(current_setting('app.rol_actual', true), '') = 'eca'
+          AND sala <> 'global'
+          AND usuario_id = chat_usuario_actual_id()
+        );
+    `,
+  },
 ];

@@ -144,8 +144,9 @@ describe('Chat: los no leídos contra PostgreSQL real (HU-19 RF-09)', () => {
       }
     });
 
-    it('la ECA no tiene chat: 403', async () => {
-      await como(s.eca)(http().get('/api/chat/no-leidos')).expect(403);
+    // HU-19 RF-12: la ECA entra al chat, solo en privado; el grupo y sus lecturas siguen cerrados para ella.
+    it('la ECA no tiene el grupo: no le cuenta nada y marcarlo leído es 403', async () => {
+      expect((await como(s.eca)(http().get('/api/chat/no-leidos')).expect(200)).body).toEqual({ total: 0, conversaciones: [] });
       await como(s.eca)(http().post('/api/chat/lecturas').send({ sala: 'global', hasta: '00000000-0000-4000-8000-000000000000' })).expect(403);
     });
   });

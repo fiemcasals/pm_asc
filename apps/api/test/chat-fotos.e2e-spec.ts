@@ -86,9 +86,9 @@ describe('Chat: las fotos van aparte del hilo (HU-19 RF-05)', () => {
     await pedirFoto(ruta, 'administrador').expect(404);
   });
 
-  it('criterio 4: la ECA no usa el chat (403) y un identificador inválido responde 400', async () => {
+  it('criterio 4: la ECA no ve la foto del grupo (404, HU-19 RF-12) y un identificador inválido responde 400', async () => {
     const enviado = await alGrupo(FOTO);
-    await pedirFoto(enviado.adjuntoUrl, 'ecaPortena').expect(403);
+    await pedirFoto(enviado.adjuntoUrl, 'ecaPortena').expect(404);
     await pedirFoto('/api/chat/mensajes/no-es-uuid/foto', 'firmante').expect(400);
     await pedirFoto('/api/chat/mensajes/00000000-0000-4000-8000-000000000000/foto', 'firmante').expect(404);
   });

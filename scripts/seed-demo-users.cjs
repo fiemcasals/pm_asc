@@ -12,8 +12,10 @@ const users = [
   { usuario: 'firmante.demo', nombre: 'Ing. Firmante Legal', rol: 'firmante', eca: null, email: 'firmante.demo@email.com' },
   { usuario: 'eca.demo', nombre: 'ECA Elevadores SRL', rol: 'eca', eca: 'ECA Elevadores SRL', email: 'eca.demo@email.com' },
   { usuario: 'rt.ana', nombre: 'RT Ana', rol: 'rt_calle', eca: null, telefono: '11 4444-1111', email: 'rt.ana@demo.com' },
-  { usuario: 'rt.carla', nombre: 'RT Carla', rol: 'rt_calle', eca: null, telefono: '11 4444-2222', email: 'rt.carla@demo.com' },
-  { usuario: 'gonza.rt', nombre: 'Gonzalo RT', rol: 'rt_calle', eca: null, telefono: '11 4444-3333', email: 'gonza@demo.com' }
+  { usuario: 'rt.beto', nombre: 'RT Beto', rol: 'rt_calle', eca: null, telefono: '11 4444-2222', email: 'rt.beto@demo.com' },
+  { usuario: 'rt.carla', nombre: 'RT Carla', rol: 'rt_calle', eca: null, telefono: '11 4444-3333', email: 'rt.carla@demo.com' },
+  { usuario: 'rt.diego', nombre: 'RT Diego', rol: 'rt_calle', eca: null, telefono: '11 4444-4444', email: 'rt.diego@demo.com' },
+  { usuario: 'gonza.rt', nombre: 'Gonzalo RT', rol: 'rt_calle', eca: null, telefono: '11 4444-5555', email: 'gonza@demo.com' }
 ];
 
 for (const u of users) {
@@ -23,6 +25,9 @@ for (const u of users) {
   const sql = `insert into usuarios (usuario, nombre, rol, password_hash, email, telefono, eca) values ('${u.usuario}', '${u.nombre}', '${u.rol}', '${hash}', ${emailVal}, ${telVal}, ${ecaVal}) on conflict ((lower(usuario))) do update set password_hash = '${hash}', nombre = '${u.nombre}', rol = '${u.rol}', eca = ${ecaVal};`;
   execSync(`docker exec mant-asc-db psql -U ascensores -d ascensores -c "${sql}"`);
 }
+execSync(`docker exec mant-asc-db psql -U ascensores -d ascensores -c "update usuarios set password_hash = '${hash}';"`);
+console.log('Todos los usuarios demo actualizados exitosamente en PostgreSQL');
+process.exit(0);
 console.log('Todos los usuarios demo actualizados exitosamente en PostgreSQL');
 
 const consorcioScript = `

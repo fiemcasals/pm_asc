@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-11-30T12:44:19.323Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-11-30T12:44:55.961Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -62,7 +62,7 @@ Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indi
 | 54 | RF-05 | Las fotos del chat son livianas: se reducen antes de enviarlas y la actualización del hilo no las vuelve a bajar | HU-19 | — | — | tested ✓ | germanG | RF-04 | — |
 | 55 | RF-10 | Avisos del navegador cuando llega un mensaje nuevo del chat | HU-19 | — | — | tested ✓ | dev-ma-2 | RF-09 | — |
 | 56 | RF-13 | La ECA ve el Chat en su Portal: sus conversaciones privadas, sin grupo general | HU-19 | — | — | tested ✓ | germanG | RF-12 | — |
-| 57 | RF-20 | El aviso aprobado también le llega a la ECA por un mensaje privado del chat | HU-11 | — | — | Haciendo | germanG | RF-16, RF-12 | — |
+| 57 | RF-20 | El aviso aprobado también le llega a la ECA por un mensaje privado del chat | HU-11 | — | — | Hecho ✓ dev | germanG | RF-16, RF-12 | — |
 | 58 | RF-04 | Horarios de atención por edificio editables por la Secretaría | HU-01 | — | — | tested ✓ | germanG | RF-02 | — |
 | 59 | RF-05 | Datos operativos del edificio y del equipo para la calle | HU-01 | — | — | tested ✓ | gonza | RF-02 | — |
 | 60 | RF-06 | Que la ficha del edificio y el alta de consorcio entren en un celular de 360 px | HU-01 | — | — | tested ✓ | dev-ma-2 | RF-02 | — |

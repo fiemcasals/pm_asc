@@ -57,6 +57,14 @@ describe('Chat: la ECA entra solo en privado (HU-19 RF-12)', () => {
       expect(canales.find((c) => c.id === CONTACTOS.firmanteA.id)).toMatchObject({ rol: 'firmante', nombre: 'Firmante del edificio A' });
     });
 
+    it('el canal de un contacto ECA trae su empresa (para rotularlo «ECA · empresa», HU-19 RF-13) y el del resto no trae empresa', async () => {
+      const canales = await service.obtenerCanales(U.secretaria);
+      expect(canales.find((c) => c.id === CONTACTOS.ecaA.id)).toMatchObject({ rol: 'eca', eca: 'ECA A' });
+      expect(canales.find((c) => c.id === CONTACTOS.ecaB.id)).toMatchObject({ rol: 'eca', eca: 'ECA B' });
+      expect(canales.find((c) => c.id === CONTACTOS.rtA.id)).not.toHaveProperty('eca');
+      expect(canales.find((c) => c.id === 'global')).not.toHaveProperty('eca');
+    });
+
     it('una ECA sin ningún edificio solo tiene a la Secretaría y al Administrador', async () => {
       repo.setTernas([{ rtUsuario: 'rt.b', firmanteUsuario: 'firmante.b', eca: 'ECA B' }]);
       expect(await idsDeContactos(U.ecaA)).toEqual(ids(CONTACTOS.secretaria, CONTACTOS.administrador));

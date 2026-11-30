@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react';
 import { fetchConSesion, Usuario } from '../auth/sesion';
-import { etiquetaDeRol } from './etiquetaRol';
+import { etiquetaDeContacto, etiquetaDeRol } from './etiquetaRol';
 import { estaAlFinal, fusionarVentana, sumarAnteriores, sumarPropio } from './hilo';
 import { MAX_CARACTERES_MAQUINA, textoDeEtiqueta } from './etiquetaEdificio';
 import { ayudaDeEstado, textoDeEstado } from './avisos';
@@ -15,6 +15,8 @@ import { MAX_CARACTERES_MENSAJE } from './limites';
 import { actualizacionFallida, AvisoDeEnvio, avisoDeEnvio, EstadoConexion, falloDeRespuesta, textoDeConexion } from './envio';
 import { SesionRevocadaError } from '../auth/sesion';
 import { avisarCambioDeLecturas, INTERVALO_CANALES_MS, ordenarCanales, textoContador } from './noLeidos';
+import { conversacionALaVista } from './movil';
+import { useCelular } from './useCelular';
 import './chat.css';
 
 export interface MensajeChat {
@@ -41,6 +43,8 @@ export interface CanalChat {
   nombre: string;
   usuario?: string;
   rol?: string;
+  /** La empresa del contacto si es una ECA (HU-19 RF-13): se rotula «ECA · empresa». */
+  eca?: string | null;
   ultimoMensaje?: string | null;
   ultimoMensajeHora?: string | null;
   /** Mensajes de otros que todavía no se leyeron en esta conversación (HU-19 RF-09). */
@@ -61,14 +65,26 @@ interface ChatOperativoViewProps {
 }
 
 export function ChatOperativoView({ usuario, avisos, conversacionPedida }: ChatOperativoViewProps) {
-  const [canales, setCanales] = useState<CanalChat[]>([
-    {
-      id: 'global',
-      tipo: 'global',
-      nombre: '👥 Grupo General (Operarios e Ingenieros)',
-    },
-  ]);
-  const [canalActivoId, setCanalActivoId] = useState<string>('global');
+  // HU-19 RF-13: la ECA solo tiene conversaciones privadas: no hay grupo general y no hay nada abierto hasta que elige un contacto
+  const sinGrupo = usuario.rol === 'eca';
+  const [canales, setCanales] = useState<CanalChat[]>(
+    sinGrupo
+      ? []
+      : [
+          {
+            id: 'global',
+            tipo: 'global',
+            nombre: '👥 Grupo General (Operarios e Ingenieros)',
+          },
+        ],
+  );
+  const [canalActivoId, setCanalActivoId] = useState<string>(sinGrupo ? '' : 'global');
+  // HU-19 RF-13: en un celular la lista y la conversación se ven de a una; `enConversacion` dice si se abrió una conversación de la lista
+  const celular = useCelular();
+  const [enConversacion, setEnConversacion] = useState<boolean>(false);
+  const conversacionVisible = conversacionALaVista(celular, enConversacion);
+  const conversacionVisibleRef = useRef<boolean>(true);
+  conversacionVisibleRef.current = conversacionVisible;
   const [mensajes, setMensajes] = useState<MensajeChat[]>([]);
   const [cargando, setCargando] = useState<boolean>(true);
   const [enviando, setEnviando] = useState<boolean>(false);
@@ -101,7 +117,7 @@ export function ChatOperativoView({ usuario, avisos, conversacionPedida }: ChatO
   const modoScrollRef = useRef<'fondo' | 'mantener' | 'ninguno'>('fondo');
   const medidaAntesRef = useRef({ alto: 0, arriba: 0 });
   const alFinalRef = useRef<boolean>(true);
-  const canalRef = useRef<string>('global');
+  const canalRef = useRef<string>(sinGrupo ? '' : 'global');
   const cargadoRef = useRef<boolean>(false);
   const mensajesRef = useRef<MensajeChat[]>([]);
   const ultimoMarcadoRef = useRef<Record<string, string>>({});
@@ -138,6 +154,10 @@ export function ChatOperativoView({ usuario, avisos, conversacionPedida }: ChatO
   // Cargar los mensajes más nuevos del canal activo y juntarlos con los que ya se ven (HU-19 RF-02)
   const cargarMensajes = useCallback(async () => {
     const sala = canalActivoId;
+    if (!sala) {
+      setCargando(false); // la ECA todavía no abrió ninguna conversación: no hay hilo que pedir (y el grupo no es suyo)
+      return;
+    }
     try {
       const res = await fetchConSesion(`/api/chat/mensajes?sala=${encodeURIComponent(sala)}`);
       // HU-19 RF-06: la cabecera dice si la última actualización salió bien o no (y vuelve a «Conectado» sola cuando vuelve la red)
@@ -196,7 +216,7 @@ export function ChatOperativoView({ usuario, avisos, conversacionPedida }: ChatO
   const marcarLeido = useCallback(async () => {
     const sala = canalRef.current;
     const ultimo = mensajesRef.current[mensajesRef.current.length - 1];
-    if (!ultimo || !alFinalRef.current || document.visibilityState !== 'visible') return;
+    if (!sala || !ultimo || !alFinalRef.current || document.visibilityState !== 'visible' || !conversacionVisibleRef.current) return;
     if (ultimoMarcadoRef.current[sala] === ultimo.id) return;
     ultimoMarcadoRef.current[sala] = ultimo.id;
     try {
@@ -248,19 +268,22 @@ export function ChatOperativoView({ usuario, avisos, conversacionPedida }: ChatO
 
   // HU-19 RF-10: al tocar un aviso del navegador se abre la conversación del mensaje
   useEffect(() => {
-    if (conversacionPedida) setCanalActivoId(conversacionPedida.sala);
+    if (conversacionPedida) {
+      setCanalActivoId(conversacionPedida.sala);
+      setEnConversacion(true);
+    }
   }, [conversacionPedida]);
 
   // HU-19 RF-10: los avisos del navegador saben qué conversación se está mirando para no avisar de lo que ya se ve
   useEffect(() => {
-    fijarConversacionVista(canalActivoId);
+    fijarConversacionVista(canalActivoId && conversacionVisible ? canalActivoId : null);
     return () => fijarConversacionVista(null);
-  }, [canalActivoId]);
+  }, [canalActivoId, conversacionVisible]);
 
   // Al llegar o cambiar mensajes, o al volver a mirar la pestaña, lo que se ve queda leído
   useEffect(() => {
     void marcarLeido();
-  }, [mensajes, cargando, marcarLeido]);
+  }, [mensajes, cargando, marcarLeido, conversacionVisible]);
 
   useEffect(() => {
     const alVolver = () => {
@@ -363,7 +386,7 @@ export function ChatOperativoView({ usuario, avisos, conversacionPedida }: ChatO
   const handleEnviar = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     const textoLimpio = texto.trim();
-    if (!textoLimpio && !fotoBase64) return;
+    if (!canalActivoId || (!textoLimpio && !fotoBase64)) return;
     // HU-19 RF-06: mientras un envío está en curso no sale otro (ni con el botón, que queda deshabilitado, ni con Enter dos veces seguidas)
     if (enviandoRef.current) return;
     enviandoRef.current = true;
@@ -412,7 +435,7 @@ export function ChatOperativoView({ usuario, avisos, conversacionPedida }: ChatO
     }
   };
 
-  const canalActivo = canales.find((c) => c.id === canalActivoId) ?? canales[0];
+  const canalActivo = canalActivoId ? canales.find((c) => c.id === canalActivoId) ?? canales[0] : undefined;
 
   // Helper para convertir links a etiquetas <a>
   const renderContenidoConLinks = (contenido: string) => {
@@ -432,12 +455,12 @@ export function ChatOperativoView({ usuario, avisos, conversacionPedida }: ChatO
   };
 
   return (
-    <section className="chat-contenedor" data-testid="vista-chat" aria-label="Chat Operativo">
+    <section className={`chat-contenedor ${celular && enConversacion ? 'en-conversacion' : ''}`} data-testid="vista-chat" aria-label="Chat Operativo">
       {/* Panel Izquierdo: Lista de Canales y Contactos */}
       <aside className="chat-canales-panel">
         <div className="chat-canales-header">
           <h2 className="chat-canales-titulo">Comunicaciones</h2>
-          <span className="chat-badge-rol">{etiquetaDeRol(usuario.rol)}</span>
+          <span className={`chat-badge-rol ${usuario.rol}`}>{etiquetaDeContacto(usuario.rol, usuario.eca)}</span>
         </div>
 
         {avisos && (
@@ -475,7 +498,10 @@ export function ChatOperativoView({ usuario, avisos, conversacionPedida }: ChatO
                 key={c.id}
                 type="button"
                 className={`chat-canal-card ${esActivo ? 'activo' : ''} ${pendientes > 0 ? 'con-no-leidos' : ''}`}
-                onClick={() => setCanalActivoId(c.id)}
+                onClick={() => {
+                  setCanalActivoId(c.id);
+                  setEnConversacion(true);
+                }}
                 data-testid={esGlobal ? 'chat-canal-global' : `chat-canal-item-${c.id}`}
               >
                 <div className={`chat-canal-avatar ${esGlobal ? 'global' : c.rol ?? ''}`}>
@@ -491,7 +517,11 @@ export function ChatOperativoView({ usuario, avisos, conversacionPedida }: ChatO
                     )}
                   </div>
                   <div className="chat-canal-subtexto">
-                    {c.rol && <span className={`chat-badge-rol ${c.rol}`}>{etiquetaDeRol(c.rol)}</span>}{' '}
+                    {c.rol && (
+                      <span className={`chat-badge-rol ${c.rol}`} data-testid={`chat-rotulo-${c.id}`}>
+                        {etiquetaDeContacto(c.rol, c.eca)}
+                      </span>
+                    )}{' '}
                     {c.ultimoMensaje ? c.ultimoMensaje : esGlobal ? 'Sala abierta a todos' : 'Conversación privada'}
                   </div>
                 </div>
@@ -507,14 +537,23 @@ export function ChatOperativoView({ usuario, avisos, conversacionPedida }: ChatO
       </aside>
 
       {/* Panel Derecho: Conversación Activa */}
+      {!canalActivo && (
+        <main className="chat-conversacion-panel chat-sin-seleccion" data-testid="chat-sin-seleccion">
+          <p>Elegí una conversación de la lista para empezar.</p>
+        </main>
+      )}
+      {canalActivo && (
       <main className="chat-conversacion-panel">
         <header className="chat-header">
+          <button type="button" className="btn btn-secondary btn-sm chat-btn-volver" onClick={() => setEnConversacion(false)} data-testid="chat-btn-volver" aria-label="Volver a la lista de conversaciones">
+            ← Conversaciones
+          </button>
           <div className="chat-header-info">
             <h3 className="chat-header-titulo" data-testid="chat-header-titulo">
               {canalActivo.nombre}
             </h3>
             <span className={`chat-header-estado ${conexion}`} data-testid="chat-estado-conexion" role="status">
-              {canalActivo.tipo === 'global' ? textoDeConexion(conexion) : `${etiquetaDeRol(canalActivo.rol)} · ${textoDeConexion(conexion)}`}
+              {canalActivo.tipo === 'global' ? textoDeConexion(conexion) : `${etiquetaDeContacto(canalActivo.rol, canalActivo.eca)} · ${textoDeConexion(conexion)}`}
             </span>
           </div>
           <button
@@ -570,7 +609,7 @@ export function ChatOperativoView({ usuario, avisos, conversacionPedida }: ChatO
                     {!propio && (
                       <div className="chat-globo-emisor">
                         <span>{m.emisorNombre}</span>
-                        <span className={`chat-badge-rol ${m.emisorRol}`}>{etiquetaDeRol(m.emisorRol)}</span>
+                        <span className={`chat-badge-rol ${m.emisorRol}`}>{etiquetaDeContacto(m.emisorRol, canalActivo.tipo === 'directo' ? canalActivo.eca : null)}</span>
                       </div>
                     )}
 
@@ -701,7 +740,7 @@ export function ChatOperativoView({ usuario, avisos, conversacionPedida }: ChatO
             <input
               type="text"
               className="chat-text-input"
-              placeholder="Escribe un mensaje para el equipo… (puedes incluir enlaces http)"
+              placeholder={canalActivo.tipo === 'global' ? 'Escribe un mensaje para el equipo… (puedes incluir enlaces http)' : 'Escribe un mensaje privado… (puedes incluir enlaces http)'}
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
               maxLength={MAX_CARACTERES_MENSAJE}
@@ -731,6 +770,7 @@ export function ChatOperativoView({ usuario, avisos, conversacionPedida }: ChatO
           )}
         </footer>
       </main>
+      )}
 
       {/* Modal Zoom de Foto */}
       {fotoModal && (

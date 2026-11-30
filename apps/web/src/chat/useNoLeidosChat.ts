@@ -6,7 +6,7 @@ import { EVENTO_LECTURAS, INTERVALO_NO_LEIDOS_MS, tituloBase, tituloConNoLeidos 
 /**
  * Cuántos mensajes sin leer tiene en total quien está usando la aplicación (HU-19 RF-09). Lo pregunta al servidor cada pocos segundos, esté en la
  * pantalla que esté, y apenas la pantalla del chat marca algo como leído. Mientras haya, el título de la pestaña del navegador lo lleva por delante.
- * Si `habilitado` es falso (por ejemplo, una ECA, que no tiene chat) no pregunta nada y devuelve 0.
+ * Si `habilitado` es falso (por ejemplo, un rol sin la pestaña del chat) no pregunta nada y devuelve 0.
  * `alRecibir` recibe cada respuesta (el total y, por conversación, el último mensaje sin leer): de ahí salen los avisos del navegador (HU-19 RF-10).
  */
 export function useNoLeidosChat(habilitado: boolean, alRecibir?: (respuesta: RespuestaNoLeidos) => void): number {

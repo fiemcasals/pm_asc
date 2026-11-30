@@ -125,7 +125,7 @@ function Escritorio({ usuario, sinSenal, onCerrarSesion }: EscritorioProps) {
   const esRt = usuario.rol === 'rt_calle';
   const esAdmin = usuario.rol === 'administrador';
   // El RT de Calle ve su mapa, la inspección técnica y el chat operativo (HU-19).
-  // Las empresas conservadoras (ECA) no tienen acceso al chat interno.
+  // Las empresas conservadoras (ECA) también tienen «Chat», pero solo con conversaciones privadas (HU-19 RF-13).
   // Usuarios y permisos es sólo del Administrador (la API además lo exige).
   const navItems = itemsDeNavegacion(usuario.rol);
   const tieneChat = navItems.some((item) => item.id === 'chat');
@@ -394,7 +394,7 @@ function Escritorio({ usuario, sinSenal, onCerrarSesion }: EscritorioProps) {
           {vista === 'secretaria' && (
             <SecretariaView consorcioInicialId={consorcioBuscadoId} />
           )}
-          {vista === 'chat' && usuario.rol !== 'eca' && (
+          {vista === 'chat' && (
             <ChatOperativoView usuario={usuario} avisos={avisosDelChat} conversacionPedida={conversacionPedida} />
           )}
           {vista === 'usuarios' && <AdminUsuarios />}

@@ -150,7 +150,8 @@ describe('cómo lo usa la aplicación', () => {
     });
     it('se ordena por el mensaje más reciente (sin tocar el orden que manda la API)', () => {
       expect(vista).toContain('ordenarCanales(canales).map((c) => {');
-      expect(vista).toContain('const canalActivo = canales.find((c) => c.id === canalActivoId) ?? canales[0];');
+      // HU-19 RF-13: la ECA no tiene grupo general ni conversación abierta hasta que elige: sin canal activo no hay hilo
+      expect(vista).toContain('const canalActivo = canalActivoId ? canales.find((c) => c.id === canalActivoId) ?? canales[0] : undefined;');
     });
     it('cada conversación con mensajes sin leer lleva su contador y su nombre en negrita', () => {
       expect(vista).toContain('const pendientes = esActivo && enElFinal ? 0 : c.noLeidos ?? 0;');
@@ -169,7 +170,8 @@ describe('cómo lo usa la aplicación', () => {
     });
     it('solo se marca si se está mirando el final del hilo y la pestaña está a la vista', () => {
       expect(vista).toContain('const ultimo = mensajesRef.current[mensajesRef.current.length - 1];');
-      expect(vista).toContain("if (!ultimo || !alFinalRef.current || document.visibilityState !== 'visible') return;");
+      // HU-19 RF-13: y, en un celular, solo con la conversación abierta a la vista (con la lista a la vista no se está leyendo nada)
+      expect(vista).toContain("if (!sala || !ultimo || !alFinalRef.current || document.visibilityState !== 'visible' || !conversacionVisibleRef.current) return;");
     });
     it('no se vuelve a avisar del mismo mensaje, y si falla se vuelve a intentar', () => {
       expect(vista).toContain('if (ultimoMarcadoRef.current[sala] === ultimo.id) return;');
@@ -180,7 +182,7 @@ describe('cómo lo usa la aplicación', () => {
       expect(vista).toContain('avisarCambioDeLecturas();');
     });
     it('se marca al llegar mensajes, al volver al final (a mano o con el aviso) y al volver a mirar la pestaña', () => {
-      expect(vista).toMatch(/useEffect\(\(\) => \{\s*void marcarLeido\(\);\s*\}, \[mensajes, cargando, marcarLeido\]\);/);
+      expect(vista).toMatch(/useEffect\(\(\) => \{\s*void marcarLeido\(\);\s*\}, \[mensajes, cargando, marcarLeido, conversacionVisible\]\);/);
       expect(vista).toContain("document.addEventListener('visibilitychange', alVolver);");
       expect(vista).toContain("window.addEventListener('focus', alVolver);");
       expect(vista).toMatch(/if \(alFinal\) \{\s*setMensajesNuevos\(0\);\s*void marcarLeido\(\);/);

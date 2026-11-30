@@ -42,8 +42,9 @@ describe('quién ve cada pestaña', () => {
     expect(ids(itemsDeNavegacion(rol))).toEqual(['firmante', 'inspeccion', 'eca', 'secretaria', 'chat', 'mapa-sin-conexion']);
   });
 
-  it('la ECA ve los portales y el mapa sin conexión, pero no el chat interno ni usuarios', () => {
-    expect(ids(itemsDeNavegacion('eca'))).toEqual(['firmante', 'inspeccion', 'eca', 'secretaria', 'mapa-sin-conexion']);
+  // HU-19 RF-13 (decisión del 28/11/2026): la ECA también tiene «Chat» (solo con conversaciones privadas); usuarios sigue siendo del Administrador
+  it('la ECA ve los portales, el chat y el mapa sin conexión, sin usuarios', () => {
+    expect(ids(itemsDeNavegacion('eca'))).toEqual(['firmante', 'inspeccion', 'eca', 'secretaria', 'chat', 'mapa-sin-conexion']);
   });
 
   it('el Administrador ve además Usuarios y permisos', () => {

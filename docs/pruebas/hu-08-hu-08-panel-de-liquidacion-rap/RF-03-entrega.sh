@@ -9,9 +9,15 @@
 # reinicie la API (Ctrl+C y de nuevo npm run dev). Corré el script una sola vez por arranque.
 # BASE_URL por defecto http://127.0.0.1:3050.
 
+# HU-08 RF-10: antes probaba con la máquina de ejemplo de gonza en Santa Fe (M1), que la API con base ya no tiene. Ahora crea un edificio
+# propio «DP H08RF03 …» con gonza de Firmante y la máquina recorrida el 5/11 con un informe del RT, y lo borra al terminar. Las
+# comprobaciones son las mismas. Igual falla por otra causa, anterior a esta Tarea: el Firmante entra con el encabezado x-user-name, de antes
+# del login (HU-14), y la API contesta 401.
+
 set -u
 BASE_URL="${BASE_URL:-http://127.0.0.1:3050}"
-TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"; dp_limpiar' EXIT
+. "$(dirname "${BASH_SOURCE[0]}")/../_comun/datos-propios.sh"
 OK=0; KO=0
 pass() { echo "  ✅ $1"; OK=$((OK+1)); }
 fail() { echo "  ❌ $1"; KO=$((KO+1)); }
@@ -22,7 +28,11 @@ SEC="$(json "$TMP/lr.json" 'b.accessToken')"
 [ -n "$SEC" ] && [ "$SEC" != "undefined" ] || { echo "  ❌ no pude ingresar como demo.secretaria: corré antes RF-02-datos-demo.sh"; exit 1; }
 post() { printf '%s' "$2" > "$TMP/b.json"; CODE="$(curl -s -o "$TMP/r.json" -w '%{http_code}' -X POST -H 'Content-Type: application/json' -H 'x-user-name: gonza' -d @"$TMP/b.json" "$BASE_URL$1")"; }
 bandeja() { CODE="$(curl -s -o "$TMP/bandeja.json" -w '%{http_code}' -H "Authorization: Bearer $SEC" "$BASE_URL/api/firmante/bandeja-secretaria")"; }
-M=MAQ-SANTAFE-M1
+dp_iniciar H08RF03
+dp_usuario dp.h08rf03.rt rt_calle
+dp_edificio SANTAFE "DP H08RF03 Santa Fe" "Av. Santa Fe H08RF03 3200, CABA" dp.h08rf03.rt gonza "MAICON Mantenimiento" M1
+dp_informe "$(dp_login dp.h08rf03.rt)" SANTAFE "2026-11-05T09:00:00Z" M1
+M="$SANTAFE_M1"
 
 echo "== HU-08 / RF-03 contra $BASE_URL"
 echo "1. El Firmante rechaza un informe con motivo obligatorio"

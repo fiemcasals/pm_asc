@@ -9,6 +9,9 @@
 # Crea usuarios temporales (un RT, un Firmante y una ECA) y la inspección de prueba, y los borra al terminar. BASE_URL por defecto http://127.0.0.1:3050.
 # Lo que hace el celular (la cola de fallas críticas, que no pierde nada con la sesión vencida) se prueba en las pruebas de la web y a mano: ver RF-06-entrega.md.
 
+# HU-08 RF-10: antes probaba con las máquinas de ejemplo de Corrientes (M1 y M2), que la API con base ya no tiene. Ahora crea un edificio
+# propio «DP H06RF06 …» con h06r-rt en su terna y dos máquinas, y lo borra al terminar con sus informes. Las comprobaciones son las mismas.
+
 set -u
 BASE_URL="${BASE_URL:-http://127.0.0.1:3050}"
 DB_CONTAINER="${DB_CONTAINER:-mant-asc-db}"
@@ -24,11 +27,14 @@ login() { printf '{"usuario":"%s","password":"Demo-Clave-2026"}' "$1" > "$TMP/l.
 # http <token|-> <metodo> <ruta> [curl extra...] → código en $CODE, cuerpo en $TMP/r.json
 http() { local t="$1" m="$2" r="$3"; shift 3; local auth=(); [ "$t" != "-" ] && auth=(-H "Authorization: Bearer $t"); CODE="$(curl -s -o "$TMP/r.json" -w '%{http_code}' -X "$m" "${auth[@]}" "$@" "$BASE_URL$r")"; }
 JSONH=(-H 'Content-Type: application/json')
-INFORME='{"maquinaId":"MAQ-CORRIENTES-M1","fallasCriticas":["BOTON_PARE_FALLA"],"inspector":"otra.persona"}'
+. "$AQUI/../_comun/datos-propios.sh"
+dp_iniciar H06RF06
+dp_edificio CORR "DP H06RF06 Corrientes" "Av. Corrientes H06RF06 1234, CABA" h06r-rt h06r-fir "Conservación Porteña S.R.L." M1 M2
+INFORME='{"maquinaId":"'"$CORR_M1"'","fallasCriticas":["BOTON_PARE_FALLA"],"inspector":"otra.persona"}'
 INSP='{"consorcioId":"11111111-1111-4111-8111-111111111111","maquinaId":"22222222-2222-4222-8222-222222222222","referenciaAgc":"m1","tipoMaquina":"hidraulico","estadoEquipo":"en_uso","datos":{}}'
 INSPECCION=""
 informes() { http "$SEC" GET /api/fallas-criticas/informes; json "$TMP/r.json" 'b.length'; }
-limpiar() { [ -n "$INSPECCION" ] && sql "delete from inspecciones_checklist where id='$INSPECCION'" >/dev/null; sql "delete from usuarios where usuario like 'h06r-%'" >/dev/null; rm -rf "$TMP"; }
+limpiar() { [ -n "$INSPECCION" ] && sql "delete from inspecciones_checklist where id='$INSPECCION'" >/dev/null; sql "delete from usuarios where usuario like 'h06r-%'" >/dev/null; rm -rf "$TMP"; dp_limpiar; }
 trap limpiar EXIT
 
 echo "== HU-06 / RF-06 contra $BASE_URL"
@@ -66,10 +72,10 @@ http "$ECA" GET "/api/checklist/config"; C1="$CODE"; http "$ECA" GET "/api/check
 [ "$C1 $C2" = "403 403" ] && pass "la ECA no lee la configuración ni las inspecciones del checklist (403)" || fail "ECA → $C1 $C2"
 
 echo "3. Criterio 3: el inspector es el usuario de la sesión"
-http "$RT" POST /api/fallas-criticas/informes "${JSONH[@]}" -d '{"maquinaId":"MAQ-CORRIENTES-M2","fallasCriticas":["BOTON_PARE_FALLA"],"inspector":"otra.persona"}'
+http "$RT" POST /api/fallas-criticas/informes "${JSONH[@]}" -d '{"maquinaId":"'"$CORR_M2"'","fallasCriticas":["BOTON_PARE_FALLA"],"inspector":"otra.persona"}'
 [ "$(json "$TMP/r.json" 'b.informe.inspector')" = "h06r-rt" ] && pass "el cuerpo decía inspector «otra.persona»: el informe quedó a nombre de h06r-rt (la sesión)" || fail "inspector: $(head -c 250 "$TMP/r.json")"
 http "$SEC" GET /api/fallas-criticas/informes; [ "$(json "$TMP/r.json" 'b.every(i=>i.inspector==="h06r-rt")')" = "true" ] && pass "la Secretaría ve todos los informes a nombre de h06r-rt" || fail "lo que ve la Secretaría: $(head -c 250 "$TMP/r.json")"
-http "$RT" POST /api/fallas-criticas/informes "${JSONH[@]}" -d '{"maquinaId":"MAQ-CORRIENTES-M1","fallasCriticas":["BOTON_PARE_FALLA"]}'; [ "$CODE" = "201" ] && pass "el cuerpo ya no necesita traer el inspector (201 sin ese campo)" || fail "sin inspector → $CODE"
+http "$RT" POST /api/fallas-criticas/informes "${JSONH[@]}" -d '{"maquinaId":"'"$CORR_M1"'","fallasCriticas":["BOTON_PARE_FALLA"]}'; [ "$CODE" = "201" ] && pass "el cuerpo ya no necesita traer el inspector (201 sin ese campo)" || fail "sin inspector → $CODE"
 
 echo "4 y 5. Criterios 4 y 5 (celular): las pruebas de la web"
 if command -v npx >/dev/null 2>&1; then

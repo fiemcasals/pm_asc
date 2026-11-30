@@ -57,3 +57,13 @@ Resultado del 21/11/2026, con la API compilada y PostgreSQL 16 + PostGIS 3.4.3:
 - **El informe de la falla en sí** (lo que registra el RT) sigue en memoria: es HU-06 RF-08. Lo que se guarda es el aviso, con una copia del informe que muestra el enlace. Por eso el enlace sigue funcionando.
 - El token del enlace queda guardado tal cual en la base, como ya estaba en la respuesta de la bandeja. Lo protege el RLS, porque sólo la Secretaría y el Administrador leen la tabla.
 - Las fotos del informe viajan dentro del aviso (`vista`). Si un informe trae muchas fotos grandes, la fila crece en proporción.
+
+## HU-08 RF-10 (30/11/2026): el script usa su propio equipo
+
+Las máquinas de ejemplo con que probaba (las de Corrientes, Santa Fe o Callao del semillero viejo) ya no existen cuando la API corre con
+base (HU-08 RF-06). Ahora `RF-11-entrega.sh` arma su propio edificio, con sus máquinas y la misma terna que tenían, usando
+`docs/pruebas/_comun/datos-propios.sh`, y lo borra al terminar. **Lo único que cambió es el equipo**: las comprobaciones son las mismas.
+
+- Contra la API en vivo con los datos de demo: antes **3 / 7**, ahora **10 / 0** (bien / con error).
+- El edificio se crea en la base antes de arrancar la API del script.
+- El detalle está en la cabecera del script y en [la tabla de HU-08 RF-10](../../decisiones/2026-11-30-scripts-de-entrega-con-equipos-propios/README.md).

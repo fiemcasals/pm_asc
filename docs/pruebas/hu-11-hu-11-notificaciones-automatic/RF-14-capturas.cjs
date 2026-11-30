@@ -22,13 +22,23 @@ async function api(metodo, ruta, token, cuerpo) {
   const r = await fetch(`${API}${ruta}`, { method: metodo, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
   return { status: r.status, body: await r.json().catch(() => null) };
 }
+// HU-08 RF-10: antes registraba la falla sobre la máquina de ejemplo de Corrientes (M1), que la API con base ya no tiene. Ahora usa la M1 de
+// «DEMO Corrientes 100», el edificio de los datos de demo que tiene a rt.beto de RT.
+async function maquinaDeDemo(tokenSecretaria) {
+  const h = { Authorization: `Bearer ${tokenSecretaria}` };
+  const lista = await (await fetch(`${API}/api/consorcios`, { headers: h })).json();
+  const edificio = (Array.isArray(lista) ? lista : lista.items || []).find((c) => c.nombre === 'DEMO Corrientes 100');
+  if (!edificio) throw new Error('Falta el edificio «DEMO Corrientes 100»: corré antes RF-02-datos-demo.sh de HU-04.');
+  const ficha = await (await fetch(`${API}/api/consorcios/${edificio.id}`, { headers: h })).json();
+  return `MAQ-${edificio.id}-${ficha.maquinas[0].id}`;
+}
 const login = async (usuario) => (await api('POST', '/api/auth/login', null, { usuario, password: 'Demo-Clave-2026' })).body.accessToken;
 
 (async () => {
   if (!SECRETO) throw new Error('Falta APP_SECRET (el WHATSAPP_META_APP_SECRET de la API).');
   const rt = await login('rt.beto');
   const sec = await login('demo.secretaria');
-  const informe = await api('POST', '/api/fallas-criticas/informes', rt, { maquinaId: 'MAQ-CORRIENTES-M1', fallasCriticas: ['BOTON_PARE_FALLA'] });
+  const informe = await api('POST', '/api/fallas-criticas/informes', rt, { maquinaId: await maquinaDeDemo(sec), fallasCriticas: ['BOTON_PARE_FALLA'] });
   const id = informe.body.informe.id;
   const aprobado = await api('POST', `/api/avisos/${id}/aprobar`, sec, {});
   ok(aprobado.body.estado === 'Enviado', `aviso aprobado: «${aprobado.body.estado}»`);

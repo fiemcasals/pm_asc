@@ -81,3 +81,13 @@ En las capturas la hora figura «04:08», porque esta rama sale de `dev` sin el 
 - **Lo que falta para el usuario:** el aviso pasa a «Falló el envío», pero no hay un cartel ni un aviso aparte que lo destaque frente a los que fallaron al aprobar. Si se quiere distinguir un fallo «después de enviado», sería otra Tarea.
 - El correo a la ECA no cambió: si nunca salió (por ejemplo, sin SMTP configurado), el reintento lo vuelve a intentar, como antes.
 - Los avisos y el historial de WhatsApp siguen en memoria. Guardarlos en PostgreSQL es HU-11 RF-11 y RF-12.
+
+## HU-08 RF-10 (30/11/2026): el script usa su propio equipo
+
+Las máquinas de ejemplo con que probaba (las de Corrientes, Santa Fe o Callao del semillero viejo) ya no existen cuando la API corre con
+base (HU-08 RF-06). Ahora `RF-14-entrega.sh` arma su propio edificio, con sus máquinas y la misma terna que tenían, usando
+`docs/pruebas/_comun/datos-propios.sh`, y lo borra al terminar. **Lo único que cambió es el equipo**: las comprobaciones son las mismas.
+
+- Contra la API en vivo con los datos de demo: antes **0 / 1**, ahora **7 / 6** (bien / con error).
+- Lo que falla es del canal de WhatsApp. El edificio se crea en la base antes de arrancar la API del script.
+- El detalle está en la cabecera del script y en [la tabla de HU-08 RF-10](../../decisiones/2026-11-30-scripts-de-entrega-con-equipos-propios/README.md).

@@ -30,6 +30,7 @@ limpiar() {
   sql "delete from intentos_login where usuario in ('$SEC_USUARIO','$RT_USUARIO')" >/dev/null 2>&1 || true
   for p in "${PIDS[@]:-}"; do [ -n "$p" ] && kill "$p" >/dev/null 2>&1 || true; done
   rm -rf "$TMP"
+  type dp_limpiar >/dev/null 2>&1 && dp_limpiar
 }
 trap limpiar EXIT
 
@@ -58,6 +59,15 @@ HASH="$(cd "$REPO_ROOT" && node -e 'console.log(require("bcryptjs").hashSync("Cl
 sql "delete from usuarios where usuario in ('$SEC_USUARIO','$RT_USUARIO')" >/dev/null
 sql "insert into usuarios (usuario, nombre, rol, password_hash) values ('$SEC_USUARIO','Secretaría QA','secretaria','$HASH'), ('$RT_USUARIO','RT QA','rt_calle','$HASH')" >/dev/null \
   || { echo "No pude crear los usuarios temporales (¿npm run db:up?)"; exit 1; }
+# HU-08 RF-10: antes probaba con la máquina de ejemplo de Corrientes (M1), que la API con base ya no tiene. Ahora crea en la base, antes de
+# arrancar la API, un edificio propio «DP H11RF14 …» con el RT temporal en su terna, y lo borra al terminar con lo que cuelga de él. Las
+# comprobaciones son las mismas.
+. "$(dirname "${BASH_SOURCE[0]}")/../_comun/datos-propios.sh"
+dp_iniciar_sin_api H11RF14
+# El aviso aprobado sale por el chat al Firmante y a la ECA del edificio (HU-11 RF-16 y RF-20): los dos tienen que tener usuario.
+dp_usuario dp.h11rf14.firmante firmante
+dp_usuario dp.h11rf14.eca eca "Conservación Porteña S.R.L."
+dp_edificio_sql CORR "DP H11RF14 Corrientes" "Av. Corrientes H11RF14 1234, CABA" "$RT_USUARIO" "dp.h11rf14.firmante" "Conservación Porteña S.R.L." M1
 
 env API_PORT="$PUERTO" WHATSAPP_PROVIDER=meta WHATSAPP_META_ACCESS_TOKEN=token WHATSAPP_META_PHONE_NUMBER_ID=1 \
   WHATSAPP_META_BASE_URL="http://127.0.0.1:$MOCK_PORT" WHATSAPP_META_TEMPLATE_NAME=alerta_falla_critica \
@@ -76,7 +86,7 @@ SEC="$(login "$SEC_USUARIO")"; RT="$(login "$RT_USUARIO")"
 { [ -n "$SEC" ] && [ -n "$RT" ]; } || { echo "No pude ingresar con los usuarios temporales"; exit 1; }
 
 informar() { # → id del informe (y del aviso)
-  printf '{"maquinaId":"MAQ-CORRIENTES-M1","fallasCriticas":["BOTON_PARE_FALLA"]}' > "$TMP/inf.json"
+  printf '{"maquinaId":"'"$CORR_M1"'","fallasCriticas":["BOTON_PARE_FALLA"]}' > "$TMP/inf.json"
   curl -s -o "$TMP/inf-r.json" -X POST -H "Authorization: Bearer $RT" -H 'Content-Type: application/json' -d @"$TMP/inf.json" "$API/api/fallas-criticas/informes"
   json "$TMP/inf-r.json" 'b.informe.id'
 }

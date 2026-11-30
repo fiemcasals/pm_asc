@@ -14,7 +14,7 @@ BASE_URL="${BASE_URL:-http://127.0.0.1:3050}"
 DB_CONTAINER="${DB_CONTAINER:-mant-asc-db}"
 TMP="$(mktemp -d)"
 sql() { docker exec "$DB_CONTAINER" psql -U ascensores -d ascensores -tAc "$1"; }
-limpiar() { sql "delete from usuarios where usuario='demo.rt.enlace'" >/dev/null; rm -rf "$TMP"; }
+limpiar() { sql "delete from usuarios where usuario='demo.rt.enlace'" >/dev/null; rm -rf "$TMP"; type dp_limpiar >/dev/null 2>&1 && dp_limpiar; }
 trap limpiar EXIT
 OK=0; KO=0
 pass() { echo "  ✅ $1"; OK=$((OK+1)); }
@@ -36,9 +36,18 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 HASH="$(cd "$REPO_ROOT" && node -e 'console.log(require("bcryptjs").hashSync("Demo-Clave-2026",4))')"
 sql "delete from usuarios where usuario='demo.rt.enlace'" >/dev/null
 sql "insert into usuarios (usuario, nombre, rol, password_hash) values ('demo.rt.enlace','demo.rt.enlace','rt_calle','$HASH')" >/dev/null
+# HU-08 RF-10: antes probaba con las máquinas de ejemplo de Corrientes (M1) y Callao (M1), que la API con base ya no tiene. Ahora crea un edificio propio «DP …» con el mismo RT en su terna
+# y lo borra al terminar, con lo que cuelga de él. Las comprobaciones son las mismas.
+. "$(dirname "${BASH_SOURCE[0]}")/../_comun/datos-propios.sh"
+dp_iniciar H11RF06
+dp_usuario dp.h11rf06.firmante firmante
+# El aviso aprobado sale por el chat al Firmante y a la ECA del edificio (HU-11 RF-16 y RF-20): los dos tienen que tener usuario.
+dp_usuario dp.h11rf06.eca eca "Conservación Porteña S.R.L."
+dp_edificio CORR "DP H11RF06 Corrientes" "Av. Corrientes 1234, CABA" demo.rt.enlace dp.h11rf06.firmante "Conservación Porteña S.R.L." M1
+dp_edificio CALLAO "DP H11RF06 Callao" "Av. Callao H11RF06 850, CABA" demo.rt.enlace dp.h11rf06.firmante "Elevadores San Martín" M1
 SEC="$(login demo.secretaria)"; RT="$(login demo.rt.enlace)"
 { [ -n "$SEC" ] && [ "$SEC" != "undefined" ] && [ -n "$RT" ] && [ "$RT" != "undefined" ]; } || { echo "  ❌ no pude ingresar: corré antes RF-02-datos-demo.sh"; exit 1; }
-http "$RT" POST /api/fallas-criticas/informes '{"maquinaId":"MAQ-CORRIENTES-M1","fallasCriticas":["BOTON_PARE_FALLA"],"observaciones":"Pulsador trabado en planta baja"}'
+http "$RT" POST /api/fallas-criticas/informes '{"maquinaId":"'"$CORR_M1"'","fallasCriticas":["BOTON_PARE_FALLA"],"observaciones":"Pulsador trabado en planta baja"}'
 ID="$(json "$TMP/r.json" 'b.informe.id')"
 http "$SEC" POST "/api/avisos/$ID/aprobar" '{}'
 ENLACE="$(json "$TMP/r.json" 'b.enlace')"
@@ -68,7 +77,7 @@ DIAS="$(node -e 'console.log(Math.round((Date.parse(process.argv[1])-Date.now())
 echo "     (el 410 «Este enlace venció» pasados los 7 días lo prueban los tests con reloj simulado)"
 
 echo "4. Muestra sólo el informe de ese aviso"
-http "$RT" POST /api/fallas-criticas/informes '{"maquinaId":"MAQ-CALLAO-M1","fallasCriticas":["BOTON_PARE_FALLA"],"observaciones":"Otro edificio distinto"}'
+http "$RT" POST /api/fallas-criticas/informes '{"maquinaId":"'"$CALLAO_M1"'","fallasCriticas":["BOTON_PARE_FALLA"],"observaciones":"Otro edificio distinto"}'
 ID2="$(json "$TMP/r.json" 'b.informe.id')"
 http "$SEC" POST "/api/avisos/$ID2/aprobar" '{}'
 ENLACE2="$(json "$TMP/r.json" 'b.enlace')"

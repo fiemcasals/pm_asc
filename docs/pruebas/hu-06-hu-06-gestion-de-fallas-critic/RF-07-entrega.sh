@@ -14,6 +14,9 @@
 # canal-sesion.e2e-spec (con 1 segundo) y config.spec. Lo que hace la pantalla (criterio 5) se prueba en las pruebas de la web y a mano:
 # ver RF-07-entrega.md.
 
+# HU-08 RF-10: antes probaba con la máquina de ejemplo de gonza (Corrientes M1), que la API con base ya no tiene. Ahora crea un edificio
+# propio «DP H06RF07 …» con gonza de Firmante y h07s-rt de RT, y lo borra al terminar con su informe. Las comprobaciones son las mismas.
+
 set -u
 BASE_URL="${BASE_URL:-http://127.0.0.1:3050}"
 DB_CONTAINER="${DB_CONTAINER:-mant-asc-db}"
@@ -38,7 +41,8 @@ abrir() { local n="$1" t="$2" auth=(); [ "$t" != "-" ] && auth=(-H "Authorizatio
 esperar() { local i; for i in $(seq 1 $(( ${3:-5} * 10 ))); do grep -qF -e "$2" "$1" 2>/dev/null && return 0; sleep 0.1; done; return 1; }
 estado() { esperar "$TMP/$1.h" "HTTP/" 5 >/dev/null; awk 'NR==1{print $2}' "$TMP/$1.h" | tr -d '\r'; }
 es_flujo() { grep -qi '^content-type: text/event-stream' "$TMP/$1.h" 2>/dev/null; }
-limpiar() { kill "${PIDS[@]}" 2>/dev/null; sql "delete from usuarios where usuario in ('gonza') or usuario like 'h07s-%'" >/dev/null; rm -rf "$TMP"; }
+limpiar() { kill "${PIDS[@]}" 2>/dev/null; sql "delete from usuarios where usuario in ('gonza') or usuario like 'h07s-%'" >/dev/null; rm -rf "$TMP"; dp_limpiar; }
+. "$AQUI/../_comun/datos-propios.sh"
 trap limpiar EXIT
 
 echo "== HU-06 / RF-07 contra $BASE_URL"
@@ -49,6 +53,8 @@ sql "insert into usuarios (usuario, nombre, rol, eca, password_hash) values
   ('h07s-otro','Otro Firmante','firmante',null,'$HASH'),
   ('h07s-rt','RT','rt_calle',null,'$HASH'),
   ('h07s-eca','ECA','eca','Conservación Porteña S.R.L.','$HASH')" >/dev/null
+dp_iniciar H06RF07
+dp_edificio CORR "DP H06RF07 Corrientes" "Av. Corrientes H06RF07 1234, CABA" h07s-rt gonza "Conservación Porteña S.R.L." M1
 GON="$(login gonza)"; OTR="$(login h07s-otro)"; RT="$(login h07s-rt)"; ECA="$(login h07s-eca)"; SEC="$(login demo.secretaria)"; ADM="$(login demo.admin)"
 for t in "$GON" "$OTR" "$RT" "$ECA" "$SEC" "$ADM"; do
   { [ -n "$t" ] && [ "$t" != "undefined" ]; } || { echo "  ❌ no pude ingresar con algún usuario: corré antes RF-02-datos-demo.sh"; exit 1; }
@@ -68,7 +74,7 @@ R1="$(estado rt)"; R2="$(estado eca)"
 { [ "$R1" = "403" ] && [ "$R2" = "403" ] && ! es_flujo rt && ! es_flujo eca; } && pass "el RT y la ECA reciben 403 y no abren ningún flujo" || fail "RT → $R1, ECA → $R2"
 
 echo "3. Criterio 3: el Firmante recibe solo lo de sus edificios"
-http "$RT" POST /api/fallas-criticas/informes "${JSONH[@]}" -d '{"maquinaId":"MAQ-CORRIENTES-M1","fallasCriticas":["BOTON_PARE_FALLA"],"observaciones":"prueba del canal RF-07"}'
+http "$RT" POST /api/fallas-criticas/informes "${JSONH[@]}" -d '{"maquinaId":"'"$CORR_M1"'","fallasCriticas":["BOTON_PARE_FALLA"],"observaciones":"prueba del canal RF-07"}'
 ID="$(json "$TMP/r.json" 'b.informe.id')"
 { [ "$CODE" = "201" ] && [ -n "$ID" ] && [ "$ID" != "undefined" ]; } || { fail "no pude registrar la falla crítica de prueba → $CODE $(head -c 200 "$TMP/r.json")"; exit 1; }
 MAL=""; for n in sec adm gon; do esperar "$TMP/$n.sse" "event: falla-critica" 5 && grep -qF "$ID" "$TMP/$n.sse" || MAL="$MAL [$n]"; done

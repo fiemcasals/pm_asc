@@ -70,3 +70,12 @@ Se recorrió en un navegador real (los cuatro puntos) y los usuarios y datos de 
 - **La revocación vale en hasta 5 minutos** para quien ya tiene el canal abierto (no al instante). Se puede bajar con `CANAL_FALLAS_VIGENCIA_SEG`, a costa de más reconexiones.
 - El Firmante se identifica por su usuario de login (tiene que coincidir con el asignado a la máquina; los datos de demostración viven en memoria), igual que en las tarjetas anteriores.
 - **Scripts de entrega de otras tarjetas**: el de HU-06 RF-01 abre este canal sin sesión y ahora recibiría 401, como varios de los que registran fallas críticas sin sesión (RT con sesión). Quedan para un barrido al final de la serie, cuando el modelo de acceso esté cerrado.
+
+## HU-08 RF-10 (30/11/2026): el script usa su propio equipo
+
+Las máquinas de ejemplo con que probaba (las de Corrientes, Santa Fe o Callao del semillero viejo) ya no existen cuando la API corre con
+base (HU-08 RF-06). Ahora `RF-07-entrega.sh` arma su propio edificio, con sus máquinas y la misma terna que tenían, usando
+`docs/pruebas/_comun/datos-propios.sh`, y lo borra al terminar. **Lo único que cambió es el equipo**: las comprobaciones son las mismas.
+
+- Contra la API en vivo con los datos de demo: antes **4 / 1**, ahora **10 / 0** (bien / con error).
+- El detalle está en la cabecera del script y en [la tabla de HU-08 RF-10](../../decisiones/2026-11-30-scripts-de-entrega-con-equipos-propios/README.md).

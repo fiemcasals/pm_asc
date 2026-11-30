@@ -659,3 +659,110 @@
   font-size: 0.75rem;
   font-weight: 600;
 }
+
+/* HU-19 RF-13: la empresa conservadora (ECA) se distingue del equipo interno: insignia y avatar propios, y su rótulo lleva el nombre de la empresa */
+.chat-badge-rol.eca {
+  background: #4a3a34;
+  color: #d08770;
+}
+
+.chat-canal-avatar.eca {
+  background: #4a3a34;
+  color: #d08770;
+}
+
+/* HU-19 RF-13: sin conversación abierta (la ECA no tiene grupo general que abrir por defecto) */
+.chat-sin-seleccion {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  color: var(--text-muted, #94a3b8);
+}
+
+/* con «.chat-header» delante: la clase genérica de los botones (.btn) también fija display y, sin esto, el botón se vería en pantallas anchas */
+.chat-header .chat-btn-volver {
+  display: none;
+  flex-shrink: 0;
+}
+
+/* HU-19 RF-13: en un celular la lista y la conversación se ven de a una (con 360 px no entran las dos). El ancho es el de ANCHO_MAXIMO_CELULAR_PX en movil.ts. */
+@media (max-width: 720px) {
+  .chat-canales-panel {
+    width: 100%;
+    min-width: 0;
+    border-right: 0;
+  }
+
+  .chat-conversacion-panel {
+    display: none;
+    min-width: 0;
+  }
+
+  .chat-contenedor.en-conversacion .chat-canales-panel {
+    display: none;
+  }
+
+  .chat-contenedor.en-conversacion .chat-conversacion-panel {
+    display: flex;
+    width: 100%;
+  }
+
+  /* la ECA sin conversación abierta ve la lista: el cartel de «elegí una conversación» solo estorba */
+  .chat-contenedor .chat-sin-seleccion {
+    display: none;
+  }
+
+  .chat-header .chat-btn-volver {
+    display: inline-flex;
+  }
+
+  /* arriba «← Conversaciones» y «Refrescar»; debajo, con todo el ancho, con quién se habla y el estado de la conexión */
+  .chat-header {
+    padding: 10px 12px;
+    gap: 6px 8px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .chat-header-info {
+    order: 3;
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .chat-header-titulo {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* la caja de texto, el clip y «Enviar» entran en 360 px: el texto se achica antes que los botones */
+  .chat-input-seccion {
+    padding: 10px;
+    min-width: 0;
+  }
+
+  .chat-input-context-row {
+    flex-wrap: wrap;
+  }
+
+  .chat-select-consorcio {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .chat-input-form {
+    gap: 6px;
+  }
+
+  .chat-text-input {
+    min-width: 0;
+    padding: 10px;
+  }
+
+  .chat-btn-enviar {
+    flex-shrink: 0;
+    padding: 0 12px;
+  }
+}

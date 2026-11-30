@@ -26,6 +26,8 @@ export interface CanalChat {
   nombre: string;
   usuario?: string;
   rol?: Rol;
+  /** La empresa del contacto cuando es una ECA (HU-19 RF-13): la pantalla la rotula «ECA · empresa». Ausente para el resto. */
+  eca?: string | null;
   ultimoMensaje?: string | null;
   ultimoMensajeHora?: string | null;
   /** Mensajes de otros que todavía no se leyeron en esta conversación (HU-19 RF-09). */

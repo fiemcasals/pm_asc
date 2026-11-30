@@ -142,6 +142,15 @@ describe('Chat: la ECA entra solo en privado, por la API con roles reales (HU-19
       }
     });
 
+    it('el canal de cada ECA trae el nombre de su empresa, para que la pantalla la rotule «ECA · empresa» (HU-19 RF-13)', async () => {
+      for (const quien of ['rt_calle', 'secretaria'] as const) {
+        const canales = (await http().get('/api/chat/canales').set(como(quien)).expect(200)).body as { id: string; rol?: string; eca?: string }[];
+        expect(canales.find((c) => c.id === id.ecaPortena)).toMatchObject({ rol: 'eca', eca: ECA_PORTENA });
+        expect(canales.find((c) => c.id === id.firmante || c.id === id.administrador)).not.toHaveProperty('eca');
+      }
+      expect((await canalesDe('secretaria')).find((c) => c.id === id.ecaMaicon)).toMatchObject({ eca: ECA_MAICON });
+    });
+
     it('la Secretaría y el Administrador ven a las dos', async () => {
       for (const quien of ['secretaria', 'administrador'] as const) {
         expect(await idsDirectosDe(quien)).toEqual(expect.arrayContaining(ids('ecaPortena', 'ecaMaicon')));

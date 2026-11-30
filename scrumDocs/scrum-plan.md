@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-11-30T21:56:42.617Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-11-30T21:57:02.253Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -262,7 +262,7 @@ PR #142 contra dev. Hecho: biblioteca docs/pruebas/_comun/datos-propios.sh; los 
 - Estimado: 8h
 
 ### RF-08 — [FIX] Una visita fallida deja las máquinas del edificio en «Advertencia» en el backoffice, la vista de firma y el Portal ECA
-Inicio de desarrollo del requerimiento
+30/11 (dev-ma-2). PR #144. La visita fallida deja cada máquina del edificio en «Advertencia» con su visita (fecha, RT y causa) por FirmanteService.registrarVisita: se guarda en firma_visitas, sobrevive al reinicio y no pisa firmas autorizadas. Pruebas: e2e de los criterios 1 a 4 (sin el cambio fallan las 4) e int de 1 a 3 contra PostgreSQL, con edificio propio. RF-08-entrega.sh --carga 3: 7 ok y 0 con error. API 1795/1795. En Chrome: filas en «Advertencia» y «Reclamar a Admin» → «Reclamo enviado». Efecto: HU-05 RF-01 da 22/0 y RF-02 16/3; se actualizaron sus documentos y lo que espera RF-10-entrega.sh.
 - Estimado: 6h
 
 ### RF-01 — API y Modelo de Datos de Consorcios y Máquinas

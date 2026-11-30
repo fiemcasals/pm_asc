@@ -9,5 +9,5 @@ base (HU-08 RF-06). Ahora `RF-01-entrega.sh` arma su propio edificio, con sus m�
 `docs/pruebas/_comun/datos-propios.sh`, y lo borra al terminar. **Lo único que cambió es el equipo**: las comprobaciones son las mismas.
 
 - Contra la API en vivo con los datos de demo: antes **9 / 13**, ahora **20 / 2** (bien / con error).
-- Las 2 que fallan piden un equipo en «Advertencia», que hoy ningún flujo produce (HU-07 RF-08).
+- Las 2 que fallaban pedían un equipo en «Advertencia». Desde HU-07 RF-08 la visita fallida lo produce, y el script da **22 / 0**.
 - El detalle está en la cabecera del script y en [la tabla de HU-08 RF-10](../../decisiones/2026-11-30-scripts-de-entrega-con-equipos-propios/README.md).

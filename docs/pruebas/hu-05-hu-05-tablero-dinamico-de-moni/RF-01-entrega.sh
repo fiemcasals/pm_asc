@@ -12,8 +12,8 @@
 # no tiene. Ahora arma los mismos cinco equipos en tres edificios propios «DP H05RF01 …» (con las mismas ECAs, fechas de visita y estados,
 # cargadas por el RT con un informe de visita) y los borra al terminar. Las consultas del listado llevan eca=h05rf01 para mirar sólo esos
 # cinco: la base tiene además los equipos de los datos de demo. Las comprobaciones son las mismas.
-# La del equipo «Advertencia» (Callao M1 en el ejemplo) no se puede reproducir: hoy ningún flujo de la API deja una máquina en ese
-# estado (una visita fallida no lo cambia), así que esas dos comprobaciones fallan. Ver docs/decisiones/2026-11-30-scripts-de-entrega-con-equipos-propios/README.md.
+# El equipo en «Advertencia» (Callao M1 en el ejemplo) sale de la visita fallida del RT: desde HU-07 RF-08 la visita fallida deja las
+# máquinas del edificio en ese estado. Ver docs/decisiones/2026-11-30-scripts-de-entrega-con-equipos-propios/README.md.
 
 set -u
 BASE_URL="${BASE_URL:-http://127.0.0.1:3050}"

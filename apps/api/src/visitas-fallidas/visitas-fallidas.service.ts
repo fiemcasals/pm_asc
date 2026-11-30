@@ -1,5 +1,7 @@
 import { BadRequestException, ConflictException, Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { APP_CONFIG, AppConfig } from '../config';
+import { FirmanteService } from '../firmante/firmante.service';
+import { VisitaInspeccion } from '../firmante/firmante.types';
 import { cicloDeAdvertencias, diasCalendarioEntre, estaBloqueado } from './bloqueo.logic';
 import { randomUUID } from 'node:crypto';
 import {
@@ -33,7 +35,12 @@ export class VisitasFallidasService {
   private readonly minDiasEntreVisitas: number;
   private readonly causas: string[];
 
-  constructor(@Optional() repo?: VisitasFallidasRepository, @Optional() @Inject(APP_CONFIG) config?: AppConfig) {
+  constructor(
+    @Optional() repo?: VisitasFallidasRepository,
+    @Optional() @Inject(APP_CONFIG) config?: AppConfig,
+    /** HU-07 RF-08: para dejar las máquinas del edificio en «Advertencia». Sin él (pruebas aisladas), no se marca ninguna. */
+    @Optional() private readonly firmante?: FirmanteService,
+  ) {
     this.repo = repo ?? new InMemoryVisitasFallidasRepository();
     this.minDiasEntreVisitas = config?.visitasFallidasMinDias ?? 1;
     this.causas = config?.visitasFallidasCausas ?? ['Encargado o responsable ausente'];
@@ -174,7 +181,40 @@ export class VisitasFallidasService {
       }`,
     );
 
+    await this.marcarMaquinasEnAdvertencia(guardado);
     return guardado;
+  }
+
+  /**
+   * HU-07 RF-08: la visita fallida deja cada máquina del edificio en «Advertencia», con su visita (fecha, inspector y causa), como el
+   * informe de visita deja «Recorrida». Se guarda igual que una visita del informe (firma_visitas) y sobrevive a un reinicio. Una máquina
+   * con la firma ya autorizada no se toca (registrarVisita no la pisa). Si una máquina no se pudo guardar, la visita fallida igual queda
+   * registrada (es la constancia legal) y el error se deja escrito.
+   */
+  private async marcarMaquinasEnAdvertencia(v: VisitaFallidaRegistro): Promise<void> {
+    if (!this.firmante) return;
+    const delEdificio = this.firmante.getMaquinas().filter((m) => m.consorcioId === v.consorcioId);
+    for (const m of delEdificio) {
+      const visita: VisitaInspeccion = {
+        id: `VIS-${v.id}-${m.id.slice(-36)}`,
+        fecha: v.horaDispositivo ?? v.fechaHora,
+        inspector: v.inspector,
+        estado: 'Advertencia',
+        motivoAdvertencia: v.motivo,
+        fotosObligatorias: null,
+        firmaEncargado: null,
+        nombreEncargado: null,
+        autorizada: false,
+        fechaAutorizacion: null,
+        autorizadoPor: null,
+        protocoloAGC: null,
+      };
+      try {
+        await this.firmante.registrarVisita(m.id, visita, 'Advertencia');
+      } catch (err) {
+        this.logger.error(`No se pudo dejar en «Advertencia» la máquina ${m.id}: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
   }
 
   async getHistorialConsorcio(consorcioId: string): Promise<ResumenAdvertenciasConsorcio> {

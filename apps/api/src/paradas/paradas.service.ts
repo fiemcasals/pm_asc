@@ -10,7 +10,7 @@ import { ESTADOS_ANORMALES, EstadoAnormal, FotoDeReporte, ReporteParada, Reporte
 const MAX_CAUSA = 1000;
 const MAX_FOTOS = 10;
 /** Una foto que se puede servir: una imagen en data URL (jpeg, png o webp). Lo demás (una dirección web, un texto) no se sirve desde acá. */
-const FOTO_DATA_URL = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+=*)$/;
+export const FOTO_DATA_URL = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+=*)$/;
 
 /**
  * Estado anormal de los equipos (HU-17 RF-03 y HU-06 RF-05): el RT de Calle marca «Fuera de Servicio» o «Reparación Urgente» con la
@@ -80,7 +80,7 @@ export class ParadasService {
         tipo: tipoAlerta,
         titulo,
         motivo: ultimo.causa,
-        fotografiaCabinaTrabada: ultimo.fotoUrl ?? null,
+        fotografiaCabinaTrabada: null,
         fotoRuta: this.rutaDeFoto(ultimo),
         fechaDeteccion: ultimo.fecha,
         remitoUrl: `/api/eca/remito/${alertaId}`,
@@ -163,7 +163,7 @@ export class ParadasService {
       tipo: tipoAlerta,
       titulo,
       motivo: causa,
-      fotografiaCabinaTrabada: fotoUrl,
+      fotografiaCabinaTrabada: null,
       fotoRuta: this.rutaDeFoto(reporte),
       fechaDeteccion: reporte.fecha,
       remitoUrl: `/api/eca/remito/${alertaId}`,
@@ -215,6 +215,27 @@ export class ParadasService {
     if (!r || !this.puedeVer(r, usuario)) throw nada;
     const m = r.fotoUrl ? FOTO_DATA_URL.exec(r.fotoUrl) : null;
     if (!m) throw nada;
+    return { tipo: m[1], datos: Buffer.from(m[2], 'base64') };
+  }
+
+  /**
+   * HU-10 RF-09: devuelve el `fotoUrl` (data URL o URL) del reporte asociado a esta alerta.
+   * Usado por el remito técnico (JSON y HTML) para mostrar la foto sin que viaje en la lista de alertas.
+   */
+  obtenerFotoUrlPorAlerta(alertaId: string): string | null {
+    const r = this.reportes.find((x) => x.alertaId === alertaId || `ALT-${x.id}` === alertaId);
+    return r?.fotoUrl ?? null;
+  }
+
+  /**
+   * HU-10 RF-09: devuelve los bytes y tipo de la foto del reporte asociado a esta alerta.
+   * Usado para servirla en /api/informe-aviso/:token/foto mientras el enlace esté vigente (HU-11 RF-06).
+   */
+  obtenerFotoPorAlerta(alertaId: string): { tipo: string; datos: Buffer } | null {
+    const r = this.reportes.find((x) => x.alertaId === alertaId || `ALT-${x.id}` === alertaId);
+    if (!r?.fotoUrl) return null;
+    const m = FOTO_DATA_URL.exec(r.fotoUrl);
+    if (!m) return null;
     return { tipo: m[1], datos: Buffer.from(m[2], 'base64') };
   }
 

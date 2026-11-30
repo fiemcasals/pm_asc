@@ -7,7 +7,8 @@ export function fotosDe(m: MaquinaAsignada): { etiqueta: string; url: string }[]
   const o = m.visita?.fotosObligatorias;
   if (o?.cables?.trim()) f.push({ etiqueta: 'Cables', url: o.cables.trim() });
   if (o?.frente?.trim()) f.push({ etiqueta: 'Frente de cabina y botonera', url: o.frente.trim() });
-  if (m.alertaCritica?.fotografiaCabinaTrabada?.trim()) f.push({ etiqueta: 'Cabina trabada', url: m.alertaCritica.fotografiaCabinaTrabada.trim() });
+  const urlAlerta = m.alertaCritica?.fotoRuta?.trim() || m.alertaCritica?.fotografiaCabinaTrabada?.trim();
+  if (urlAlerta) f.push({ etiqueta: 'Cabina trabada', url: urlAlerta });
   return f;
 }
 

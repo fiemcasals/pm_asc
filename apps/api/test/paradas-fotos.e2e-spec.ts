@@ -125,7 +125,7 @@ describe('Reportes de parada: la lista sin imágenes y la foto aparte (HU-17 RF-
       const alerta = propia.alerta;
       expect(deEjemplo.alerta.fotoRuta).toBeUndefined(); // no viene de un reporte de parada: no tiene ruta y la pantalla usa su foto de siempre
       expect(alerta.fotoRuta).toBe(`/api/paradas/${r.body.id}/foto`);
-      expect(alerta.fotografiaCabinaTrabada).toBe(FOTO); // lo de siempre sigue: el remito, el aviso y el backoffice la usan
+      expect(alerta.fotografiaCabinaTrabada).toBeNull(); // HU-10 RF-09: optimización de payload
       const foto = await http().get(alerta.fotoRuta).set(como('ecaPortena')).expect(200);
       expect(Buffer.compare(foto.body as Buffer, BYTES)).toBe(0);
       await http().get(alerta.fotoRuta).set(como('ecaMaicon')).expect(404);

@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-11-30T21:28:59.934Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-11-30T21:29:44.696Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -297,6 +297,7 @@ PR #137 contra dev. Al aprobar un aviso de falla crítica, el Firmante del edifi
 - Estimado: 12h
 
 ### RF-09 — [FIX] Las alertas dejan de llevar la foto adentro: el remito, el aviso y el backoffice la piden por la ruta
+30/11 (dev-ma-2). PR #143: corrige lo que encontró QA. Criterio 5: el visor del backoffice mostraba «Foto no disponible» y ahora muestra la foto con FotoDeAlerta (verificado en Chrome, captura RF-09-paso-2). Criterio 6: alertas-payload-fotos.int-spec arma su edificio y limpia lo que crea, repetible. Criterio 1: la prueba mide 5 alertas y las tres rutas. Entrega RF-09-entrega.md/.sh: 7 ok y 0 con error. API 1791/1791, web 1075/1075. Mínimo necesario: test/edificio-prueba.ts acepta varias máquinas (las pruebas de RF-10 siguen 3/3).
 - Estimado: 10h
 
 ### RF-11 — [FIX] Las pruebas de integración que todavía usan máquinas de ejemplo prueban con un edificio propio

@@ -10,8 +10,10 @@ import request from 'supertest';
  */
 export interface EdificioPrueba {
   consorcioId: string;
-  /** El id con que la API nombra la máquina: `MAQ-<consorcio>-<máquina>`. */
+  /** El id con que la API nombra la (primera) máquina: `MAQ-<consorcio>-<máquina>`. */
   maquinaId: string;
+  /** Todas las máquinas del edificio, en el orden de las referencias pedidas. */
+  maquinaIds: string[];
 }
 
 export interface TernaPrueba {
@@ -28,6 +30,7 @@ export async function crearEdificioPrueba(
   tokenAdministrador: string,
   prefijo: string,
   terna: TernaPrueba,
+  referencias: string[] = ['M1'],
 ): Promise<EdificioPrueba> {
   const http = () => request(app.getHttpServer());
   const auth = { Authorization: `Bearer ${tokenAdministrador}` };
@@ -39,7 +42,7 @@ export async function crearEdificioPrueba(
       nombre: `Int-test ${prefijo}`,
       direccion: `Calle ${prefijo} 1234, CABA`,
       administracion: { nombre: 'Admin Int', telefono: '11 0000-0000', email: 'int@test.com' },
-      maquinas: [{ referenciaAgc: 'M1', descripcion: 'Derecha' }],
+      maquinas: referencias.map((r) => ({ referenciaAgc: r, descripcion: r })),
     });
   if (alta.status !== 201) throw new Error(`No se pudo crear el edificio de prueba ${prefijo}: ${alta.status} ${JSON.stringify(alta.body)}`);
   const consorcioId = alta.body.id as string;
@@ -55,10 +58,11 @@ export async function crearEdificioPrueba(
   if (roles.status !== 200) throw new Error(`No se pudo asignar la terna del edificio de prueba ${prefijo}: ${roles.status} ${JSON.stringify(roles.body)}`);
 
   const ficha = await http().get(`/api/consorcios/${consorcioId}`).set(auth);
-  const maquina = (ficha.body as { maquinas?: { id: string }[] }).maquinas?.[0];
-  if (!maquina) throw new Error(`El edificio de prueba ${prefijo} no tiene máquina`);
+  const maquinas = (ficha.body as { maquinas?: { id: string }[] }).maquinas ?? [];
+  if (maquinas.length !== referencias.length) throw new Error(`El edificio de prueba ${prefijo} no tiene sus ${referencias.length} máquinas`);
+  const maquinaIds = maquinas.map((m) => `MAQ-${consorcioId}-${m.id}`);
 
-  return { consorcioId, maquinaId: `MAQ-${consorcioId}-${maquina.id}` };
+  return { consorcioId, maquinaId: maquinaIds[0], maquinaIds };
 }
 
 /** Borra el edificio de prueba (la base borra en cascada su máquina y su terna). */

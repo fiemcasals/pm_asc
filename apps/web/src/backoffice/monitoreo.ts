@@ -1,3 +1,4 @@
+import { esRutaDeFotoDeParada } from '../eca/memoriaDeFotos';
 import { fechaHora } from '../fechas/formato';
 /** Tablero de monitoreo del backoffice (HU-05 RF-02): lógica de la pantalla, sin React. */
 
@@ -128,6 +129,16 @@ export function textoFirmante(f: Pick<FilaMonitoreo, 'firmante' | 'autorizada' |
 }
 
 /** Sólo se muestran como imagen las fotos con una URL http(s) o una imagen en data URL: cualquier otro esquema no. */
+/**
+ * HU-10 RF-09: cómo muestra el visor cada foto. La de la cabina trabada de un reporte de parada llega como ruta de la API
+ * (`/api/paradas/:id/foto`), que se pide con la sesión: un <img src> no la manda, así que va por `FotoDeAlerta` (fetch con sesión, una sola vez).
+ * Las demás (fotos del informe) se muestran directo si son una dirección segura; si no, «Foto no disponible».
+ */
+export function comoMostrarFoto(url: string): 'ruta-con-sesion' | 'directa' | 'no-disponible' {
+  if (esRutaDeFotoDeParada(url)) return 'ruta-con-sesion';
+  return fotoSegura(url) ? 'directa' : 'no-disponible';
+}
+
 export function fotoSegura(url: string): boolean {
   return /^(https?:\/\/[^\s"'<>]+|data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$/.test(url);
 }

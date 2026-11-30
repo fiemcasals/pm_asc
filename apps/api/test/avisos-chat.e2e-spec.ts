@@ -120,7 +120,7 @@ describe('Aviso de falla crítica por el chat al Firmante, por HTTP (HU-11 RF-16
   it('criterio 2: si el Firmante no es un contacto del chat el aviso queda «Falló el envío» con el motivo, se ve en la bandeja y al corregirlo se reintenta sin repetir el correo', async () => {
     const id = await informar();
     const chat = app.get(ChatRepository) as InMemoryChatRepository;
-    chat.setContactos((await chat.listarContactos('nadie')).filter((c) => c.id !== firmanteId));
+    chat.setContactos((await chat.listarContactos({ id: 'nadie', usuario: 'nadie', rol: 'administrador', eca: null })).filter((c) => c.id !== firmanteId));
 
     const falla = await aprobar(id, 'secretaria', { emailEca: 'eca@test.com' }).expect(201);
 
@@ -162,11 +162,15 @@ describe('Aviso de falla crítica por el chat al Firmante, por HTTP (HU-11 RF-16
     expect(whatsappEnviados).toBe(0);
   });
 
-  it('la ECA no recibe nada por el chat: sigue sin tener acceso (403) y el aviso le llega por correo', async () => {
+  // Desde HU-19 RF-12 la ECA entra al chat (solo en privado): lo que no cambia en RF-16 es que el aviso NO le llega por ahí (eso es HU-11 RF-20).
+  it('la ECA no recibe nada del aviso por el chat: no le suma ni un mensaje, no le llega aviso, no ve el grupo y el correo sale', async () => {
     const id = await informar();
     await aprobar(id, 'secretaria', { emailEca: 'eca@test.com' }).expect(201);
 
+    expect((await http().get('/api/chat/no-leidos').set('Authorization', bearer(sesiones.ecaPortena)).expect(200)).body).toEqual({ total: 0, conversaciones: [] });
     expect((await http().get('/api/chat/mensajes?sala=global').set('Authorization', bearer(sesiones.ecaPortena))).status).toBe(403);
+    const canales = (await http().get('/api/chat/canales').set('Authorization', bearer(sesiones.ecaPortena)).expect(200)).body as { ultimoMensaje: string | null }[];
+    expect(canales.every((c) => !c.ultimoMensaje)).toBe(true);
     expect(correo.enviados.at(-1)).toMatchObject({ a: 'eca@test.com' });
   });
 

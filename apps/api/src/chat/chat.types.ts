@@ -1,4 +1,4 @@
-import { Rol } from '../auth/auth.types';
+import { Rol, UsuarioAutenticado } from '../auth/auth.types';
 
 export type TipoSala = 'global' | 'directo';
 
@@ -37,6 +37,25 @@ export interface ContactoChat {
   usuario: string;
   nombre: string;
   rol: Rol;
+  /** La empresa de un contacto con rol «eca» (HU-19 RF-12); null o ausente para el resto. */
+  eca?: string | null;
+}
+
+/**
+ * Quien usa el chat, con lo que hace falta para saber con quién puede hablar (HU-19 RF-12): su rol y, si es una ECA, su empresa. Una ECA
+ * habla con la Secretaría, el Administrador y la gente de los edificios en cuya terna figura su empresa; el resto, con el equipo interno y
+ * con las ECA de la terna de sus edificios.
+ */
+export type QuienChatea = Pick<UsuarioAutenticado, 'id' | 'usuario' | 'rol' | 'eca'>;
+
+/** Un edificio con su terna, en la forma que le hace falta al chat para saber qué ECA y qué personas se relacionan (el repositorio en memoria la usa en las pruebas). */
+export interface TernaChat {
+  /** El usuario del Técnico de Calle de la terna. */
+  rtUsuario?: string | null;
+  /** El usuario del Firmante de la terna. */
+  firmanteUsuario?: string | null;
+  /** La empresa conservadora de la terna. */
+  eca: string;
 }
 
 export interface CrearMensajeDto {

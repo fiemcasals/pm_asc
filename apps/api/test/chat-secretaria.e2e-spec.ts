@@ -46,8 +46,10 @@ describe('Chat: la Secretaría como contacto, por la API (HU-19 RF-03)', () => {
     expect(res.body.destinatarioId).toBe(sec.id);
   });
 
-  it('criterio 5: la ECA sigue sin chat: las tres rutas le responden 403', async () => {
-    await http().get('/api/chat/canales').set('Authorization', bearer(tokens.ecaPortena)).expect(403);
+  // HU-19 RF-12 (decisión del 28/11/2026): la ECA entra al chat, pero nunca al grupo general. Antes de eso las tres rutas le respondían 403.
+  it('criterio 5 (HU-19 RF-12): la ECA entra al chat sin el grupo general: su lista no lo trae y leerlo o escribirle responde 403', async () => {
+    const canales = await http().get('/api/chat/canales').set('Authorization', bearer(tokens.ecaPortena)).expect(200);
+    expect(canales.body.some((c: { id: string }) => c.id === 'global')).toBe(false);
     await http().get('/api/chat/mensajes?sala=global').set('Authorization', bearer(tokens.ecaPortena)).expect(403);
     await http()
       .post('/api/chat/mensajes')

@@ -182,7 +182,7 @@ describe('Enlace del aviso sin contraseña y válido por 7 días (HU-11 RF-06)',
   it('un reintento de envío conserva el mismo token: el enlace que ya recibió la ECA sigue valiendo', async () => {
     const id = await informar();
     const chat = app.get(ChatRepository) as InMemoryChatRepository;
-    chat.setContactos((await chat.listarContactos('nadie')).filter((c) => c.id !== firmanteId)); // el Firmante no puede recibir el mensaje
+    chat.setContactos((await chat.listarContactos({ id: 'nadie', usuario: 'nadie', rol: 'administrador', eca: null })).filter((c) => c.id !== firmanteId)); // el Firmante no puede recibir el mensaje
     await http().post(`/api/avisos/${id}/aprobar`).set('Authorization', `Bearer ${tokenSecretaria}`).send({ emailEca: 'eca@test.com' });
     const enlaceDeLaEca = /(\/api\/informe-aviso\/[A-Za-z0-9_-]+)/.exec(correo.enviados.at(-1)!.texto)![1]; // el que salió por correo a la ECA
 

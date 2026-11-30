@@ -122,7 +122,7 @@ describe('Avisos de falla crítica con revisión de la Secretaría (HU-11 RF-05)
     const antesSec = (await mensajesDelAvisoAlFirmante(app, firmanteId, secretariaId)).length;
     // El Firmante deja de ser un contacto del chat (por ejemplo, su usuario se dio de baja)
     const chat = app.get(ChatRepository) as InMemoryChatRepository;
-    chat.setContactos((await chat.listarContactos('nadie')).filter((c) => c.id !== firmanteId));
+    chat.setContactos((await chat.listarContactos({ id: 'nadie', usuario: 'nadie', rol: 'administrador', eca: null })).filter((c) => c.id !== firmanteId));
 
     const falla = await con('secretaria').aprobar(id, { emailEca: 'eca@test.com' });
     expect(falla.body).toMatchObject({ estado: 'Falló el envío', aprobadoPor: 'secretaria' });

@@ -106,10 +106,10 @@ describe('Chat API (e2e)', () => {
     expect(res.body.some((m: { contenido: string }) => m.contenido.includes('Reporte para el grupo general'))).toBe(true);
   });
 
-  it('criterio 7: un usuario con rol ECA recibe 403 Forbidden', async () => {
-    await request(app.getHttpServer())
-      .get('/api/chat/canales')
-      .set('Authorization', bearer(tokens['ecaPortena']))
-      .expect(403);
+  // HU-19 RF-12 (decisión del 28/11/2026): antes la ECA recibía 403 en todo el chat; ahora entra, pero sin el grupo general.
+  it('criterio 7 (HU-19 RF-12): un usuario con rol ECA entra al chat pero sin el grupo general: su lista no lo trae y pedirlo es 403', async () => {
+    const canales = await request(app.getHttpServer()).get('/api/chat/canales').set('Authorization', bearer(tokens['ecaPortena'])).expect(200);
+    expect(canales.body.some((c: { id: string }) => c.id === 'global')).toBe(false);
+    await request(app.getHttpServer()).get('/api/chat/mensajes?sala=global').set('Authorization', bearer(tokens['ecaPortena'])).expect(403);
   });
 });

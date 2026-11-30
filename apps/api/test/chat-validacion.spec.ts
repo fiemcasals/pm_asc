@@ -213,9 +213,9 @@ describe('Reglas del servicio que dependen de los datos (HU-19 RF-04)', () => {
   });
 
   it('el repositorio no toma a nadie como contacto de sí mismo ni a quien no está en la lista', async () => {
-    expect(await repo.esContacto(UUID_A, UUID_A)).toBe(false);
-    expect(await repo.esContacto(UUID_A, UUID_B)).toBe(true);
-    expect(await repo.esContacto(UUID_A, '33333333-3333-4333-8333-333333333333')).toBe(false);
+    expect(await repo.esContacto(rt, UUID_A)).toBe(false);
+    expect(await repo.esContacto(rt, UUID_B)).toBe(true);
+    expect(await repo.esContacto(rt, '33333333-3333-4333-8333-333333333333')).toBe(false);
   });
 
   it('sin edificio no se consulta nada: un mensaje común se guarda', async () => {

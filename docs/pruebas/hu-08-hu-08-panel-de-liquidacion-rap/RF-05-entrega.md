@@ -48,3 +48,13 @@ El rechazo y los avisos de plazo no tienen pantalla propia (la bandeja de la Sec
 - **El mes de la máquina:** una máquina de un edificio con terna lleva el mes en que se creó (el del arranque de la API). Cambiado el mes, la máquina vuelve a «Pendiente de Visita» y la visita del mes anterior queda guardada pero no se muestra.
 - Los datos que **no** son visitas, firmas ni avisos (la alerta crítica de la máquina, su estado operativo y su confirmación) siguen en memoria: son de HU-06 RF-08.
 - Si la base no responde al arrancar, la API arranca igual, lo deja registrado y no muestra lo guardado hasta el próximo arranque.
+
+## HU-08 RF-10 (30/11/2026): el script usa su propio equipo
+
+Las máquinas de ejemplo con que probaba (las de Corrientes, Santa Fe o Callao del semillero viejo) ya no existen cuando la API corre con
+base (HU-08 RF-06). Ahora `RF-05-entrega.sh` arma su propio edificio, con sus máquinas y la misma terna que tenían, usando
+`docs/pruebas/_comun/datos-propios.sh`, y lo borra al terminar. **Lo único que cambió es el equipo**: las comprobaciones son las mismas.
+
+- Contra la API en vivo con los datos de demo: antes **antes 0 / 5**, ahora **antes 5 / 0 · despues 6 / 0** (bien / con error).
+- Los ids de los edificios propios se guardan junto al estado entre las dos fases, y la comparación de avisos mira los de sus propias máquinas.
+- El detalle está en la cabecera del script y en [la tabla de HU-08 RF-10](../../decisiones/2026-11-30-scripts-de-entrega-con-equipos-propios/README.md).

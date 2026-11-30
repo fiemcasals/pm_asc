@@ -16,11 +16,21 @@
 #
 # Datos que deja: informes en memoria de la API con inspector "RF01-entrega-<pid>". No hay
 # endpoint para borrarlos: desaparecen al reiniciar la API. No toca la base.
+#
+# HU-08 RF-10: antes probaba con la máquina de ejemplo de Callao (M1), que la API con base ya no tiene. Ahora crea un edificio propio
+# «DP H06RF01 …» con una máquina (requiere los datos de demo: RF-02-datos-demo.sh de HU-04) y lo borra al terminar. Las comprobaciones son
+# las mismas. Igual falla por otra causa, anterior a esta Tarea: el script es de antes del login (HU-14) y del cuerpo nuevo del informe
+# (fallasCriticas, HU-06 RF-03), y la API contesta 401. Actualizarlo es cambiar lo que prueba, y eso no es de HU-08 RF-10.
 
 set -u
 
 BASE_URL="${BASE_URL:-https://localhost:8050}"
-MAQUINA="MAQ-CALLAO-M1"
+. "$(dirname "${BASH_SOURCE[0]}")/../_comun/datos-propios.sh"
+dp_iniciar H06RF01
+dp_usuario dp.h06rf01.rt rt_calle
+dp_usuario dp.h06rf01.firmante firmante
+dp_edificio CALLAO "DP H06RF01 Callao" "Av. Callao H06RF01 850, CABA" dp.h06rf01.rt dp.h06rf01.firmante "ECA DP H06RF01" M1
+MAQUINA="$CALLAO_M1"
 INSPECTOR="RF01-entrega-$$"
 
 CARGA=0
@@ -47,6 +57,7 @@ SSE_PID=""
 limpiar() {
   [ -n "$SSE_PID" ] && kill "$SSE_PID" 2>/dev/null
   rm -rf "$TMP"
+  dp_limpiar
 }
 trap limpiar EXIT
 

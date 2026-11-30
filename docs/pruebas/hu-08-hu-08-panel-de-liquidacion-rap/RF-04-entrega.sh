@@ -9,6 +9,11 @@
 # Crea usuarios temporales (el Firmante «gonza», dueño de las máquinas de demostración, otro Firmante, un RT y una ECA) y los borra al terminar.
 # Si ya existe un usuario «gonza», se detiene sin tocarlo. La pantalla (criterio 5) se prueba a mano: ver RF-04-entrega.md.
 
+# HU-08 RF-10: antes probaba con las 5 máquinas de ejemplo de gonza (Corrientes M1 y M2, Santa Fe M1 y M2, Callao M1), que la API con base
+# ya no tiene. Ahora arma esas 5 en edificios propios «DP H08RF04 …» con gonza de Firmante y h08f-rt de RT (Corrientes M1 y Santa Fe M1
+# recorridas con un informe del RT) y los borra al terminar. Las comprobaciones son las mismas. Las dos que cuentan «las 5 máquinas de todos
+# los Firmantes» miran la base entera, que con los datos de demo cargados tiene más: esas no pueden dar 5.
+
 set -u
 BASE_URL="${BASE_URL:-http://127.0.0.1:3050}"
 DB_CONTAINER="${DB_CONTAINER:-mant-asc-db}"
@@ -24,11 +29,11 @@ login() { printf '{"usuario":"%s","password":"Demo-Clave-2026"}' "$1" > "$TMP/l.
 # http <token|-> <metodo> <ruta> [curl extra...] → código en $CODE, cuerpo en $TMP/r.json
 http() { local t="$1" m="$2" r="$3"; shift 3; local auth=(); [ "$t" != "-" ] && auth=(-H "Authorization: Bearer $t"); CODE="$(curl -s -o "$TMP/r.json" -w '%{http_code}' -X "$m" "${auth[@]}" "$@" "$BASE_URL$r")"; }
 JSONH=(-H 'Content-Type: application/json')
-M1="MAQ-CORRIENTES-M1"; SF1="MAQ-SANTAFE-M1"
+. "$AQUI/../_comun/datos-propios.sh"
 estado() { # estado <token> <maquinaId> <campo de visita> → valor
   http "$1" GET /api/firmante/maquinas; json "$TMP/r.json" "(b.find(m=>m.id==='$2')||{visita:{}}).visita.$3"
 }
-limpiar() { sql "delete from usuarios where usuario in ('gonza','h08f-otro','h08f-rt','h08f-eca')" >/dev/null; rm -rf "$TMP"; }
+limpiar() { sql "delete from usuarios where usuario in ('gonza','h08f-otro','h08f-rt','h08f-eca')" >/dev/null; rm -rf "$TMP"; dp_limpiar; }
 trap limpiar EXIT
 
 echo "== HU-08 / RF-04 contra $BASE_URL"
@@ -39,6 +44,13 @@ sql "insert into usuarios (usuario, nombre, rol, eca, password_hash) values
   ('h08f-otro','Otro Firmante','firmante',null,'$HASH'),
   ('h08f-rt','RT','rt_calle',null,'$HASH'),
   ('h08f-eca','ECA','eca','Conservación Porteña S.R.L.','$HASH')" >/dev/null
+dp_iniciar H08RF04
+dp_edificio CORR "DP H08RF04 Corrientes" "Av. Corrientes H08RF04 1234, CABA" h08f-rt gonza "Conservación Porteña S.R.L." M1 M2
+dp_edificio SANTAFE "DP H08RF04 Santa Fe" "Av. Santa Fe H08RF04 3200, CABA" h08f-rt gonza "MAICON Mantenimiento" M1 M2
+dp_edificio CALLAO "DP H08RF04 Callao" "Av. Callao H08RF04 850, CABA" h08f-rt gonza "Elevadores San Martín" M1
+dp_informe "$(dp_login h08f-rt)" CORR "2026-11-04T10:30:00Z" M1
+dp_informe "$(dp_login h08f-rt)" SANTAFE "2026-11-05T09:00:00Z" M1
+M1="$CORR_M1"; SF1="$SANTAFE_M1"
 GON="$(login gonza)"; OTR="$(login h08f-otro)"; RT="$(login h08f-rt)"; ECA="$(login h08f-eca)"; SEC="$(login demo.secretaria)"; ADM="$(login demo.admin)"
 for t in "$GON" "$OTR" "$RT" "$ECA" "$SEC" "$ADM"; do
   { [ -n "$t" ] && [ "$t" != "undefined" ]; } || { echo "  ❌ no pude ingresar con algún usuario: corré antes RF-02-datos-demo.sh"; exit 1; }

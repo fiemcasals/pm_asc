@@ -35,7 +35,7 @@ fail() { echo "  ❌ $1"; FALLAS=$((FALLAS + 1)); }
 DB_CONTAINER="${DB_CONTAINER:-mant-asc-db}"
 TMP="$(mktemp -d)"
 sql() { docker exec "$DB_CONTAINER" psql -U ascensores -d ascensores -tAc "$1"; }
-limpiar() { sql "delete from usuarios where usuario='demo.rt.disparo'" >/dev/null 2>&1; rm -rf "$TMP"; }
+limpiar() { sql "delete from usuarios where usuario='demo.rt.disparo'" >/dev/null 2>&1; rm -rf "$TMP"; type dp_limpiar >/dev/null 2>&1 && dp_limpiar; }
 trap limpiar EXIT
 
 json() { node -e 'const b=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));const v=eval(process.argv[2]);console.log(v===undefined?"":(typeof v==="object"?JSON.stringify(v):v))' "$1" "$2" 2>/dev/null; }
@@ -89,12 +89,20 @@ HASH="$(cd "$REPO_ROOT" && node -e 'console.log(require("bcryptjs").hashSync("De
 sql "delete from usuarios where usuario='demo.rt.disparo'" >/dev/null
 sql "insert into usuarios (usuario, nombre, rol, password_hash) values ('demo.rt.disparo','demo.rt.disparo','rt_calle','$HASH')" >/dev/null
 login() { printf '{"usuario":"%s","password":"Demo-Clave-2026"}' "$1" > "$TMP/l.json"; "${CURL[@]}" -o "$TMP/lr.json" -X POST -H 'Content-Type: application/json' -d @"$TMP/l.json" "$BASE_URL/api/auth/login"; json "$TMP/lr.json" 'b.accessToken'; }
+# HU-08 RF-10: antes probaba con la máquina de ejemplo de Corrientes (M1), que la API con base ya no tiene. Ahora crea un edificio propio «DP …» con el mismo RT en su terna
+# y lo borra al terminar, con lo que cuelga de él. Las comprobaciones son las mismas.
+. "$(dirname "${BASH_SOURCE[0]}")/../_comun/datos-propios.sh"
+dp_iniciar H11RF03
+dp_usuario dp.h11rf03.firmante firmante
+# El aviso aprobado sale por el chat al Firmante y a la ECA del edificio (HU-11 RF-16 y RF-20): los dos tienen que tener usuario.
+dp_usuario dp.h11rf03.eca eca "Conservación Porteña S.R.L."
+dp_edificio CORR "DP H11RF03 Corrientes" "Av. Corrientes H11RF03 1234, CABA" demo.rt.disparo dp.h11rf03.firmante "Conservación Porteña S.R.L." M1
 SEC="$(login demo.secretaria)"; RT="$(login demo.rt.disparo)"
 { [ -n "$SEC" ] && [ -n "$RT" ]; } || { fail "no pude ingresar como demo.secretaria y demo.rt.disparo"; exit 1; }
 
 # Sólo el RT registra el informe y el inspector es el usuario de la sesión (HU-06 RF-06).
 codeI="$("${CURL[@]}" -o "$TMP/inf.json" -w '%{http_code}' -X POST -H "Authorization: Bearer $RT" -H 'Content-Type: application/json' \
-  -d '{"maquinaId":"MAQ-CORRIENTES-M1","fallasCriticas":["BOTON_PARE_FALLA"]}' "$BASE_URL/api/fallas-criticas/informes")"
+  -d '{"maquinaId":"'"$CORR_M1"'","fallasCriticas":["BOTON_PARE_FALLA"]}' "$BASE_URL/api/fallas-criticas/informes")"
 ALERTA="$(json "$TMP/inf.json" 'b.informe.id')"
 if [ "$codeI" = "201" ] && [ -n "$ALERTA" ]; then pass "falla crítica registrada por un RT ($ALERTA)"; else fail "informe → HTTP $codeI $(head -c 200 "$TMP/inf.json")"; exit 1; fi
 

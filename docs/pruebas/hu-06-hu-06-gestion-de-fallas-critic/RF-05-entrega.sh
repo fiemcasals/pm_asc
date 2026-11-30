@@ -8,11 +8,17 @@
 # los borra. El estado de las máquinas es de ejemplo EN MEMORIA: queda hasta reiniciar la API (Ctrl+C y de nuevo npm run dev). Corré el script una
 # sola vez por arranque. BASE_URL por defecto http://127.0.0.1:3050.
 
+# HU-08 RF-10: antes probaba con la máquina de ejemplo de Corrientes (M1) (de Conservación Porteña, con rt.beto y gonza en la terna), que la
+# API con base ya no tiene. Ahora crea un edificio propio «DP H06RF05 …» con esa misma terna y la ECA «Conservación Porteña S.R.L.» (la que resuelve eca=porteña), y lo
+# borra al terminar con sus reportes de parada. Las comprobaciones son las mismas. Ojo (ya lo hacía): al terminar deja a rt.beto sin poder
+# ingresar (password_hash='sin-login') y borra los usuarios gonza y otro.firmante.
+
 set -u
 BASE_URL="${BASE_URL:-http://127.0.0.1:3050}"
 DB_CONTAINER="${DB_CONTAINER:-mant-asc-db}"
 REPO_ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
-TMP="$(mktemp -d)"; trap 'limpiar; rm -rf "$TMP"' EXIT
+TMP="$(mktemp -d)"; trap 'limpiar; rm -rf "$TMP"; dp_limpiar' EXIT
+. "$(dirname "${BASH_SOURCE[0]}")/../_comun/datos-propios.sh"
 OK=0; KO=0
 pass() { echo "  ✅ $1"; OK=$((OK+1)); }
 fail() { echo "  ❌ $1"; KO=$((KO+1)); }
@@ -28,13 +34,16 @@ api() { # api <token> <metodo> <ruta> [cuerpo] → $CODE y $TMP/r.json
   if [ -n "${4:-}" ]; then printf '%s' "$4" > "$TMP/b.json"; CODE="$(curl -s -o "$TMP/r.json" -w '%{http_code}' -X "$2" -H "Authorization: Bearer $1" -H 'Content-Type: application/json' -d @"$TMP/b.json" "$BASE_URL$3")";
   else CODE="$(curl -s -o "$TMP/r.json" -w '%{http_code}' -X "$2" -H "Authorization: Bearer $1" -H 'Content-Type: application/json' -d '{}' "$BASE_URL$3")"; fi
 }
-FOTO='data:image/jpeg;base64,AAAA'; M=MAQ-CORRIENTES-M1
+FOTO='data:image/jpeg;base64,AAAA'
 
 echo "== HU-06 / RF-05 contra $BASE_URL"
 limpiar
 HASH="$(cd "$REPO_ROOT" && node -e 'console.log(require("bcryptjs").hashSync("Demo-Clave-2026",4))')"
 sql "update usuarios set password_hash='$HASH' where usuario='rt.beto'" >/dev/null
 for u in gonza otro.firmante; do sql "insert into usuarios (usuario, nombre, rol, password_hash) values ('$u','$u','firmante','$HASH')" >/dev/null; done
+dp_iniciar H06RF05
+dp_edificio CORR "DP H06RF05 Corrientes" "Av. Corrientes H06RF05 1234, CABA" rt.beto gonza "Conservación Porteña S.R.L." M1
+M="$CORR_M1"
 RT="$(login rt.beto)"; SEC="$(login demo.secretaria)"; GONZA="$(login gonza)"; OTRO="$(login otro.firmante)"
 for t in "$RT" "$SEC" "$GONZA" "$OTRO"; do [ -n "$t" ] && [ "$t" != "undefined" ] || { echo "  ❌ no pude ingresar (¿corriste RF-02-datos-demo.sh?)"; exit 1; }; done
 estado_eca() { curl -s -o "$TMP/m.json" -H "Authorization: Bearer $SEC" "$BASE_URL/api/eca/maquinas?eca=porte%C3%B1a"; json "$TMP/m.json" 'b.find(m=>m.id==="'$M'").estadoOperativo+"|"+b.find(m=>m.id==="'$M'").confirmacionEstado'; }

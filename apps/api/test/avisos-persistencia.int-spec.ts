@@ -8,19 +8,24 @@ import { AvisosService } from '../src/avisos/avisos.service';
 import { loadConfig } from '../src/config';
 import { loadEnvFileInto } from '../src/env-file';
 import { WhatsAppConnectorService } from '../src/whatsapp/whatsapp-connector.service';
+import { borrarEdificioPrueba, crearEdificioPrueba, EdificioPrueba } from './edificio-prueba';
 import { asegurarUsuarioPrueba } from './test-auth-helper';
 
 // Integración real (HU-11 RF-11): los avisos de falla crítica de la bandeja contra PostgreSQL de verdad, con un reinicio de la API en
-// el medio. Requiere la base levantada con `npm run db:up` y DATABASE_URL.
+// el medio. Requiere la base levantada con `npm run db:up` y DATABASE_URL. Arma su propio edificio de prueba y lo borra al terminar
+// (HU-08 RF-10: la máquina de ejemplo MAQ-CORRIENTES-M1 no existe con base).
 loadEnvFileInto(process.env);
 
 const PREFIJO = 'RF11-int';
+const ECA = `ECA ${PREFIJO}`;
 
 describe('Avisos de falla crítica contra PostgreSQL real (HU-11 RF-11)', () => {
   let app: INestApplication;
   let pool: Pool;
   let config: ReturnType<typeof loadConfig>;
   let tokens: { rt: string; secretaria: string };
+  let edificio: EdificioPrueba | undefined;
+  let usuariosDelChat: string[] = [];
   let enviados = 0;
   const creados: string[] = [];
   let silencio: jest.SpyInstance;
@@ -32,6 +37,10 @@ describe('Avisos de falla crítica contra PostgreSQL real (HU-11 RF-11)', () => 
       await pool.query("DELETE FROM whatsapp_envios WHERE alerta_id = ANY($1)", [creados]);
       // Desde HU-06 RF-08 los informes de falla también se guardan.
       await pool.query("DELETE FROM informes_falla WHERE id = ANY($1)", [creados]);
+    }
+    // Los mensajes del chat que dejaron los avisos aprobados (al Firmante y a la ECA del edificio de prueba).
+    if (usuariosDelChat.length) {
+      await pool.query('DELETE FROM chat_mensajes WHERE emisor_id = ANY($1) OR destinatario_id = ANY($1)', [usuariosDelChat]);
     }
   };
 
@@ -54,8 +63,14 @@ describe('Avisos de falla crítica contra PostgreSQL real (HU-11 RF-11)', () => 
     pool = new Pool({ connectionString: config.databaseUrl, max: 1 });
     const rt = await asegurarUsuarioPrueba(pool, config, { usuario: `${PREFIJO}-rt`, rol: 'rt_calle' });
     const s = await asegurarUsuarioPrueba(pool, config, { usuario: `${PREFIJO}-secretaria`, rol: 'secretaria' });
+    const admin = await asegurarUsuarioPrueba(pool, config, { usuario: `${PREFIJO}-admin`, rol: 'administrador' });
+    const f = await asegurarUsuarioPrueba(pool, config, { usuario: `${PREFIJO}-firmante`, rol: 'firmante' });
+    // La ECA del edificio tiene que tener usuario: el aviso aprobado le llega por el chat (HU-11 RF-20) y, si no sale, queda «Falló el envío».
+    const e = await asegurarUsuarioPrueba(pool, config, { usuario: `${PREFIJO}-eca`, rol: 'eca', eca: ECA });
+    usuariosDelChat = [s.id, f.id, e.id];
     tokens = { rt: rt.token, secretaria: s.token };
     await arrancar(); // aplica las migraciones
+    edificio = await crearEdificioPrueba(app, admin.token, PREFIJO, { rt: rt.usuario, firmante: f.usuario, eca: ECA });
   });
 
   beforeEach(() => {
@@ -65,7 +80,8 @@ describe('Avisos de falla crítica contra PostgreSQL real (HU-11 RF-11)', () => 
 
   afterAll(async () => {
     await limpiar();
-    await pool.query('DELETE FROM usuarios WHERE usuario = ANY($1)', [[`${PREFIJO}-rt`, `${PREFIJO}-secretaria`]]);
+    await borrarEdificioPrueba(pool, edificio);
+    await pool.query('DELETE FROM usuarios WHERE usuario = ANY($1)', [[`${PREFIJO}-rt`, `${PREFIJO}-secretaria`, `${PREFIJO}-admin`, `${PREFIJO}-firmante`, `${PREFIJO}-eca`]]);
     await app.close();
     await pool.end();
   });
@@ -73,7 +89,7 @@ describe('Avisos de falla crítica contra PostgreSQL real (HU-11 RF-11)', () => 
   const http = () => request(app.getHttpServer());
   const comoSecretaria = (r: request.Test) => r.set('Authorization', `Bearer ${tokens.secretaria}`);
   const informar = async () => {
-    const id = (await http().post('/api/fallas-criticas/informes').set('Authorization', `Bearer ${tokens.rt}`).send({ maquinaId: 'MAQ-CORRIENTES-M1', fallasCriticas: ['BOTON_PARE_FALLA'] }).expect(201)).body.informe.id as string;
+    const id = (await http().post('/api/fallas-criticas/informes').set('Authorization', `Bearer ${tokens.rt}`).send({ maquinaId: edificio!.maquinaId, fallasCriticas: ['BOTON_PARE_FALLA'] }).expect(201)).body.informe.id as string;
     creados.push(id);
     return id;
   };

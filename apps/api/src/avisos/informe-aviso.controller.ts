@@ -30,4 +30,27 @@ export class InformeAvisoController {
     }
     res.status(200).send(renderInformeAviso(r.vista));
   }
+
+  /**
+   * HU-10 RF-09: sirve la foto del aviso al abrir el enlace público sin sesión, únicamente mientras el token sea válido.
+   * Si el token está vencido (más de 7 días) devuelve 410; si es inexistente o no tiene foto, 404.
+   */
+  @Get(':token/foto')
+  obtenerFoto(@Param('token') token: string, @Res() res: Response): void {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    const r = this.avisos.fotoPorToken(token);
+    if (r.resultado === 'vencido') {
+      res.status(410).send(renderMensaje(MENSAJE_ENLACE_VENCIDO, MENSAJE_ENLACE_VENCIDO));
+      return;
+    }
+    if (r.resultado === 'inexistente') {
+      res.status(404).send(renderMensaje(MENSAJE_ENLACE_INVALIDO, MENSAJE_ENLACE_INVALIDO));
+      return;
+    }
+    res.setHeader('Content-Type', r.tipo);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.send(r.datos);
+  }
 }

@@ -161,7 +161,8 @@ describe('HU-10 / RF-08 · Alerta crítica en Portal ECA a partir de reporte de 
     expect(alertaItem.estadoOperativo).toBe('Fuera de Servicio');
     expect(alertaItem.alerta.tipo).toBe('FUERA_DE_SERVICIO');
     expect(alertaItem.alerta.motivo).toBe('Freno electromagnético trabado y deformación en guiadores');
-    expect(alertaItem.alerta.fotografiaCabinaTrabada).toBe(FOTO);
+    expect(alertaItem.alerta.fotografiaCabinaTrabada).toBeNull();
+    expect(alertaItem.alerta.fotoRuta).toContain('/api/paradas/');
     expect(alertaItem.alerta.acuseRecibo).toBeNull();
   });
 
@@ -186,6 +187,7 @@ describe('HU-10 / RF-08 · Alerta crítica en Portal ECA a partir de reporte de 
       .expect(200);
 
     expect(resRemito.body.alertaId).toBe(alertaId);
+    expect(resRemito.body.fotografiaCabinaTrabada).toBe(FOTO);
     expect(resRemito.body.acuseLegal.registrado).toBe(true);
     expect(resRemito.body.acuseLegal.usuario).toBe('eca_porteña');
     expect(resRemito.body.acuseLegal.fechaHora).toBeDefined();

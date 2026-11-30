@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { UsuarioAutenticado } from '../auth/auth.types';
 import { ChatRepository } from './chat.repository';
 import { CanalChat, ConversacionNoLeida, CrearMensajeDto, LIMITE_HILO, MensajeChat, OpcionesHilo, PaginaMensajes, ResultadoLectura, ResumenNoLeidos } from './chat.types';
@@ -8,20 +8,26 @@ import { decodificarImagen, esUuid } from './chat.validacion';
 export class ChatService {
   constructor(private readonly repo: ChatRepository) {}
 
-  /** Devuelve las salas disponibles: canal global + chats individuales con compañeros de equipo, cada una con sus mensajes sin leer (HU-19 RF-09). */
+  /**
+   * Devuelve las salas disponibles: canal global + chats individuales con sus contactos, cada una con sus mensajes sin leer (HU-19 RF-09).
+   * La ECA no tiene el canal global: solo sus chats privados (HU-19 RF-12).
+   */
   async obtenerCanales(usuario: UsuarioAutenticado): Promise<CanalChat[]> {
     const noLeidos = await this.repo.contarNoLeidos(usuario.id);
-    const ultimoGlobal = await this.repo.obtenerUltimoMensaje('global', usuario.id);
-    const global: CanalChat = {
-      id: 'global',
-      tipo: 'global',
-      nombre: '👥 Grupo General (Operarios e Ingenieros)',
-      ultimoMensaje: ultimoGlobal?.contenido ?? null,
-      ultimoMensajeHora: ultimoGlobal?.creadoEn ?? null,
-      noLeidos: noLeidos.global ?? 0,
-    };
+    const canalesDelGrupo: CanalChat[] = [];
+    if (!this.esEca(usuario)) {
+      const ultimoGlobal = await this.repo.obtenerUltimoMensaje('global', usuario.id);
+      canalesDelGrupo.push({
+        id: 'global',
+        tipo: 'global',
+        nombre: '👥 Grupo General (Operarios e Ingenieros)',
+        ultimoMensaje: ultimoGlobal?.contenido ?? null,
+        ultimoMensajeHora: ultimoGlobal?.creadoEn ?? null,
+        noLeidos: noLeidos.global ?? 0,
+      });
+    }
 
-    const contactos = await this.repo.listarContactos(usuario.id);
+    const contactos = await this.repo.listarContactos(usuario);
     const canalesDirectos: CanalChat[] = [];
 
     for (const c of contactos) {
@@ -38,7 +44,7 @@ export class ChatService {
       });
     }
 
-    return [global, ...canalesDirectos];
+    return [...canalesDelGrupo, ...canalesDirectos];
   }
 
   /**
@@ -46,8 +52,8 @@ export class ChatService {
    * que figuran en su lista (global y sus contactos): lo de alguien que ya no es contacto no se podría abrir para leer. HU-19 RF-09.
    */
   async contarNoLeidosTotal(usuario: UsuarioAutenticado): Promise<number> {
-    const [porSala, contactos] = await Promise.all([this.repo.contarNoLeidos(usuario.id), this.repo.listarContactos(usuario.id)]);
-    return this.sumar(porSala, contactos.map((c) => c.id));
+    const [porSala, contactos] = await Promise.all([this.repo.contarNoLeidos(usuario.id), this.repo.listarContactos(usuario)]);
+    return this.sumar(usuario, porSala, contactos.map((c) => c.id));
   }
 
   /**
@@ -55,31 +61,48 @@ export class ChatService {
    * (nunca la foto). Con eso la pantalla avisa en el navegador de lo que llega (HU-19 RF-10).
    */
   async resumenNoLeidos(usuario: UsuarioAutenticado): Promise<ResumenNoLeidos> {
-    const [porSala, contactos] = await Promise.all([this.repo.contarNoLeidos(usuario.id), this.repo.listarContactos(usuario.id)]);
-    const salas = ['global', ...contactos.map((c) => c.id)].filter((sala) => (porSala[sala] ?? 0) > 0);
+    const [porSala, contactos] = await Promise.all([this.repo.contarNoLeidos(usuario.id), this.repo.listarContactos(usuario)]);
+    const salas = this.salasDe(usuario, contactos.map((c) => c.id)).filter((sala) => (porSala[sala] ?? 0) > 0);
     const conversaciones: ConversacionNoLeida[] = [];
     for (const sala of salas) {
       const ultimoMensaje = await this.repo.ultimoDeOtros(usuario.id, sala);
       if (ultimoMensaje) conversaciones.push({ sala, noLeidos: porSala[sala], ultimoMensaje });
     }
-    return { total: this.sumar(porSala, contactos.map((c) => c.id)), conversaciones };
+    return { total: this.sumar(usuario, porSala, contactos.map((c) => c.id)), conversaciones };
   }
 
   /** Marca la conversación como leída hasta el mensaje que la persona vio, y devuelve lo que queda sin leer en ella y en total. */
   async marcarLeido(usuario: UsuarioAutenticado, sala: string, mensajeId: string): Promise<ResultadoLectura> {
     const salaNorm = sala === 'global' ? 'global' : sala.toLowerCase();
+    if (salaNorm === 'global') this.exigirGrupo(usuario);
     if (salaNorm !== 'global' && salaNorm === usuario.id.toLowerCase()) {
       throw new BadRequestException('No hay una conversación privada con uno mismo.');
     }
     if (!(await this.repo.marcarLeido(usuario.id, salaNorm, mensajeId.toLowerCase()))) {
       throw new BadRequestException('El mensaje no pertenece a esa conversación.');
     }
-    const [porSala, contactos] = await Promise.all([this.repo.contarNoLeidos(usuario.id), this.repo.listarContactos(usuario.id)]);
-    return { sala: salaNorm, noLeidos: porSala[salaNorm] ?? 0, total: this.sumar(porSala, contactos.map((c) => c.id)) };
+    const [porSala, contactos] = await Promise.all([this.repo.contarNoLeidos(usuario.id), this.repo.listarContactos(usuario)]);
+    return { sala: salaNorm, noLeidos: porSala[salaNorm] ?? 0, total: this.sumar(usuario, porSala, contactos.map((c) => c.id)) };
   }
 
-  private sumar(porSala: Record<string, number>, idsDeContactos: string[]): number {
-    return ['global', ...idsDeContactos].reduce((suma, sala) => suma + (porSala[sala] ?? 0), 0);
+  private sumar(usuario: UsuarioAutenticado, porSala: Record<string, number>, idsDeContactos: string[]): number {
+    return this.salasDe(usuario, idsDeContactos).reduce((suma, sala) => suma + (porSala[sala] ?? 0), 0);
+  }
+
+  /** Las conversaciones que tiene quien pide: el grupo general (salvo la ECA) y un privado por cada contacto. */
+  private salasDe(usuario: UsuarioAutenticado, idsDeContactos: string[]): string[] {
+    return this.esEca(usuario) ? idsDeContactos : ['global', ...idsDeContactos];
+  }
+
+  private esEca(usuario: UsuarioAutenticado): boolean {
+    return usuario.rol === 'eca';
+  }
+
+  /** El grupo general es del equipo interno: la ECA solo tiene chats privados (HU-19 RF-12). Responde 403 si quien pide es una ECA. */
+  private exigirGrupo(usuario: UsuarioAutenticado): void {
+    if (this.esEca(usuario)) {
+      throw new ForbiddenException('El grupo general es del equipo interno: la empresa conservadora (ECA) solo tiene chats privados.');
+    }
   }
 
   /** Los mensajes más nuevos de la conversación pedida, de más viejo a más nuevo (hasta LIMITE_HILO). */
@@ -97,6 +120,7 @@ export class ChatService {
     if (antes && !esUuid(antes)) {
       throw new BadRequestException('El mensaje desde el cual pedir los anteriores no es válido.');
     }
+    if (salaNorm === 'global') this.exigirGrupo(usuario);
     const limite = opciones.limite ?? LIMITE_HILO;
     if (!Number.isInteger(limite) || limite < 1 || limite > LIMITE_HILO) {
       throw new BadRequestException(`La cantidad de mensajes tiene que ser un número entre 1 y ${LIMITE_HILO}.`);
@@ -110,7 +134,7 @@ export class ChatService {
    */
   async obtenerFoto(mensajeId: string, usuario: UsuarioAutenticado): Promise<{ tipo: string; datos: Buffer }> {
     if (!esUuid(mensajeId)) throw new BadRequestException('El mensaje pedido no es un identificador válido.');
-    const guardada = await this.repo.obtenerFoto(mensajeId.toLowerCase(), usuario.id);
+    const guardada = await this.repo.obtenerFoto(mensajeId.toLowerCase(), usuario);
     const foto = guardada ? decodificarImagen(guardada) : null;
     if (!foto) throw new NotFoundException('La foto no existe o no podés verla.');
     return foto;
@@ -118,6 +142,7 @@ export class ChatService {
 
   /** Envío de un mensaje de texto, foto o enlace. */
   async enviarMensaje(dto: CrearMensajeDto, usuario: UsuarioAutenticado): Promise<MensajeChat> {
+    if (dto.tipoSala === 'global') this.exigirGrupo(usuario);
     const textoLimpio = dto.contenido ? dto.contenido.trim() : '';
     const tieneAdjunto = dto.adjuntoUrl && dto.adjuntoUrl.trim().length > 0;
 
@@ -133,7 +158,7 @@ export class ChatService {
         throw new BadRequestException('No puedes enviarte un mensaje privado a ti mismo.');
       }
       // HU-19 RF-04: el destinatario tiene que existir, estar activo y ser alguien con quien se puede chatear
-      if (!(await this.repo.esContacto(usuario.id, dto.destinatarioId))) {
+      if (!(await this.repo.esContacto(usuario, dto.destinatarioId))) {
         throw new BadRequestException('El destinatario no existe o no es un contacto del chat.');
       }
     }

@@ -114,12 +114,14 @@ describe('Chat: la Secretaría como contacto contra PostgreSQL real (HU-19 RF-03
     }
   });
 
-  it('criterio 5: la ECA no ve el chat (403 en las tres rutas) y no aparece como contacto de nadie', async () => {
-    await como(s.eca)(http().get('/api/chat/canales')).expect(403);
+  // HU-19 RF-12 (decisión del 28/11/2026): la ECA entra al chat, pero nunca al grupo general; antes las tres rutas le respondían 403.
+  it('criterio 5 (HU-19 RF-12): la ECA entra al chat sin el grupo (403 al leerlo o escribirle) y solo es contacto de quien trabaja con ella', async () => {
+    const canalesEca = await canalesDe(s.eca);
+    expect(canalesEca.some((c) => c.id === 'global' || c.tipo === 'global')).toBe(false);
     await como(s.eca)(http().get('/api/chat/mensajes?sala=global')).expect(403);
     await como(s.eca)(http().post('/api/chat/mensajes').send({ tipoSala: 'global', contenido: 'no debería entrar' })).expect(403);
-    for (const quien of [s.rt, s.firmante, s.admin, s.secretaria]) {
-      expect((await canalesDe(quien)).some((c) => c.id === s.eca.id)).toBe(false);
-    }
+    // un Técnico y un Firmante sin edificios en común con ella no la tienen; la Secretaría y el Administrador, sí
+    for (const quien of [s.rt, s.firmante]) expect((await canalesDe(quien)).some((c) => c.id === s.eca.id)).toBe(false);
+    for (const quien of [s.admin, s.secretaria]) expect((await canalesDe(quien)).some((c) => c.id === s.eca.id)).toBe(true);
   });
 });

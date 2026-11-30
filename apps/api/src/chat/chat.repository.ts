@@ -2,16 +2,60 @@ import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 import { Rol } from '../auth/auth.types';
 import { randomUUID } from 'node:crypto';
-import { ContactoChat, CrearMensajeDto, LIMITE_HILO, MensajeChat, NoLeidosPorSala, OpcionesHilo, PaginaMensajes, ResumenMensajeNoLeido, rutaDeFoto, TipoSala } from './chat.types';
+import { ContactoChat, CrearMensajeDto, LIMITE_HILO, MensajeChat, NoLeidosPorSala, OpcionesHilo, PaginaMensajes, QuienChatea, ResumenMensajeNoLeido, rutaDeFoto, TernaChat, TipoSala } from './chat.types';
 
 /**
- * Los roles que usan el chat y, por eso mismo, los que pueden figurar como contacto de un chat privado
- * (la ECA queda afuera: el chat es interno). HU-19 RF-03: la Secretaría estaba autorizada a escribir pero
- * no figuraba en la lista de nadie, así que sus privados no se podían leer ni responder.
+ * El equipo interno: los roles que usan el grupo general y que se ven entre sí como contactos. HU-19 RF-03: la Secretaría estaba autorizada
+ * a escribir pero no figuraba en la lista de nadie, así que sus privados no se podían leer ni responder.
  */
-export const ROLES_DEL_CHAT: readonly Rol[] = ['rt_calle', 'firmante', 'administrador', 'secretaria'];
+export const ROLES_INTERNOS_DEL_CHAT: readonly Rol[] = ['rt_calle', 'firmante', 'administrador', 'secretaria'];
+
+/**
+ * Los roles que usan el chat y, por eso mismo, los que pueden figurar como contacto de un chat privado. Desde HU-19 RF-12 (decisión del
+ * 28/11/2026) la ECA también: entra al chat solo en privado, nunca al grupo general, y solo con quien trabaja (ver `listarContactos`).
+ */
+export const ROLES_DEL_CHAT: readonly Rol[] = [...ROLES_INTERNOS_DEL_CHAT, 'eca'];
 
 const ROLES_SQL = ROLES_DEL_CHAT.map((r) => `'${r}'`).join(', ');
+const ROLES_INTERNOS_SQL = ROLES_INTERNOS_DEL_CHAT.map((r) => `'${r}'`).join(', ');
+
+/**
+ * Con quién puede hablar quien pide, como condición sobre `usuarios u` (HU-19 RF-12). Devuelve null si con nadie. `$1` es siempre quien pide.
+ *  - Secretaría y Administrador: con todos, también con todas las ECA.
+ *  - Técnico de Calle y Firmante: con el equipo interno y con las ECA de la terna de los edificios en que están asignados.
+ *  - ECA: con la Secretaría, el Administrador y los Técnicos y Firmantes de los edificios en cuya terna figura su empresa; nunca con otra ECA.
+ *    Una ECA sin empresa no tiene con quién hablar (como en el resto de la aplicación, sin empresa no ve nada).
+ * «Asignado» se evalúa como en `usuario_asignado_en_edificio` (por nombre de usuario o por correo, sin distinguir nada más), para que el chat
+ * y el resto de la aplicación coincidan en quién es de qué edificio.
+ */
+function contactosPosibles(quien: QuienChatea): { donde: string; params: unknown[] } | null {
+  switch (quien.rol) {
+    case 'secretaria':
+    case 'administrador':
+      return { donde: `u.rol IN (${ROLES_SQL})`, params: [quien.id] };
+    case 'rt_calle':
+    case 'firmante': {
+      const asignado = quien.rol === 'rt_calle' ? '(r.rt_calle_nombre = $2 OR r.rt_calle_email = $2)' : '(r.firmante_nombre = $2 OR r.firmante_email = $2)';
+      return {
+        donde: `(u.rol IN (${ROLES_INTERNOS_SQL})
+              OR (u.rol = 'eca' AND u.eca IS NOT NULL
+                  AND EXISTS (SELECT 1 FROM roles_edificio r WHERE r.eca_nombre = u.eca AND ${asignado})))`,
+        params: [quien.id, quien.usuario],
+      };
+    }
+    case 'eca': {
+      if (!quien.eca) return null;
+      return {
+        donde: `(u.rol IN ('secretaria', 'administrador')
+              OR (u.rol = 'rt_calle' AND EXISTS (SELECT 1 FROM roles_edificio r WHERE r.eca_nombre = $2 AND (r.rt_calle_nombre = u.usuario OR r.rt_calle_email = u.usuario)))
+              OR (u.rol = 'firmante' AND EXISTS (SELECT 1 FROM roles_edificio r WHERE r.eca_nombre = $2 AND (r.firmante_nombre = u.usuario OR r.firmante_email = u.usuario))))`,
+        params: [quien.id, quien.eca],
+      };
+    }
+    default:
+      return null;
+  }
+}
 
 /**
  * HU-19 RF-05: el hilo no lleva la foto adentro (una sola foto de celular hacía pesar 8 MB cada actualización): lleva la ruta donde pedirla,
@@ -23,11 +67,12 @@ export abstract class ChatRepository {
   abstract guardarMensaje(emisorId: string, dto: CrearMensajeDto): Promise<MensajeChat>;
   abstract listarMensajes(sala: string, usuarioId: string, opciones?: OpcionesHilo): Promise<PaginaMensajes>;
   /**
-   * La foto de un mensaje (el `data:image/...;base64,...` guardado), solo si el usuario puede leer ese mensaje: del grupo, cualquiera del chat;
-   * de un privado, sus dos participantes. Si no existe, no tiene foto o es de un privado ajeno, null. HU-19 RF-05.
+   * La foto de un mensaje (el `data:image/...;base64,...` guardado), solo si el usuario puede leer ese mensaje: del grupo, cualquiera del equipo
+   * interno (la ECA no); de un privado, sus dos participantes. Si no existe, no tiene foto o es de un privado ajeno, null. HU-19 RF-05 y RF-12.
    */
-  abstract obtenerFoto(mensajeId: string, usuarioId: string): Promise<string | null>;
-  abstract listarContactos(usuarioId: string): Promise<ContactoChat[]>;
+  abstract obtenerFoto(mensajeId: string, quien: QuienChatea): Promise<string | null>;
+  /** Con quién puede hablar en privado quien pide (HU-19 RF-12): el equipo interno, y las ECA y la gente de los edificios que se relacionan por la terna. */
+  abstract listarContactos(quien: QuienChatea): Promise<ContactoChat[]>;
   /** Los mensajes de otros que el usuario no leyó, por conversación («global» o el id del compañero). Solo cuenta el grupo y los privados dirigidos a él. */
   abstract contarNoLeidos(usuarioId: string): Promise<NoLeidosPorSala>;
   /** El último mensaje que le escribió otra persona al usuario en esa conversación (el del grupo o el del privado), sin la foto. Para avisar de lo que llega. */
@@ -37,8 +82,8 @@ export abstract class ChatRepository {
    * (para el grupo, cualquier mensaje del grupo; para un privado, uno entre el usuario y ese compañero).
    */
   abstract marcarLeido(usuarioId: string, sala: string, mensajeId: string): Promise<boolean>;
-  /** ¿El destinatario existe, está activo, es de un rol del chat y no es el propio usuario? (HU-19 RF-04) */
-  abstract esContacto(usuarioId: string, destinatarioId: string): Promise<boolean>;
+  /** ¿El destinatario existe, está activo, es un contacto de quien escribe (ver `listarContactos`) y no es el propio usuario? (HU-19 RF-04 y RF-12) */
+  abstract esContacto(quien: QuienChatea, destinatarioId: string): Promise<boolean>;
   /** ¿Existe el edificio, para quien lo pide? Con el RLS, un Técnico o un Firmante solo ve los que tiene asignados. (HU-19 RF-04) */
   abstract existeConsorcio(consorcioId: string): Promise<boolean>;
   /** El nombre del edificio, para quien lo pide (con el RLS: un Técnico o un Firmante, solo de los que tiene asignados); null si no lo ve. HU-19 RF-07. */
@@ -144,26 +189,29 @@ export class PgChatRepository extends ChatRepository {
     };
   }
 
-  async obtenerFoto(mensajeId: string, usuarioId: string): Promise<string | null> {
+  async obtenerFoto(mensajeId: string, quien: QuienChatea): Promise<string | null> {
+    // La foto del grupo es del equipo interno: la ECA no la ve nunca (HU-19 RF-12), además de que la base no le muestra esas filas.
     const filas = await this.db.query<{ adjunto_url: string }>(
       `SELECT m.adjunto_url
          FROM chat_mensajes m
         WHERE m.id = $1::uuid AND m.adjunto_url IS NOT NULL
-          AND (m.tipo_sala = 'global' OR m.emisor_id = $2::uuid OR m.destinatario_id = $2::uuid)`,
-      [mensajeId, usuarioId],
+          AND ((m.tipo_sala = 'global' AND $3::boolean) OR m.emisor_id = $2::uuid OR m.destinatario_id = $2::uuid)`,
+      [mensajeId, quien.id, quien.rol !== 'eca'],
     );
     return filas[0]?.adjunto_url ?? null;
   }
 
-  async listarContactos(usuarioId: string): Promise<ContactoChat[]> {
-    const filas = await this.db.query<{ id: string; usuario: string; nombre: string; rol: string }>(
-      `SELECT id, usuario, nombre, rol
-         FROM usuarios
-        WHERE activo = true
-          AND rol IN (${ROLES_SQL})
-          AND id <> $1
-        ORDER BY CASE rol WHEN 'firmante' THEN 1 WHEN 'secretaria' THEN 2 WHEN 'rt_calle' THEN 3 ELSE 4 END, nombre ASC`,
-      [usuarioId],
+  async listarContactos(quien: QuienChatea): Promise<ContactoChat[]> {
+    const posibles = contactosPosibles(quien);
+    if (!posibles) return [];
+    const filas = await this.db.query<{ id: string; usuario: string; nombre: string; rol: string; eca: string | null }>(
+      `SELECT u.id, u.usuario, u.nombre, u.rol, u.eca
+         FROM usuarios u
+        WHERE u.activo = true
+          AND u.id <> $1
+          AND ${posibles.donde}
+        ORDER BY CASE u.rol WHEN 'firmante' THEN 1 WHEN 'secretaria' THEN 2 WHEN 'rt_calle' THEN 3 WHEN 'administrador' THEN 4 ELSE 5 END, u.nombre ASC`,
+      posibles.params,
     );
 
     return filas.map((f) => ({
@@ -171,6 +219,7 @@ export class PgChatRepository extends ChatRepository {
       usuario: f.usuario,
       nombre: f.nombre,
       rol: f.rol as Rol,
+      ...(f.rol === 'eca' ? { eca: f.eca } : {}),
     }));
   }
 
@@ -237,10 +286,12 @@ export class PgChatRepository extends ChatRepository {
     return (filas[0]?.existe ?? 0) > 0;
   }
 
-  async esContacto(usuarioId: string, destinatarioId: string): Promise<boolean> {
+  async esContacto(quien: QuienChatea, destinatarioId: string): Promise<boolean> {
+    const posibles = contactosPosibles(quien);
+    if (!posibles) return false;
     const filas = await this.db.query<{ uno: number }>(
-      `SELECT 1 AS uno FROM usuarios WHERE id = $1 AND id <> $2 AND activo = true AND rol IN (${ROLES_SQL})`,
-      [destinatarioId, usuarioId],
+      `SELECT 1 AS uno FROM usuarios u WHERE u.activo = true AND u.id <> $1 AND u.id = $${posibles.params.length + 1} AND ${posibles.donde}`,
+      [...posibles.params, destinatarioId],
     );
     return filas.length > 0;
   }
@@ -316,8 +367,44 @@ export class InMemoryChatRepository extends ChatRepository {
   /** Hasta qué mensaje leyó cada usuario cada conversación: «usuario|sala» → id del mensaje. */
   private lecturas = new Map<string, string>();
 
+  /** Los edificios con su terna (HU-19 RF-12): de ahí sale qué ECA se relaciona con qué Técnico o Firmante. Sin ternas, ninguna ECA tiene contactos de edificio. */
+  private ternas: TernaChat[] = [];
+
   setContactos(c: ContactoChat[]) {
     this.contactos = c;
+  }
+
+  /** Las ternas de los edificios, para probar con quién habla cada ECA. */
+  setTernas(ternas: TernaChat[]) {
+    this.ternas = ternas;
+  }
+
+  /** Con quién puede hablar quien pide; es la misma regla que aplica PgChatRepository en SQL (ver `contactosPosibles`). */
+  private contactosDe(quien: QuienChatea): ContactoChat[] {
+    const sinYo = this.contactos.filter((c) => c.id !== quien.id);
+    switch (quien.rol) {
+      case 'secretaria':
+      case 'administrador':
+        return sinYo;
+      case 'rt_calle':
+      case 'firmante': {
+        const mias = this.ternas.filter((t) => (quien.rol === 'rt_calle' ? t.rtUsuario : t.firmanteUsuario) === quien.usuario);
+        return sinYo.filter((c) => c.rol !== 'eca' || (!!c.eca && mias.some((t) => t.eca === c.eca)));
+      }
+      case 'eca': {
+        if (!quien.eca) return [];
+        const deMiEmpresa = this.ternas.filter((t) => t.eca === quien.eca);
+        return sinYo.filter(
+          (c) =>
+            c.rol === 'secretaria' ||
+            c.rol === 'administrador' ||
+            (c.rol === 'rt_calle' && deMiEmpresa.some((t) => t.rtUsuario === c.usuario)) ||
+            (c.rol === 'firmante' && deMiEmpresa.some((t) => t.firmanteUsuario === c.usuario)),
+        );
+      }
+      default:
+        return [];
+    }
   }
 
   /** Los edificios que existen, para probar el etiquetado de un mensaje. */
@@ -350,10 +437,10 @@ export class InMemoryChatRepository extends ChatRepository {
     return nuevo;
   }
 
-  async obtenerFoto(mensajeId: string, usuarioId: string): Promise<string | null> {
+  async obtenerFoto(mensajeId: string, quien: QuienChatea): Promise<string | null> {
     const m = this.mensajes.find((x) => x.id === mensajeId);
     if (!m || !this.fotos.has(mensajeId)) return null;
-    const puedeLeerlo = m.tipoSala === 'global' || m.emisorId === usuarioId || m.destinatarioId === usuarioId;
+    const puedeLeerlo = (m.tipoSala === 'global' && quien.rol !== 'eca') || m.emisorId === quien.id || m.destinatarioId === quien.id;
     return puedeLeerlo ? this.fotos.get(mensajeId) ?? null : null;
   }
 
@@ -373,8 +460,8 @@ export class InMemoryChatRepository extends ChatRepository {
     return { mensajes: deLaSala.slice(desde, hasta), hayAnteriores: desde > 0 };
   }
 
-  async listarContactos(usuarioId: string): Promise<ContactoChat[]> {
-    return this.contactos.filter((c) => c.id !== usuarioId);
+  async listarContactos(quien: QuienChatea): Promise<ContactoChat[]> {
+    return this.contactosDe(quien);
   }
 
   private deLaSalaDe(usuarioId: string, sala: string): MensajeChat[] {
@@ -416,8 +503,8 @@ export class InMemoryChatRepository extends ChatRepository {
     return true;
   }
 
-  async esContacto(usuarioId: string, destinatarioId: string): Promise<boolean> {
-    return this.contactos.some((c) => c.id === destinatarioId && c.id !== usuarioId);
+  async esContacto(quien: QuienChatea, destinatarioId: string): Promise<boolean> {
+    return this.contactosDe(quien).some((c) => c.id === destinatarioId);
   }
 
   async existeConsorcio(consorcioId: string): Promise<boolean> {

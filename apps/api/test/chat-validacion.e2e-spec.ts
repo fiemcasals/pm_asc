@@ -109,9 +109,9 @@ describe('Chat: validación de lo que entra, por la API (HU-19 RF-04)', () => {
     });
   });
 
-  it('antes de validar el mensaje se controla el acceso: la ECA recibe 403 (no 400) y sin sesión 401', async () => {
-    await http().post('/api/chat/mensajes').set('Authorization', bearer(tokens.ecaPortena)).send({ tipoSala: 'xyz' }).expect(403);
+  it('antes de validar el mensaje se controla el acceso: sin sesión 401 (no 400); la ECA (HU-19 RF-12) pasa y se le valida como a todos', async () => {
     await http().post('/api/chat/mensajes').send({ tipoSala: 'xyz' }).expect(401);
-    await http().get('/api/chat/mensajes?sala=no-es-uuid').set('Authorization', bearer(tokens.ecaPortena)).expect(403);
+    await http().post('/api/chat/mensajes').set('Authorization', bearer(tokens.ecaPortena)).send({ tipoSala: 'xyz' }).expect(400);
+    await http().get('/api/chat/mensajes?sala=no-es-uuid').set('Authorization', bearer(tokens.ecaPortena)).expect(400);
   });
 });

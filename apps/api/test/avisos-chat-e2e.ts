@@ -1,6 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { InMemoryUsuariosRepository, UsuariosRepository } from '../src/auth/usuarios.repository';
-import { ChatRepository, InMemoryChatRepository, ROLES_DEL_CHAT } from '../src/chat/chat.repository';
+import { ChatRepository, InMemoryChatRepository, ROLES_INTERNOS_DEL_CHAT } from '../src/chat/chat.repository';
 import { MensajeChat } from '../src/chat/chat.types';
 
 /**
@@ -14,7 +14,7 @@ export async function prepararChatDeAvisos(app: INestApplication, firmante = 'go
   if (!f) f = await usuarios.crear({ usuario: firmante, nombre: `Firmante ${firmante}`, rol: 'firmante', passwordHash: 'sin-clave', eca: null });
   const chat = app.get(ChatRepository) as InMemoryChatRepository;
   const todos = await usuarios.listar();
-  chat.setContactos(todos.filter((u) => u.activo && ROLES_DEL_CHAT.includes(u.rol)).map((u) => ({ id: u.id, usuario: u.usuario, nombre: u.nombre, rol: u.rol })));
+  chat.setContactos(todos.filter((u) => u.activo && ROLES_INTERNOS_DEL_CHAT.includes(u.rol)).map((u) => ({ id: u.id, usuario: u.usuario, nombre: u.nombre, rol: u.rol })));
   return { id: f!.id, usuario: f!.usuario };
 }
 

@@ -107,12 +107,12 @@ describe('Chat: la validación contra PostgreSQL real (HU-19 RF-04)', () => {
   describe('el repositorio, directo contra la base', () => {
     it('nadie es contacto de sí mismo, y un usuario activo de un rol del chat sí lo es', async () => {
       const repo = app.get(ChatRepository);
-      expect(await repo.esContacto(s.rt.id, s.rt.id)).toBe(false);
-      expect(await repo.esContacto(s.rt.id, s.rtOtro.id)).toBe(true);
-      expect(await repo.esContacto(s.rt.id, s.sec.id)).toBe(true);
-      expect(await repo.esContacto(s.rt.id, s.baja.id)).toBe(false);
-      expect(await repo.esContacto(s.rt.id, s.eca.id)).toBe(false);
-      expect(await repo.esContacto(s.rt.id, UUID_QUE_NO_EXISTE)).toBe(false);
+      expect(await repo.esContacto({ id: s.rt.id, usuario: s.rt.usuario, rol: 'rt_calle', eca: null }, s.rt.id)).toBe(false);
+      expect(await repo.esContacto({ id: s.rt.id, usuario: s.rt.usuario, rol: 'rt_calle', eca: null }, s.rtOtro.id)).toBe(true);
+      expect(await repo.esContacto({ id: s.rt.id, usuario: s.rt.usuario, rol: 'rt_calle', eca: null }, s.sec.id)).toBe(true);
+      expect(await repo.esContacto({ id: s.rt.id, usuario: s.rt.usuario, rol: 'rt_calle', eca: null }, s.baja.id)).toBe(false);
+      expect(await repo.esContacto({ id: s.rt.id, usuario: s.rt.usuario, rol: 'rt_calle', eca: null }, s.eca.id)).toBe(false);
+      expect(await repo.esContacto({ id: s.rt.id, usuario: s.rt.usuario, rol: 'rt_calle', eca: null }, UUID_QUE_NO_EXISTE)).toBe(false);
     });
   });
 

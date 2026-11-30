@@ -89,9 +89,10 @@ describe('Chat: no leídos, por la API (HU-19 RF-09)', () => {
     await http().post('/api/chat/lecturas').set(como('firmante')).send(cuerpo).expect(400);
   });
 
-  it('el acceso: la ECA recibe 403 y sin sesión 401, en las dos rutas nuevas', async () => {
-    await http().get('/api/chat/no-leidos').set(como('ecaPortena')).expect(403);
-    await http().post('/api/chat/lecturas').set(como('ecaPortena')).send({ sala: 'global', hasta: 'x' }).expect(403);
+  it('el acceso: la ECA entra (HU-19 RF-12) pero no al grupo; sin sesión 401, en las dos rutas nuevas', async () => {
+    const eca = await http().get('/api/chat/no-leidos').set(como('ecaPortena')).expect(200);
+    expect(eca.body.total).toBe(0);
+    await http().post('/api/chat/lecturas').set(como('ecaPortena')).send({ sala: 'global', hasta: '00000000-0000-4000-8000-000000000000' }).expect(403);
     await http().get('/api/chat/no-leidos').expect(401);
     await http().post('/api/chat/lecturas').send({}).expect(401);
   });

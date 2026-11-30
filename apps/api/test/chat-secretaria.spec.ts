@@ -1,4 +1,4 @@
-import { InMemoryChatRepository, ROLES_DEL_CHAT } from '../src/chat/chat.repository';
+import { InMemoryChatRepository, ROLES_DEL_CHAT, ROLES_INTERNOS_DEL_CHAT } from '../src/chat/chat.repository';
 import { ChatService } from '../src/chat/chat.service';
 import { UsuarioAutenticado } from '../src/auth/auth.types';
 
@@ -68,14 +68,14 @@ describe('Contactos del chat con la Secretaría (HU-19 RF-03)', () => {
 });
 
 describe('Quién usa el chat y quién puede ser contacto es lo mismo (HU-19 RF-03, criterio 5)', () => {
-  it('los roles del chat son Técnico RT, Firmante, Administrador y Secretaría; la ECA queda afuera', () => {
-    expect([...ROLES_DEL_CHAT].sort()).toEqual(['administrador', 'firmante', 'rt_calle', 'secretaria']);
-    expect(ROLES_DEL_CHAT).not.toContain('eca');
+  it('los roles del chat son Técnico RT, Firmante, Administrador, Secretaría y, desde HU-19 RF-12, la ECA (solo en privado)', () => {
+    expect([...ROLES_DEL_CHAT].sort()).toEqual(['administrador', 'eca', 'firmante', 'rt_calle', 'secretaria']);
+    expect([...ROLES_INTERNOS_DEL_CHAT].sort()).toEqual(['administrador', 'firmante', 'rt_calle', 'secretaria']);
   });
 
   it('los contactos de ejemplo del repositorio en memoria incluyen a la Secretaría y a ningún rol fuera del chat', async () => {
     const repo = new InMemoryChatRepository();
-    const contactos = await repo.listarContactos('nadie');
+    const contactos = await repo.listarContactos({ id: 'nadie', usuario: 'nadie', rol: 'administrador', eca: null });
     expect(contactos.some((c) => c.rol === 'secretaria')).toBe(true);
     expect(contactos.every((c) => ROLES_DEL_CHAT.includes(c.rol))).toBe(true);
   });

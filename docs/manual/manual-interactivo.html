@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manual de Uso — mant_asc</title>
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --bg-elev: #121622;
+      --bg-card: #161b2a;
+      --border: #262e45;
+      --text: #eef2ff;
+      --muted: #9aa6c4;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --pink: #ec4899;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --radius: 14px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    [data-theme="light"] {
+      --bg: #f5f7fb;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --border: #dde3f0;
+      --text: #111827;
+      --muted: #4b5563;
+      --accent: #4f46e5;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --shadow: 0 8px 24px rgba(17, 24, 39, 0.08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    #progress-bar {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--pink));
+      z-index: 1000; transition: width 0.1s linear;
+    }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: color-mix(in srgb, var(--bg-elev) 90%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
+    .brand-badge {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--pink));
+      display: grid; place-items: center; color: #fff; font-weight: 800;
+    }
+    .brand small { display: block; font-size: 0.72rem; font-weight: 500; color: var(--muted); }
+    .search-wrap { flex: 1; min-width: 220px; max-width: 440px; position: relative; }
+    .search-wrap input {
+      width: 100%; padding: 9px 14px 9px 36px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 0.92rem; outline: none;
+    }
+    .search-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); opacity: 0.6; pointer-events: none; }
+    .top-actions { display: flex; gap: 8px; margin-left: auto; }
+    .btn {
+      padding: 8px 13px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--text); font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.1); background: var(--accent); }
+
+    .layout { display: grid; grid-template-columns: 270px 1fr; max-width: 1440px; margin: 0 auto; }
+    .sidebar {
+      position: sticky; top: 61px; height: calc(100vh - 61px); overflow-y: auto;
+      padding: 20px 16px; border-right: 1px solid var(--border); background: var(--bg-elev);
+    }
+    .sidebar h4 {
+      margin: 14px 8px 8px; font-size: 0.72rem; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--muted);
+    }
+    .nav-link {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 9px;
+      color: var(--muted); text-decoration: none; font-size: 0.88rem; font-weight: 500;
+      margin-bottom: 2px; transition: all 0.15s;
+    }
+    .nav-link:hover, .nav-link.active { background: var(--accent-soft); color: var(--text); }
+    .nav-link.active { font-weight: 700; border-left: 3px solid var(--accent); }
+    .nav-link.hidden-by-filter { display: none; }
+
+    main { padding: 28px 36px 80px; max-width: 1020px; width: 100%; }
+
+    .hero {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 18%, var(--bg-card)), color-mix(in srgb, var(--pink) 12%, var(--bg-card)));
+      border: 1px solid var(--border); border-radius: 18px; padding: 28px 30px; margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+    .hero-tag {
+      display: inline-block; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase; padding: 4px 10px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); margin-bottom: 10px;
+    }
+    .hero h1 { margin: 0 0 10px; font-size: 1.85rem; line-height: 1.25; }
+    .hero p { margin: 0 0 18px; color: var(--muted); font-size: 1rem; }
+
+    .role-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 6px; }
+    .role-pill {
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--text); font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .role-pill:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .role-pill.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35); }
+
+    .flow-box {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px 22px; margin: 22px 0 28px; box-shadow: var(--shadow);
+    }
+    .flow-steps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 14px 0; }
+    .flow-step {
+      padding: 10px 8px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); cursor: pointer; text-align: center; font-size: 0.8rem; font-weight: 600;
+      transition: all 0.15s; color: var(--muted);
+    }
+    .flow-step:hover { border-color: var(--accent); color: var(--text); }
+    .flow-step.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .flow-detail {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 18px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: center;
+    }
+    .flow-detail h3 { margin: 0 0 6px; font-size: 1.08rem; }
+    .flow-detail p { margin: 0 0 10px; color: var(--muted); font-size: 0.93rem; }
+    .flow-detail img {
+      width: 100%; border-radius: 10px; border: 1px solid var(--border); cursor: zoom-in;
+      max-height: 220px; object-fit: cover; object-position: top;
+    }
+
+    section.chapter {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 26px 28px; margin-bottom: 22px; box-shadow: var(--shadow);
+    }
+    section.chapter.hidden-by-filter { display: none; }
+    .chapter-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .chapter h2 { margin: 0; font-size: 1.42rem; }
+    .chapter h3 { margin: 24px 0 10px; font-size: 1.12rem; padding-top: 12px; border-top: 1px solid var(--border); }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge {
+      font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .badge.new { background: rgba(236, 72, 153, 0.16); color: var(--pink); }
+    .badge.green { background: rgba(34, 197, 94, 0.16); color: var(--green); }
+
+    .callout {
+      border-left: 4px solid var(--accent); background: var(--accent-soft);
+      padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 14px 0; font-size: 0.93rem;
+    }
+    .callout.warn { border-color: var(--amber); background: rgba(245, 158, 11, 0.12); }
+    .callout.ok { border-color: var(--green); background: rgba(34, 197, 94, 0.12); }
+
+    figure.shot {
+      margin: 16px 0 22px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; transition: transform 0.15s, border-color 0.15s;
+    }
+    figure.shot:hover { border-color: var(--accent); }
+    figure.shot img {
+      display: block; width: 100%; height: auto; max-height: 540px; object-fit: contain;
+      background: #090b10; cursor: zoom-in;
+    }
+    figure.shot.mobile img { max-height: 540px; max-width: 340px; margin: 12px auto; border-radius: 14px; border: 2px solid var(--border); }
+    figure.shot figcaption {
+      padding: 10px 14px; font-size: 0.85rem; color: var(--muted);
+      border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .zoom-hint { font-size: 0.76rem; color: var(--accent); font-weight: 600; white-space: nowrap; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--bg); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.86em;
+      padding: 2px 6px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border);
+    }
+
+    .checklist-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-top: 14px;
+    }
+    .check-progress {
+      height: 8px; border-radius: 999px; background: var(--border); overflow: hidden; margin: 8px 0 14px;
+    }
+    .check-progress > div {
+      height: 100%; background: linear-gradient(90deg, var(--green), var(--accent)); width: 0%; transition: width 0.25s;
+    }
+    .check-item {
+      display: flex; align-items: flex-start; gap: 10px; padding: 7px 6px; border-radius: 8px; cursor: pointer;
+    }
+    .check-item:hover { background: var(--accent-soft); }
+    .check-item input { margin-top: 4px; width: 17px; height: 17px; accent-color: var(--green); cursor: pointer; }
+    .check-item.done span { text-decoration: line-through; color: var(--muted); }
+
+    details.faq {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 16px; margin: 10px 0;
+    }
+    details.faq summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    details.faq summary::after { content: "+"; font-size: 1.2rem; color: var(--accent); }
+    details.faq[open] summary::after { content: "−"; }
+    details.faq p, details.faq ul { margin: 10px 0 0; color: var(--muted); font-size: 0.93rem; }
+
+    .lightbox {
+      position: fixed; inset: 0; z-index: 2000; background: rgba(4, 6, 12, 0.92);
+      display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 94vw; max-height: 82vh; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.7); border: 1px solid var(--border); }
+    .lightbox-bar {
+      margin-top: 14px; display: flex; align-items: center; gap: 14px; color: #fff; font-size: 0.92rem;
+    }
+    .lightbox-close {
+      position: fixed; top: 18px; right: 22px; font-size: 1.1rem;
+      background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px; padding: 8px 14px; cursor: pointer;
+    }
+    .search-empty {
+      display: none; text-align: center; padding: 40px 20px; color: var(--muted);
+      background: var(--bg-card); border: 1px dashed var(--border); border-radius: var(--radius);
+    }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      main { padding: 18px 16px 60px; }
+      .flow-steps { grid-template-columns: repeat(2, 1fr); }
+      .flow-detail { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .topbar, .sidebar, .role-bar, .zoom-hint, .top-actions, #progress-bar { display: none !important; }
+      .layout { display: block; }
+      section.chapter { box-shadow: none; border: 1px solid #ccc; }
+      body { background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">M</div>
+      <div>
+        mant_asc · Manual de Uso
+        <small>Guía práctica · Actualizada 01/12/2026</small>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input id="search-input" type="search" placeholder="Buscar función, pantalla o duda… (ej: chat, fotos, semáforo, advertencia)" aria-label="Buscar en el manual" />
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="btn-theme" type="button">☀️ Tema claro</button>
+      <button class="btn btn-primary" type="button" onclick="window.print()">🖨️ Imprimir / PDF</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <h4>Inicio</h4>
+      <a class="nav-link active" href="#intro" data-roles="all">🏠 Resumen y Perfiles</a>
+      <a class="nav-link" href="#flujo" data-roles="all">🔄 Recorrido de punta a punta</a>
+      <a class="nav-link" href="#ingreso" data-roles="all">🔑 Ingreso, Buscador y Tema</a>
+
+      <h4>Pantallas por función</h4>
+      <a class="nav-link" href="#secretaria" data-roles="secretaria">🏢 Secretaría y Monitoreo</a>
+      <a class="nav-link" href="#rt-celular" data-roles="rt">📱 RT de Calle (Celular)</a>
+      <a class="nav-link" href="#inspeccion" data-roles="rt,secretaria">📋 Inspección y Fotos Obligatorias</a>
+      <a class="nav-link" href="#firmante" data-roles="firmante,secretaria">✍️ Portal Firmante (RT Legal)</a>
+      <a class="nav-link" href="#eca" data-roles="eca,secretaria">🛠️ Portal ECA (Conservadoras)</a>
+      <a class="nav-link" href="#chat" data-roles="all">💬 Chat Operativo</a>
+      <a class="nav-link" href="#mapa-offline" data-roles="all">🗺️ Mapa sin conexión</a>
+      <a class="nav-link" href="#admin" data-roles="admin">🔐 Usuarios y permisos</a>
+
+      <h4>Consultas rápidas</h4>
+      <a class="nav-link" href="#canales-aviso" data-roles="admin,secretaria">📧 Canales de aviso</a>
+      <a class="nav-link" href="#checklist-cliente" data-roles="all">✅ Lista de recorrido</a>
+      <a class="nav-link" href="#faq" data-roles="all">❓ Problemas comunes</a>
+      <a class="nav-link" href="#glosario" data-roles="all">📖 Glosario simple</a>
+    </aside>
+
+    <main>
+      <!-- HERO -->
+      <div class="hero" id="intro">
+        <span class="hero-tag">Manual práctico para el Ingeniero en Jefe y su equipo</span>
+        <h1>Cómo gestionar y controlar tus inspecciones de ascensores con <code>mant_asc</code></h1>
+        <p>
+          Esta guía explica en lenguaje claro cómo coordinar a los <strong>RT de Calle</strong>, seguir el avance mensual en el
+          <strong>Semáforo</strong>, reaccionar ante <strong>fallas críticas</strong>, auditar las <strong>fotos obligatorias</strong> y
+          comunicarte por el <strong>Chat Operativo</strong>. En cada imagen, la zona importante está <strong>rodeada con un borde magenta</strong>
+          y podés tocar cualquier captura para verla en grande.
+        </p>
+        <div class="role-bar" role="group" aria-label="Filtrar por función">
+          <button class="role-pill active" data-filter="all">✨ Ver todo</button>
+          <button class="role-pill" data-filter="secretaria">🏢 Secretaría / Jefatura</button>
+          <button class="role-pill" data-filter="rt">📱 RT de Calle</button>
+          <button class="role-pill" data-filter="firmante">✍️ Firmante AGC</button>
+          <button class="role-pill" data-filter="eca">🛠️ ECA (Conservadora)</button>
+          <button class="role-pill" data-filter="admin">🔐 Administrador</button>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE END-TO-END FLOW -->
+      <div class="flow-box" id="flujo">
+        <div class="chapter-head">
+          <h2 style="margin:0;font-size:1.25rem;">🔄 Cómo funciona un mes de trabajo en 6 pasos</h2>
+          <span class="badge new">Tocá cada paso para verlo</span>
+        </div>
+        <div class="flow-steps" id="flow-steps">
+          <button class="flow-step active" data-step="0">1. Secretaría<br>carga edificio</button>
+          <button class="flow-step" data-step="1">2. RT llega<br>con celular</button>
+          <button class="flow-step" data-step="2">3. Inspección +<br>Fotos / Falla</button>
+          <button class="flow-step" data-step="3">4. Secretaría<br>aprueba aviso</button>
+          <button class="flow-step" data-step="4">5. Chat privado +<br>Portal ECA</button>
+          <button class="flow-step" data-step="5">6. Firmante<br>autoriza AGC</button>
+        </div>
+        <div class="flow-detail" id="flow-detail"></div>
+      </div>
+
+      <div id="search-empty" class="search-empty">
+        <h3>No encontramos resultados para tu búsqueda</h3>
+        <p>Probá con otra palabra como <em>chat</em>, <em>semáforo</em>, <em>fotos</em>, <em>advertencia</em>, <em>remito</em> o <em>mapa</em>.</p>
+      </div>
+
+      <!-- 1. ROLES -->
+      <section class="chapter" data-roles="all" id="roles">
+        <div class="chapter-head">
+          <h2>1. Quién es quién en la aplicación</h2>
+          <div class="badges"><span class="badge">5 Perfiles</span><span class="badge green">Privacidad por empresa</span></div>
+        </div>
+        <p>Cada integrante entra con su usuario personal y ve únicamente las pantallas de su función. Además, cada conservadora (<strong>ECA</strong>) está completamente separada de las demás: nunca puede ver edificios, alertas ni mensajes de otra empresa.</p>
+        <table>
+          <thead><tr><th>Perfil</th><th>Qué hace todos los días</th></tr></thead>
+          <tbody>
+            <tr><td><strong>🏢 Secretaría / Jefatura</strong></td><td>Empadrona edificios y ascensores, asigna la terna de responsables, monitorea el Semáforo, reasigna técnicos, aprueba avisos de fallas críticas y controla las visitas.</td></tr>
+            <tr><td><strong>📱 RT de Calle</strong></td><td>Recorre sus edificios con el celular (incluso sin señal), registra visitas fallidas, completa el checklist con fotos obligatorias y cierra con la firma digital del encargado.</td></tr>
+            <tr><td><strong>✍️ Firmante AGC</strong></td><td>Audita las fotos obligatorias y la conformidad del consorcio, autoriza o rechaza la firma ante la AGC y recibe avisos urgentes en su Chat privado.</td></tr>
+            <tr><td><strong>🛠️ ECA (Conservadora)</strong></td><td>Consulta el avance mensual de su propia flota, ve alertas de equipos fuera de servicio con foto, descarga el remito con acuse legal y coordina por Chat privado.</td></tr>
+            <tr><td><strong>🔐 Administrador</strong></td><td>Crea y edita cuentas de usuario, define permisos y cierra sesiones al instante ante la pérdida o robo de un celular.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 2. INGRESO -->
+      <section class="chapter" data-roles="all" id="ingreso">
+        <div class="chapter-head">
+          <h2>2. Ingreso, Recupero de clave, Buscador rápido y Tema</h2>
+          <div class="badges"><span class="badge">Acceso personal</span></div>
+        </div>
+        <p>Abrí la dirección web de tu empresa e ingresá con tu usuario y contraseña. Si te olvidaste la clave, tocá <strong>Olvidé mi contraseña</strong> para recibir un enlace en tu correo electrónico y crear una clave nueva.</p>
+        <div class="grid-2">
+          <figure class="shot"><img src="imagenes/01-ingreso.png" alt="Pantalla de ingreso" /><figcaption><span>Pantalla de ingreso con el botón «Ingresar al Sistema»</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+          <figure class="shot"><img src="imagenes/02-olvide-contrasena.png" alt="Recuperar el acceso" /><figcaption><span>Recuperación de contraseña por usuario o correo</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+        </div>
+        <h3>Menú lateral, Buscador rápido y Modo claro/oscuro</h3>
+        <p>A la izquierda ves el menú con tus secciones (el círculo azul en <strong>Chat Operativo</strong> te avisa si tenés mensajes sin leer). Arriba a la derecha tenés el <strong>buscador rápido</strong> para encontrar en segundos cualquier edificio, calle o ascensor (<code>M1</code>, <code>M2</code>), y abajo a la izquierda el botón del sol/luna para cambiar entre tema oscuro y claro, junto al botón para cerrar sesión.</p>
+        <figure class="shot"><img src="imagenes/03-pantalla-principal.png" alt="Pantalla principal y menú lateral" /><figcaption><span>Pantalla principal con menú lateral completo y contador de Chat</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+        <div class="grid-2">
+          <figure class="shot"><img src="imagenes/03b-buscador-global.png" alt="Buscador rápido" /><figcaption><span>Buscador superior para ir directo a cualquier consorcio o ascensor</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+          <figure class="shot"><img src="imagenes/04-cambiar-tema.png" alt="Tema claro" /><figcaption><span>Modo claro / oscuro (cambia toda la pantalla y los mapas)</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+        </div>
+      </section>
+
+      <!-- 3. SECRETARÍA -->
+      <section class="chapter" data-roles="secretaria" id="secretaria">
+        <div class="chapter-head">
+          <h2>3. Gestión y Monitoreo desde Secretaría</h2>
+          <div class="badges"><span class="badge">Jefatura / Oficina</span><span class="badge green">5 pestañas</span></div>
+        </div>
+        <p>Es el centro de control para supervisar toda la operación mensual: <strong>Edificios y Máquinas</strong>, <strong>Asignación de Roles</strong>, <strong>Semáforo</strong>, <strong>Avisos a la ECA</strong> y <strong>Monitoreo</strong>.</p>
+
+        <h3>3.1 Edificios y Máquinas · Padrón, Alta automática en el mapa, Excel AGC y Vista Mapa</h3>
+        <p>Cargá consorcios de a uno (<strong>+ Alta de Nuevo Consorcio</strong>) o en lote desde la planilla oficial (<strong>Importar Excel AGC</strong>). Al escribir una calle y altura de CABA (o al importar un Excel sin coordenadas), el sistema <strong>ubica automáticamente el pin en la cuadra exacta</strong> del mapa — y siempre podés arrastrarlo a mano para ajustar la esquina o elegir entre sugerencias si hubiera más de una calle con el mismo nombre.</p>
+        <figure class="shot"><img src="imagenes/05-edificios-y-maquinas.png" alt="Edificios y Máquinas" /><figcaption><span>Lista de edificios empadronados y Ficha Oficial con ubicación en el mapa</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+        <div class="grid-2">
+          <figure class="shot"><img src="imagenes/06-alta-consorcio.png" alt="Alta de consorcio con ubicación automática" /><figcaption><span>Alta de consorcio: el pin se coloca automáticamente al escribir la dirección en CABA</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+          <figure class="shot"><img src="imagenes/07-vista-mapa.png" alt="Vista Mapa" /><figcaption><span>Vista Mapa de toda la cartera de edificios sobre CABA</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+        </div>
+
+        <h3>3.2 Asignación de Roles de Trabajo (Terna de responsables)</h3>
+        <p>Definí para cada edificio su <strong>RT de Calle</strong>, su <strong>Firmante AGC</strong> y su <strong>ECA</strong>. Al guardar, cada responsable ve automáticamente ese edificio en su pantalla.</p>
+        <figure class="shot"><img src="imagenes/08-asignacion-de-roles.png" alt="Asignación de Roles" /><figcaption><span>Terna de responsables asignada en cada edificio</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+
+        <h3>3.3 Semáforo mensual y reasignación rápida de RT</h3>
+        <p>Controlá de un vistazo qué edificios faltan visitar: <strong>Verde</strong> (ya visitado o días 1 al 10), <strong>Amarillo</strong> (días 11 al 20) y <strong>Rojo</strong> (del día 21 en adelante). Si necesitás redistribuir trabajo entre técnicos, tocá <strong>Reasignar</strong>: el sistema te sugiere automáticamente al RT con menos edificios pendientes ese mes.</p>
+        <figure class="shot"><img src="imagenes/09-semaforo.png" alt="Semáforo mensual" /><figcaption><span>Semáforo con contadores, selector de fecha y pines por prioridad</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+        <div class="grid-2">
+          <figure class="shot"><img src="imagenes/10-semaforo-reasignar.png" alt="Botón Reasignar" /><figcaption><span>Botón Reasignar sobre cada edificio pendiente</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+          <figure class="shot"><img src="imagenes/10b-reasignar-panel.png" alt="Panel de reasignación" /><figcaption><span>Panel con técnico sugerido y registro del cambio a tu nombre</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+        </div>
+
+        <h3>3.4 Alertas críticas en tiempo real y Bandeja «Avisos a la ECA»</h3>
+        <p>Cuando un técnico reporta una falla grave en la calle, salta una <strong>alerta en tiempo real</strong> en Secretaría y en la pantalla del Firmante. Después, desde <strong>Avisos a la ECA</strong>, vos revisás el informe, podés bajar el <strong>PDF Legal MAICON S.R.L.</strong> y al tocar <strong>Aprobar y enviar</strong> el sistema dispara automáticamente:</p>
+        <ul>
+          <li><strong>Mensaje privado por Chat Operativo al Firmante</strong> (con enlace directo al informe, válido por 7 días sin contraseña).</li>
+          <li><strong>Mensaje privado por Chat Operativo a la ECA</strong> del edificio.</li>
+          <li><strong>Correo electrónico con el PDF Legal adjunto</strong> (cuando el correo de la empresa está habilitado).</li>
+        </ul>
+        <div class="grid-2">
+          <figure class="shot"><img src="imagenes/11b-alerta-falla-tiempo-real.png" alt="Alerta de falla en tiempo real" /><figcaption><span>Alerta emergente inmediata al reportarse una falla crítica</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+          <figure class="shot"><img src="imagenes/11-avisos-a-la-eca.png" alt="Bandeja Avisos a la ECA" /><figcaption><span>Bandeja con aviso pendiente, aprobación, envíos por Chat y PDF Legal</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+        </div>
+
+        <h3>3.5 Monitoreo general de visitas y Visor de fotos</h3>
+        <p>Seguí el estado de cada máquina del mes filtrando por dirección, ECA, técnico o estado (<strong>Recorrida</strong>, <strong>Advertencia</strong>, <strong>Pendiente de Visita</strong>). Desde cada fila podés abrir <strong>Ver fotos e informe</strong>, <strong>Enviar Remito a ECA</strong> o <strong>Reclamar a Admin</strong> cuando el técnico no pudo ingresar.</p>
+        <figure class="shot"><img src="imagenes/12-monitoreo.png" alt="Monitoreo de visitas" /><figcaption><span>Tabla de monitoreo con visitas en Advertencia, Recorrida y Pendiente</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+        <figure class="shot"><img src="imagenes/12b-monitoreo-visor-fotos.png" alt="Visor de fotos e informe" /><figcaption><span>Visor de fotos obligatorias (Frente de cabina y Cables) e informe</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+      </section>
+
+      <!-- 4. RT DE CALLE -->
+      <section class="chapter" data-roles="rt" id="rt-celular">
+        <div class="chapter-head">
+          <h2>4. Trabajo del RT de Calle (desde el celular)</h2>
+          <div class="badges"><span class="badge">Vista celular</span><span class="badge green">Trabaja sin señal</span></div>
+        </div>
+        <p>Pensado para que el técnico trabaje cómodo desde el teléfono en la puerta del edificio. Incluye aviso legal de ubicación (Ley 25.326, sin rastreo durante la jornada), pines por horario en vivo, verificación de llegada, constancia de visita fallida y barra inferior fija con <strong>3 accesos: Mapa · Inspección · Chat</strong>.</p>
+        <div class="grid-2">
+          <figure class="shot mobile"><img src="imagenes/20-celular-consentimiento.png" alt="Aviso legal de ubicación" /><figcaption><span>1. Aviso de uso de ubicación (Ley 25.326) en el primer ingreso</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+          <figure class="shot mobile"><img src="imagenes/18-celular-mapa-del-rt.png" alt="Mapa del RT en celular" /><figcaption><span>2. Mapa del RT con pines por horario y barra inferior de 3 botones</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+        </div>
+        <div class="grid-2">
+          <figure class="shot mobile"><img src="imagenes/19-celular-tarjeta-del-edificio.png" alt="Tarjeta del edificio" /><figcaption><span>3. Tarjeta del edificio con horarios, Cómo llegar y verificación de llegada</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+          <figure class="shot mobile"><img src="imagenes/19b-celular-visita-fallida.png" alt="Constancia de visita fallida" /><figcaption><span>4. Visita fallida: causa, foto del ingreso, ubicación y hora automáticos</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+        </div>
+        <div class="callout warn">
+          <strong>Regla de 3 Advertencias por Visita Fallida:</strong> al registrar una visita fallida, las máquinas pasan inmediatamente a estado <strong>«Advertencia»</strong> en Secretaría, Portal Firmante y Portal ECA. Al llegar a la <strong>3.ª advertencia</strong>, el edificio se bloquea fuera del recorrido y aplica un <strong>recargo del 45 % en facturación</strong> (que Secretaría o el Administrador pueden anular y desbloquear si se acuerda con el consorcio).
+        </div>
+        <figure class="shot mobile"><img src="imagenes/25-celular-sin-conexion.png" alt="Mapa del RT sin señal" /><figcaption><span>5. Sin señal: mantiene el mapa descargado y los últimos datos de edificios</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+      </section>
+
+      <!-- 5. INSPECCIÓN TÉCNICA -->
+      <section class="chapter" data-roles="rt,secretaria" id="inspeccion">
+        <div class="chapter-head">
+          <h2>5. Inspección Técnica (Checklist y Fotos Obligatorias)</h2>
+          <div class="badges"><span class="badge">5 Solapas</span><span class="badge new">Fotos Obligatorias AGC</span><span class="badge green">Guardado automático</span></div>
+        </div>
+        <p>Al tocar <strong>Iniciar inspección</strong> desde el Mapa del RT, se cargan automáticamente los equipos reales de ese edificio. Todo lo que el técnico completa se guarda en el celular a medida que avanza para que nunca pierda datos si se corta la señal en un sótano o sala de máquinas.</p>
+        <ol>
+          <li>Elige el ascensor y responde <strong>¿El equipo está en uso?</strong> (<em>Sí, en uso</em> abre el checklist; <em>No, fuera de servicio</em> pide el motivo + foto y dispara una <strong>Alerta Crítica automática</strong> en el Portal ECA y Secretaría).</li>
+          <li>Saca las <strong>Fotos obligatorias del equipo</strong> (exigidas incluso cuando no hay fallas): <strong>Frente de cabina y botonera</strong> (en todos) y <strong>Cables de tracción</strong> (en tracción y montavehículos; en hidráulicos sólo el frente).</li>
+          <li>Completa las 5 solapas (<strong>Sala de Máquinas</strong> con entorno compartido, <strong>Cabina</strong>, <strong>Accesos</strong> por piso real, <strong>Caja</strong> y <strong>Fosa</strong>), agrega fotos si hay anomalías y cierra el informe con la <strong>firma digital del encargado en la pantalla</strong>.</li>
+        </ol>
+        <figure class="shot"><img src="imagenes/14-inspeccion-tecnica.png" alt="Inspección técnica por solapas" /><figcaption><span>Inspección iniciada desde el edificio real con pregunta de estado operativo</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+        <figure class="shot"><img src="imagenes/14b-inspeccion-fotos-obligatorias.png" alt="Fotos obligatorias del equipo" /><figcaption><span>Fotos obligatorias (Frente de cabina y Cables de tracción) + 5 solapas</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+      </section>
+
+      <!-- 6. PORTAL FIRMANTE -->
+      <section class="chapter" data-roles="firmante,secretaria" id="firmante">
+        <div class="chapter-head">
+          <h2>6. Portal Firmante (RT Legal)</h2>
+          <div class="badges"><span class="badge">Firma AGC</span><span class="badge">Auditoría visual</span></div>
+        </div>
+        <p>Es el panel de revisión rápida donde el profesional legal controla todas las máquinas asignadas del mes. Al tocar <strong>Auditar Informe y Fotos</strong> revisa en una sola ventana el estado de la visita, las <strong>fotos obligatorias (✓ PRESENTE)</strong> y la <strong>firma del encargado (✓ FIRMADO)</strong> para autorizar la firma AGC con un clic o devolverlo a Secretaría para corrección (plazo de 5 días hábiles).</p>
+        <figure class="shot"><img src="imagenes/13-portal-firmante.png" alt="Portal Firmante" /><figcaption><span>Resumen mensual y tarjetas de ascensores asignados al Firmante</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+        <figure class="shot"><img src="imagenes/13b-firmante-auditoria.png" alt="Ventana de auditoría técnica" /><figcaption><span>Auditoría Técnica: fotos obligatorias, firma del consorcio y botón Autorizar Firma AGC</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+      </section>
+
+      <!-- 7. PORTAL ECA -->
+      <section class="chapter" data-roles="eca,secretaria" id="eca">
+        <div class="chapter-head">
+          <h2>7. Portal ECA (Empresas Conservadoras)</h2>
+          <div class="badges"><span class="badge">Sólo consulta</span><span class="badge new">Remito y Acuse Legal</span></div>
+        </div>
+        <p>Cada conservadora accede únicamente a sus edificios y alertas:</p>
+        <ul>
+          <li><strong>Alertas Críticas de Flota:</strong> aparecen automáticamente cuando un ascensor queda <em>Fuera de Servicio</em> o en <em>Reparación Urgente</em>, mostrando la foto de la cabina y el botón <strong>Descargar Remito de Notificación</strong> (que deja asentado el <strong>Acuse de Recibo Legal</strong>; sin acuse el sistema recuerda a las 24 h y avisa a Secretaría a las 48 h).</li>
+          <li><strong>Medidor de Cobertura Mensual:</strong> porcentaje de flota certificada ante AGC y contadores de Inspeccionadas, Firmadas, Pendientes y Con Advertencia.</li>
+          <li><strong>Tabla de Flota:</strong> detalle de cada máquina del mes con su técnico asignado y certificación legal.</li>
+        </ul>
+        <figure class="shot"><img src="imagenes/15-portal-eca.png" alt="Portal ECA completo" /><figcaption><span>Portal ECA con Alerta Crítica y foto, Remito, Medidor de Cobertura y Flota</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+      </section>
+
+      <!-- 8. CHAT OPERATIVO -->
+      <section class="chapter" data-roles="all" id="chat">
+        <div class="chapter-head">
+          <h2>8. Chat Operativo (Comunicación interna y avisos)</h2>
+          <div class="badges"><span class="badge new">Chat integrado</span><span class="badge">Fotos livianas</span><span class="badge green">Privacidad ECA</span></div>
+        </div>
+        <p>Toda la coordinación del equipo queda dentro de la aplicación, ordenada por edificio y sin mezclarse con teléfonos personales:</p>
+        <ul>
+          <li><strong>Grupo General + Chats privados:</strong> para Secretaría, RT de Calle, Firmantes y Administradores.</li>
+          <li><strong>Etiquetas de edificio y ascensor:</strong> podés vincular cada mensaje a un edificio y máquina (<code>📍 DEMO Corrientes 100 · Ascensor M1</code>).</li>
+          <li><strong>Fotos livianas y enlaces:</strong> las fotos se achican solas al subirlas para no gastar datos, se agrandan tocándolas y se cierran con <code>Escape</code>.</li>
+          <li><strong>Contadores y avisos en pantalla:</strong> muestra cuántos mensajes sin leer tenés en cada sala, en el menú y en la pestaña del navegador, con botón para activar avisos sonoros/visuales.</li>
+          <li><strong>Avisos críticos automáticos:</strong> cuando Secretaría aprueba una falla crítica, el <strong>Firmante</strong> y la <strong>ECA</strong> reciben un mensaje privado automático con el enlace directo al informe (válido por 7 días sin contraseña).</li>
+          <li><strong>Privacidad total para las ECA:</strong> las conservadoras <strong>nunca ven el Grupo General ni a otras conservadoras</strong>; sólo tienen conversaciones privadas con Secretaría, Administrador y el equipo asignado a sus edificios.</li>
+        </ul>
+        <figure class="shot"><img src="imagenes/21-chat-grupo-general.png" alt="Chat Operativo Grupo General" /><figcaption><span>Grupo General con etiquetas de edificio, foto liviana, estado Conectado y no leídos</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+        <div class="grid-2">
+          <figure class="shot"><img src="imagenes/22-chat-aviso-privado-firmante.png" alt="Aviso privado al Firmante" /><figcaption><span>Aviso crítico aprobado recibido automáticamente por el Firmante</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+          <figure class="shot"><img src="imagenes/23-chat-portal-eca.png" alt="Chat privado de la ECA" /><figcaption><span>Chat de la ECA: sólo conversaciones privadas (sin Grupo General)</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+        </div>
+        <figure class="shot mobile"><img src="imagenes/24-celular-chat-rt.png" alt="Chat Operativo en celular" /><figcaption><span>Vista móvil del Chat Operativo desde el celular del RT de Calle</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+      </section>
+
+      <!-- 9. MAPA SIN CONEXIÓN -->
+      <section class="chapter" data-roles="all" id="mapa-offline">
+        <div class="chapter-head">
+          <h2>9. Mapa sin conexión (CABA sin gastar datos)</h2>
+          <div class="badges"><span class="badge green">~10,7 MB una sola vez</span></div>
+        </div>
+        <p>Para que los mapas funcionen incluso en sótanos o sin señal, conectate una vez a Wi-Fi, entrá a <strong>Mapa sin conexión</strong> y tocá <strong>Descargar mapa para usar sin señal</strong>. A partir de ese momento, todos los mapas de la aplicación cargan al instante sin necesitar internet.</p>
+        <figure class="shot"><img src="imagenes/16-mapa-sin-conexion.png" alt="Mapa sin conexión" /><figcaption><span>Pantalla Mapa sin conexión con descarga única del mapa de CABA</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+      </section>
+
+      <!-- 10. ADMINISTRADOR -->
+      <section class="chapter" data-roles="admin" id="admin">
+        <div class="chapter-head">
+          <h2>10. Administración de usuarios y permisos</h2>
+          <div class="badges"><span class="badge">Solo Administrador</span><span class="badge green">Cierre remoto</span></div>
+        </div>
+        <p>Creá cuentas para cada integrante del equipo y asigná a qué empresa pertenece cada cuenta de ECA. Recomendamos dejar la contraseña vacía al crear un usuario para que elija su propia clave desde <em>Olvidé mi contraseña</em>. Si un técnico pierde o le roban el celular, tocá <strong>Cerrar sesiones</strong> para bloquear su acceso en el acto.</p>
+        <figure class="shot"><img src="imagenes/17-usuarios-y-permisos.png" alt="Usuarios y permisos" /><figcaption><span>Alta de cuentas, asignación de perfiles y cierre remoto de sesiones</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+      </section>
+
+      <!-- 11. CANALES DE AVISO -->
+      <section class="chapter" data-roles="admin,secretaria" id="canales-aviso">
+        <div class="chapter-head">
+          <h2>11. Canales de aviso (Chat interno, correo y WhatsApp)</h2>
+          <div class="badges"><span class="badge">Notificaciones</span></div>
+        </div>
+        <div class="callout ok">
+          <strong>Chat Operativo y Correo electrónico:</strong> apenas Secretaría aprueba un aviso de falla crítica, llega automáticamente por <strong>Chat privado</strong> al Firmante y a la ECA junto con el enlace al informe. Además, cuando el correo de la empresa está conectado, envía el <strong>PDF Legal MAICON S.R.L.</strong> adjunto (y siempre podés descargarlo con un clic desde Secretaría).
+        </div>
+        <div class="callout warn">
+          <strong>WhatsApp externo (en pausa):</strong> el envío por WhatsApp externo se mantiene pausado por decisión operativa, ya que todos los avisos urgentes llegan al instante, sin costos adicionales y con constancia interna por el <strong>Chat Operativo</strong>.
+        </div>
+      </section>
+
+      <!-- 12. INTERACTIVE CHECKLIST -->
+      <section class="chapter" data-roles="all" id="checklist-cliente">
+        <div class="chapter-head">
+          <h2>✅ Lista práctica para recorrer toda la aplicación</h2>
+          <button class="btn" id="btn-reset-checks" type="button">Reiniciar marcas</button>
+        </div>
+        <p>Podés ir tildando cada punto a medida que recorrés las pantallas (el avance queda guardado en tu navegador):</p>
+        <div class="checklist-card">
+          <div style="display:flex;justify-content:space-between;font-weight:700;font-size:0.9rem;">
+            <span>Progreso del recorrido</span>
+            <span id="check-pct">0% (0/10)</span>
+          </div>
+          <div class="check-progress"><div id="check-bar"></div></div>
+          <div id="checklist-items">
+            <label class="check-item"><input type="checkbox" data-id="c1" /><span>Ingresé a la aplicación, probé el buscador superior y el cambio entre tema oscuro y claro.</span></label>
+            <label class="check-item"><input type="checkbox" data-id="c2" /><span>Revisé la Ficha Oficial de un edificio, la Vista Mapa y la Asignación de Ternas en Secretaría.</span></label>
+            <label class="check-item"><input type="checkbox" data-id="c3" /><span>Consulté el Semáforo mensual y probé el panel de Reasignar RT con técnico sugerido.</span></label>
+            <label class="check-item"><input type="checkbox" data-id="c4" /><span>Aprobé un aviso en «Avisos a la ECA», descargué el PDF Legal y comprobé el envío por Chat.</span></label>
+            <label class="check-item"><input type="checkbox" data-id="c5" /><span>Revisé «Monitoreo» con filas en Recorrida y Advertencia y abrí el visor de fotos.</span></label>
+            <label class="check-item"><input type="checkbox" data-id="c6" /><span>Vi el Mapa del RT en celular, abrí la tarjeta del edificio e inicié una Inspección con fotos obligatorias.</span></label>
+            <label class="check-item"><input type="checkbox" data-id="c7" /><span>Probé la constancia de Visita Fallida y verifiqué que pasa el edificio a «Advertencia».</span></label>
+            <label class="check-item"><input type="checkbox" data-id="c8" /><span>Revisé el Portal Firmante, audité las fotos obligatorias y vi el aviso crítico en el Chat privado.</span></label>
+            <label class="check-item"><input type="checkbox" data-id="c9" /><span>Revisé el Portal ECA, la Alerta Crítica con foto, el Remito y el Chat privado (sin Grupo General).</span></label>
+            <label class="check-item"><input type="checkbox" data-id="c10" /><span>Revisé «Usuarios y permisos» y probé la descarga de «Mapa sin conexión».</span></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 13. FAQ -->
+      <section class="chapter" data-roles="all" id="faq">
+        <div class="chapter-head"><h2>❓ Problemas comunes y preguntas frecuentes</h2></div>
+        <details class="faq">
+          <summary>No me deja cerrar o autorizar un informe de inspección</summary>
+          <p>Revisá que se haya respondido <em>¿El equipo está en uso?</em> en todos los ascensores del edificio y que estén cargadas las <strong>Fotos obligatorias</strong>: <em>Frente de cabina y botonera</em> (en todos) y <em>Cables de tracción</em> (en equipos de tracción).</p>
+        </details>
+        <details class="faq">
+          <summary>Entré a Inspección Técnica y me pide ir primero al Mapa del RT</summary>
+          <p>Es para asegurar que el técnico inspeccione los equipos reales del edificio correcto: primero se abre <strong>Mapa del RT</strong>, se toca el edificio y se aprieta <strong>Iniciar inspección</strong> estando en el lugar.</p>
+        </details>
+        <details class="faq">
+          <summary>¿Por qué una ECA no ve el Grupo General en el Chat?</summary>
+          <p>Por confidencialidad entre empresas conservadoras: cada ECA sólo tiene conversaciones privadas con Secretaría, Administrador y el personal asignado a sus propios edificios.</p>
+        </details>
+        <details class="faq">
+          <summary>¿Cómo hace el técnico para usar el mapa sin señal?</summary>
+          <p>Con Wi-Fi, entra a <strong>Mapa sin conexión</strong> (o toca el botón debajo del Mapa del RT) y aprieta <strong>Descargar mapa para usar sin señal</strong> una sola vez (~10,7 MB). Después funciona sin internet.</p>
+        </details>
+        <details class="faq">
+          <summary>Un técnico perdió el celular con la aplicación abierta</summary>
+          <p>El Administrador entra a <strong>Usuarios y permisos</strong> y toca <strong>Cerrar sesiones</strong> en esa cuenta: el acceso se bloquea en el acto en todos los dispositivos.</p>
+        </details>
+      </section>
+
+      <!-- 14. GLOSARIO -->
+      <section class="chapter" data-roles="all" id="glosario">
+        <div class="chapter-head"><h2>📖 Glosario simple y notas importantes</h2></div>
+        <table>
+          <thead><tr><th>Palabra</th><th>Qué significa</th></tr></thead>
+          <tbody>
+            <tr><td><strong>AGC / ECA</strong></td><td>Agencia Gubernamental de Control (CABA) / Empresa Conservadora Aliada.</td></tr>
+            <tr><td><strong>Terna</strong></td><td>Los 3 responsables de un edificio: RT de Calle, Firmante AGC y ECA.</td></tr>
+            <tr><td><strong>Advertencia</strong></td><td>Estado de las máquinas tras una visita fallida. Al 3.º intento bloquea el edificio con recargo del 45 %.</td></tr>
+            <tr><td><strong>PDF Legal y Acuse</strong></td><td>Documento oficial MAICON S.R.L. con código de verificación y constancia legal registrada al descargar el remito.</td></tr>
+            <tr><td><strong>Fotos obligatorias</strong></td><td>Frente de cabina y botonera + Cables de tracción (en tracción), exigidas por normativa en cada visita.</td></tr>
+            <tr><td><strong>Borrador local</strong></td><td>Guardado automático en el celular para no perder el avance si se corta la señal.</td></tr>
+          </tbody>
+        </table>
+        <div class="callout ok">
+          <strong>Resguardo permanente y privacidad:</strong> todos los edificios, visitas, fotos obligatorias, visitas fallidas, avisos, remitos, acuses y mensajes del Chat quedan guardados de forma permanente en el sistema. La aplicación cumple la <strong>Ley 25.326</strong> y nunca rastrea a los técnicos en vivo.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-label="Imagen ampliada">
+    <button class="lightbox-close" id="lb-close" type="button">✕ Cerrar (Esc)</button>
+    <img id="lb-img" src="" alt="" />
+    <div class="lightbox-bar">
+      <button class="btn" id="lb-prev" type="button">← Anterior</button>
+      <span id="lb-caption"></span>
+      <button class="btn" id="lb-next" type="button">Siguiente →</button>
+    </div>
+  </div>
+
+  <script>
+    const progressBar = document.getElementById('progress-bar');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      progressBar.style.width = pct.toFixed(1) + '%';
+    });
+
+    const btnTheme = document.getElementById('btn-theme');
+    const savedTheme = localStorage.getItem('manual_theme') || 'dark';
+    document.documentElement.dataset.theme = savedTheme;
+    const syncThemeBtn = () => {
+      btnTheme.textContent = document.documentElement.dataset.theme === 'dark' ? '☀️ Tema claro' : '🌙 Tema oscuro';
+    };
+    syncThemeBtn();
+    btnTheme.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem('manual_theme', next);
+      syncThemeBtn();
+    });
+
+    const FLOW = [
+      {
+        title: 'Paso 1 · Secretaría empadrona y asigna la Terna',
+        desc: 'Secretaría carga el edificio, sus ascensores, horarios y ubicación en el mapa, y asigna al RT de Calle, Firmante AGC y ECA. El Semáforo empieza a monitorear el mes.',
+        img: 'imagenes/05-edificios-y-maquinas.png',
+        link: '#secretaria',
+      },
+      {
+        title: 'Paso 2 · El RT llega al edificio con su celular',
+        desc: 'El Mapa del RT le muestra en verde los edificios abiertos en ese momento (incluso sin señal si descargó el mapa de CABA). Al tocar el pin confirma llegada o registra una Visita Fallida.',
+        img: 'imagenes/19-celular-tarjeta-del-edificio.png',
+        link: '#rt-celular',
+      },
+      {
+        title: 'Paso 3 · Checklist por solapas + Fotos obligatorias',
+        desc: 'La inspección se abre con los equipos reales del edificio, exige las fotos obligatorias (Frente de cabina y Cables de tracción), guarda borradores sin señal y se cierra con la firma del encargado.',
+        img: 'imagenes/14b-inspeccion-fotos-obligatorias.png',
+        link: '#inspeccion',
+      },
+      {
+        title: 'Paso 4 · Ante una falla crítica, Secretaría aprueba el aviso',
+        desc: 'Si el equipo queda Fuera de Servicio o con falla grave, salta una alerta inmediata en Secretaría. En «Avisos a la ECA» se revisa, se descarga el PDF Legal MAICON S.R.L. y se aprueba el envío.',
+        img: 'imagenes/11-avisos-a-la-eca.png',
+        link: '#secretaria',
+      },
+      {
+        title: 'Paso 5 · Aviso automático en Chat Privado y Portal ECA',
+        desc: 'El Firmante y la ECA reciben el aviso en su Chat privado con enlace al informe (válido 7 días sin clave). En el Portal ECA aparece la Alerta Crítica con foto y el Remito con Acuse Legal.',
+        img: 'imagenes/15-portal-eca.png',
+        link: '#eca',
+      },
+      {
+        title: 'Paso 6 · El Firmante audita fotos y autoriza la Firma AGC',
+        desc: 'Desde el Portal Firmante revisa las fotos obligatorias (✓ PRESENTE) y la firma del encargado (✓ FIRMADO), autoriza la Firma AGC con un clic y actualiza el porcentaje certificado del mes.',
+        img: 'imagenes/13b-firmante-auditoria.png',
+        link: '#firmante',
+      },
+    ];
+    const flowDetail = document.getElementById('flow-detail');
+    const flowBtns = [...document.querySelectorAll('.flow-step')];
+    function renderFlow(idx) {
+      const f = FLOW[idx];
+      flowBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+      flowDetail.innerHTML = `
+        <div>
+          <h3>${f.title}</h3>
+          <p>${f.desc}</p>
+          <a class="btn btn-primary" href="${f.link}" style="text-decoration:none;display:inline-block;">Ir a esta sección ↓</a>
+        </div>
+        <img src="${f.img}" alt="${f.title}" onclick="openLightboxBySrc('${f.img}', '${f.title.replace(/'/g, "\\'")}')" />
+      `;
+    }
+    flowBtns.forEach((b) => b.addEventListener('click', () => renderFlow(Number(b.dataset.step))));
+    renderFlow(0);
+
+    const chapters = [...document.querySelectorAll('section.chapter')];
+    const navLinks = [...document.querySelectorAll('.nav-link')];
+    const rolePills = [...document.querySelectorAll('.role-pill')];
+    const searchInput = document.getElementById('search-input');
+    const searchEmpty = document.getElementById('search-empty');
+    let activeRole = 'all';
+
+    function applyFilters() {
+      const q = searchInput.value.trim().toLowerCase();
+      let visibleCount = 0;
+      chapters.forEach((sec) => {
+        const roles = (sec.dataset.roles || 'all').split(',');
+        const matchRole = activeRole === 'all' || roles.includes('all') || roles.includes(activeRole);
+        const matchSearch = !q || sec.textContent.toLowerCase().includes(q);
+        const show = matchRole && matchSearch;
+        sec.classList.toggle('hidden-by-filter', !show);
+        if (show) visibleCount++;
+      });
+      navLinks.forEach((a) => {
+        const roles = (a.dataset.roles || 'all').split(',');
+        const matchRole = activeRole === 'all' || roles.includes('all') || roles.includes(activeRole);
+        a.classList.toggle('hidden-by-filter', !matchRole);
+      });
+      searchEmpty.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+    rolePills.forEach((p) => p.addEventListener('click', () => {
+      activeRole = p.dataset.filter;
+      rolePills.forEach((x) => x.classList.toggle('active', x === p));
+      applyFilters();
+    }));
+    searchInput.addEventListener('input', applyFilters);
+
+    const shots = [...document.querySelectorAll('figure.shot img')];
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lb-img');
+    const lbCap = document.getElementById('lb-caption');
+    let lbIndex = 0;
+
+    function openLightbox(idx) {
+      lbIndex = (idx + shots.length) % shots.length;
+      const img = shots[lbIndex];
+      lbImg.src = img.getAttribute('src');
+      lbImg.alt = img.alt;
+      const cap = img.closest('figure')?.querySelector('figcaption span')?.textContent || img.alt;
+      lbCap.textContent = `${lbIndex + 1} / ${shots.length} — ${cap}`;
+      lb.classList.add('open');
+    }
+    window.openLightboxBySrc = (src, title) => {
+      const idx = shots.findIndex((i) => i.getAttribute('src') === src);
+      if (idx >= 0) openLightbox(idx);
+      else { lbImg.src = src; lbCap.textContent = title; lb.classList.add('open'); }
+    };
+    shots.forEach((img, idx) => img.addEventListener('click', () => openLightbox(idx)));
+    document.getElementById('lb-close').addEventListener('click', () => lb.classList.remove('open'));
+    document.getElementById('lb-prev').addEventListener('click', () => openLightbox(lbIndex - 1));
+    document.getElementById('lb-next').addEventListener('click', () => openLightbox(lbIndex + 1));
+    lb.addEventListener('click', (e) => { if (e.target === lb) lb.classList.remove('open'); });
+    document.addEventListener('keydown', (e) => {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') lb.classList.remove('open');
+      if (e.key === 'ArrowRight') openLightbox(lbIndex + 1);
+      if (e.key === 'ArrowLeft') openLightbox(lbIndex - 1);
+    });
+
+    const checkInputs = [...document.querySelectorAll('#checklist-items input[type="checkbox"]')];
+    const checkPct = document.getElementById('check-pct');
+    const checkBar = document.getElementById('check-bar');
+    const CHECK_KEY = 'mant_asc_manual_checks_v2';
+    function loadChecks() {
+      const saved = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}');
+      checkInputs.forEach((inp) => {
+        inp.checked = Boolean(saved[inp.dataset.id]);
+        inp.closest('.check-item').classList.toggle('done', inp.checked);
+      });
+      updateCheckProgress();
+    }
+    function updateCheckProgress() {
+      const done = checkInputs.filter((i) => i.checked).length;
+      const pct = Math.round((done / checkInputs.length) * 100);
+      checkPct.textContent = `${pct}% (${done}/${checkInputs.length})`;
+      checkBar.style.width = pct + '%';
+      const state = {};
+      checkInputs.forEach((i) => { state[i.dataset.id] = i.checked; });
+      localStorage.setItem(CHECK_KEY, JSON.stringify(state));
+    }
+    checkInputs.forEach((inp) => inp.addEventListener('change', () => {
+      inp.closest('.check-item').classList.toggle('done', inp.checked);
+      updateCheckProgress();
+    }));
+    document.getElementById('btn-reset-checks').addEventListener('click', () => {
+      localStorage.removeItem(CHECK_KEY);
+      loadChecks();
+    });
+    loadChecks();
+  </script>
+</body>
+</html>

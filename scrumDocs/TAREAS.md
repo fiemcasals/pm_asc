@@ -1,6 +1,6 @@
 # Tareas -- mant_asc
 
-_Generado automaticamente el 2026-11-30T21:57:22.470Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-01T00:29:58.759Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -606,6 +606,17 @@ Construir el portal web de acceso exclusivo para la ECA con medidor gráfico de 
 
 1. La pantalla principal presenta el grafico/medidor con el porcentaje de cobertura de maquinas cubiertas y firmadas.
 2. El listado de la flota se despliega en modo solo lectura, ocultando cualquier opcion de edicion o carga.
+
+### RF-03: [FIX] El Portal ECA y la vista de firma usan el mes actual en hora de Buenos Aires, no noviembre fijo ni el mes en UTC (Funcional)
+
+Encontrado el 30/11/2026 a las 21:25 (Buenos Aires), al validar HU-07 RF-08. GET /api/eca/cobertura, /api/eca/maquinas y /api/eca/alertas usan por defecto el mes fijo 2026-11 (6 valores por defecto en eca.controller y eca.service). Además, FirmanteService le pone a cada máquina el mes en UTC (new Date().toISOString().slice(0, 7)) y guarda las visitas con el mes UTC de su fecha. Consecuencias: (1) desde el 1/12 el Portal ECA consulta noviembre y muestra la flota vacía (total 0, verificado); (2) entre las 21:00 y las 24:00 del último día de cada mes, para la API ya es el mes siguiente, así que las visitas de esas horas quedan en otro mes y se pierden al reiniciar; (3) fallan pruebas que antes pasaban (paradas-alertas-eca, informe-firmante y firmante-persistencia e2e: 9 tests, verificado sobre el commit anterior a HU-07 RF-08).
+
+**Condiciones de aprobación**
+
+1. Dado el Portal ECA, cuando consulta /api/eca/cobertura, /api/eca/maquinas o /api/eca/alertas sin ?mes, entonces usa el mes actual en hora de Buenos Aires: con el reloj en 30/11/2026 22:00 (Buenos Aires) es 2026-11, y en 01/12/2026 00:30 es 2026-12.
+2. Dada una máquina de un edificio con terna y una visita registrada el 30/11/2026 a las 22:00 (Buenos Aires), cuando se reinicia la API ese mismo día, entonces la máquina conserva su visita: el mes de la máquina y el de la visita se calculan los dos en hora de Buenos Aires.
+3. En apps/api/src no queda el mes 2026-11 escrito fijo, salvo en el semillero de máquinas de ejemplo.
+4. Las pruebas de la API no dependen del día en que se corren: con el reloj fijado en 30/11/2026 23:00 y en 01/12/2026 00:30 (Buenos Aires), npm test -w apps/api pasa completo.
 
 ## HU-10: HU-10: Centro de Alertas Críticas y Acuse Legal en Portal ECA
 

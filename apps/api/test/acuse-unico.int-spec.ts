@@ -6,6 +6,7 @@ import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
 import { loadConfig } from '../src/config';
 import { loadEnvFileInto } from '../src/env-file';
+import { borrarEdificioPrueba, crearAlertaPrueba, crearEdificioPrueba, EdificioPrueba, limpiarAlertasPrueba } from './edificio-prueba';
 import { asegurarUsuarioPrueba } from './test-auth-helper';
 
 // Integración real (HU-10 RF-05): el acuse de recibo legal sobrevive al reinicio de la API y es único por alerta.
@@ -15,14 +16,18 @@ loadEnvFileInto(process.env);
 
 const P = 'RF05-int';
 const PRIMERO = `${P}-eca-maicon`; // el usuario de MAICON que acusa primero
-const ALERTA = 'ALT-MAICON-001'; // de MAICON Mantenimiento
-const OTRA_ALERTA = 'ALT-CP-001'; // de Conservación Porteña
+// HU-08 RF-11: las alertas de ejemplo no existen con base: la prueba arma un edificio de cada ECA con sus alertas (reportes de parada del
+// RT) y los borra al terminar.
+const ALERTA = `ALT-${P}-MAICON-001`; // de MAICON Mantenimiento (era ALT-MAICON-001)
+const OTRA_ALERTA = `ALT-${P}-CP-001`; // de Conservación Porteña (era ALT-CP-001)
+const MAICON_2 = `ALT-${P}-MAICON-002`; // de MAICON Mantenimiento (era ALT-MAICON-002)
 
 describe('Acuse de recibo legal: se relee al reiniciar y es único por alerta (HU-10 RF-05)', () => {
   const config = loadConfig();
   let pool: Pool;
   const apps: INestApplication[] = [];
   const tokens = { maicon: '', maicon2: '', portena: '' };
+  const edificios: EdificioPrueba[] = [];
 
   /** Arranca una instancia nueva de la API: la memoria empieza sin acuses, como tras un reinicio. */
   async function arrancar(): Promise<INestApplication> {
@@ -47,10 +52,22 @@ describe('Acuse de recibo legal: se relee al reiniciar y es único por alerta (H
     tokens.maicon2 = (await asegurarUsuarioPrueba(pool, config, { usuario: `${P}-eca-maicon-2`, rol: 'eca', eca: 'MAICON Mantenimiento' })).token;
     tokens.portena = (await asegurarUsuarioPrueba(pool, config, { usuario: `${P}-eca-portena`, rol: 'eca', eca: 'Conservación Porteña S.R.L.' })).token;
     await pool.query('DELETE FROM acuses_recibo_legal WHERE alerta_id = ANY($1)', [[ALERTA, OTRA_ALERTA, `${P}-otra`]]);
+    const admin = await asegurarUsuarioPrueba(pool, config, { usuario: `${P}-admin`, rol: 'administrador' });
+    const rt = await asegurarUsuarioPrueba(pool, config, { usuario: `${P}-rt`, rol: 'rt_calle' });
+    const app = await arrancar();
+    const terna = { rt: rt.usuario, firmante: `${P}-firmante` };
+    const maicon = await crearEdificioPrueba(app, admin.token, `${P}-MAICON`, { ...terna, eca: 'MAICON Mantenimiento' }, ['M1', 'M2']);
+    const portena = await crearEdificioPrueba(app, admin.token, `${P}-CP`, { ...terna, eca: 'Conservación Porteña S.R.L.' }, ['M2']);
+    edificios.push(maicon, portena);
+    await crearAlertaPrueba(app, rt.token, maicon.maquinaIds[0], ALERTA, 'Reparación Urgente');
+    await crearAlertaPrueba(app, rt.token, maicon.maquinaIds[1], MAICON_2);
+    await crearAlertaPrueba(app, rt.token, portena.maquinaIds[0], OTRA_ALERTA);
   });
 
   afterAll(async () => {
     await pool.query('DELETE FROM acuses_recibo_legal WHERE usuario LIKE $1', [`${P}%`]);
+    await limpiarAlertasPrueba(pool, [ALERTA, OTRA_ALERTA, MAICON_2], edificios.flatMap((e) => e.maquinaIds));
+    for (const e of edificios) await borrarEdificioPrueba(pool, e);
     await pool.query('DELETE FROM usuarios WHERE usuario LIKE $1', [`${P}%`]);
     for (const app of apps) await app.close();
     await pool.end();
@@ -101,29 +118,29 @@ describe('Acuse de recibo legal: se relee al reiniciar y es único por alerta (H
 
     expect((await acuseInformado(reiniciada, ALERTA, 'maicon'))?.usuario).toBe(PRIMERO); // no se mezcló con el de la otra alerta
     expect((await acuseInformado(reiniciada, OTRA_ALERTA, 'porteña'))?.usuario).toBe(`${P}-otra-alerta`);
-    expect(await acuseInformado(reiniciada, 'ALT-MAICON-002', 'maicon')).toBeNull(); // sin fila: sin acuse
+    expect(await acuseInformado(reiniciada, MAICON_2, 'maicon')).toBeNull(); // sin fila: sin acuse
 
     // Una fila de ALT-MAICON-002 grabada con otra ECA no se muestra como acuse de MAICON.
     await pool.query(
-      `INSERT INTO acuses_recibo_legal (alerta_id, maquina_id, eca, usuario, tipo_alerta) VALUES ('ALT-MAICON-002', 'MAQ-Y', 'Otra ECA', $1, 'Falla')`,
-      [`${P}-otra-eca`],
+      `INSERT INTO acuses_recibo_legal (alerta_id, maquina_id, eca, usuario, tipo_alerta) VALUES ($2, 'MAQ-Y', 'Otra ECA', $1, 'Falla')`,
+      [`${P}-otra-eca`, MAICON_2],
     );
-    expect(await acuseInformado(await arrancar(), 'ALT-MAICON-002', 'maicon')).toBeNull();
-    await pool.query('DELETE FROM acuses_recibo_legal WHERE alerta_id = $1 AND usuario = $2', ['ALT-MAICON-002', `${P}-otra-eca`]);
+    expect(await acuseInformado(await arrancar(), MAICON_2, 'maicon')).toBeNull();
+    await pool.query('DELETE FROM acuses_recibo_legal WHERE alerta_id = $1 AND usuario = $2', [MAICON_2, `${P}-otra-eca`]);
   });
 
   it('criterio 1 y 4: con dos alertas de la misma ECA, cada acuse queda en su alerta (no se cruzan)', async () => {
-    await pool.query('DELETE FROM acuses_recibo_legal WHERE alerta_id = ANY($1)', [[ALERTA, 'ALT-MAICON-002']]);
+    await pool.query('DELETE FROM acuses_recibo_legal WHERE alerta_id = ANY($1)', [[ALERTA, MAICON_2]]);
     await pool.query(
-      `INSERT INTO acuses_recibo_legal (alerta_id, maquina_id, eca, usuario, tipo_alerta) VALUES ('ALT-MAICON-002', 'MAQ-W', 'MAICON Mantenimiento', $1, 'Falla')`,
-      [`${P}-solo-la-002`],
+      `INSERT INTO acuses_recibo_legal (alerta_id, maquina_id, eca, usuario, tipo_alerta) VALUES ($2, 'MAQ-W', 'MAICON Mantenimiento', $1, 'Falla')`,
+      [`${P}-solo-la-002`, MAICON_2],
     );
     const reiniciada = await arrancar();
 
     expect(await acuseInformado(reiniciada, ALERTA, 'maicon')).toBeNull(); // la 001 no tiene acuse: no hereda el de la 002
-    expect((await acuseInformado(reiniciada, 'ALT-MAICON-002', 'maicon'))?.usuario).toBe(`${P}-solo-la-002`);
+    expect((await acuseInformado(reiniciada, MAICON_2, 'maicon'))?.usuario).toBe(`${P}-solo-la-002`);
 
-    await pool.query('DELETE FROM acuses_recibo_legal WHERE alerta_id = $1', ['ALT-MAICON-002']);
+    await pool.query('DELETE FROM acuses_recibo_legal WHERE alerta_id = $1', [MAICON_2]);
     await pool.query(
       `INSERT INTO acuses_recibo_legal (alerta_id, maquina_id, eca, usuario, tipo_alerta) VALUES ($1, 'MAQ-X', 'MAICON Mantenimiento', $2, 'Falla')`,
       [ALERTA, PRIMERO],

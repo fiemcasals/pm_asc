@@ -6,6 +6,7 @@ import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
 import { loadConfig } from '../src/config';
 import { loadEnvFileInto } from '../src/env-file';
+import { borrarEdificioPrueba, crearAlertaPrueba, crearEdificioPrueba, EdificioPrueba, limpiarAlertasPrueba } from './edificio-prueba';
 import { asegurarUsuarioPrueba } from './test-auth-helper';
 
 // Integración real (HU-15 RF-02): el portal ECA con sesión contra PostgreSQL de verdad. Requiere la base levantada con
@@ -15,9 +16,11 @@ loadEnvFileInto(process.env);
 const P = 'HU15e-int';
 const ECA_PORTENA = 'Conservación Porteña S.R.L.';
 const ECA_MAICON = 'MAICON Mantenimiento';
-const CP = 'ALT-CP-001'; // de Conservación Porteña
-const M1 = 'ALT-MAICON-001'; // de MAICON Mantenimiento
-const M2 = 'ALT-MAICON-002';
+// HU-08 RF-11: las alertas de ejemplo no existen con base: la prueba arma un edificio de cada ECA con sus alertas (reportes de parada del
+// RT) y los borra al terminar.
+const CP = `ALT-${P}-CP-001`; // de Conservación Porteña (era ALT-CP-001)
+const M1 = `ALT-${P}-MAICON-001`; // de MAICON Mantenimiento (era ALT-MAICON-001)
+const M2 = `ALT-${P}-MAICON-002`; // (era ALT-MAICON-002)
 const ALERTAS = [CP, M1, M2];
 
 describe('Portal ECA con sesión contra PostgreSQL real (HU-15 RF-02)', () => {
@@ -31,6 +34,7 @@ describe('Portal ECA con sesión contra PostgreSQL real (HU-15 RF-02)', () => {
     administrador: { token: '', usuario: '' },
   };
 
+  const edificios: EdificioPrueba[] = [];
   const con = (token: string) => ({ Authorization: `Bearer ${token}` });
   const http = () => request(app.getHttpServer());
   const filas = async () => (await pool.query('SELECT alerta_id, usuario, eca FROM acuses_recibo_legal WHERE alerta_id = ANY($1) ORDER BY alerta_id', [ALERTAS])).rows;
@@ -49,10 +53,20 @@ describe('Portal ECA con sesión contra PostgreSQL real (HU-15 RF-02)', () => {
     app = await NestFactory.create(AppModule.register(config), { logger: false });
     configureApp(app, config);
     await app.init();
+    const rtAlta = await asegurarUsuarioPrueba(pool, config, { usuario: `${P}-rt-alta`, rol: 'rt_calle' });
+    const terna = { rt: rtAlta.usuario, firmante: `${P}-firmante-alta` };
+    const portena = await crearEdificioPrueba(app, s.administrador.token, `${P}-CP`, { ...terna, eca: ECA_PORTENA }, ['M2']);
+    const maicon = await crearEdificioPrueba(app, s.administrador.token, `${P}-MAICON`, { ...terna, eca: ECA_MAICON }, ['M1', 'M2']);
+    edificios.push(portena, maicon);
+    await crearAlertaPrueba(app, rtAlta.token, portena.maquinaIds[0], CP);
+    await crearAlertaPrueba(app, rtAlta.token, maicon.maquinaIds[0], M1, 'Reparación Urgente');
+    await crearAlertaPrueba(app, rtAlta.token, maicon.maquinaIds[1], M2);
   });
 
   afterAll(async () => {
     await pool.query('DELETE FROM acuses_recibo_legal WHERE alerta_id = ANY($1)', [ALERTAS]);
+    await limpiarAlertasPrueba(pool, ALERTAS, edificios.flatMap((e) => e.maquinaIds));
+    for (const e of edificios) await borrarEdificioPrueba(pool, e);
     await pool.query('DELETE FROM usuarios WHERE usuario LIKE $1', [`${P}%`]);
     await app.close();
     await pool.end();

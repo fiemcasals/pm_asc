@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-01T01:22:51.932Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-01T01:29:09.951Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -41,7 +41,7 @@ Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indi
 | 33 | RF-11 | [FIX] chat-hilo.e2e-spec carga los 205 mensajes directo en el repositorio y no se pasa del tope con la máquina ocupada | HU-19 | — | — | tested ✓ | germanG | — | — |
 | 34 | RF-10 | [FIX] Los scripts de entrega que prueban la API en vivo con las máquinas de ejemplo (MAQ-CORRIENTES, MAQ-SANTAFE, MAQ-CALLAO) usan equipos que existen | HU-08 | — | — | tested ✓ | dev-ma-2 | — | — |
 | 35 | RF-08 | [FIX] Una visita fallida deja las máquinas del edificio en «Advertencia» en el backoffice, la vista de firma y el Portal ECA | HU-07 | — | — | tested ✓ | dev-ma-2 | — | — |
-| 36 | RF-03 | [FIX] El Portal ECA y la vista de firma usan el mes actual en hora de Buenos Aires, no noviembre fijo ni el mes en UTC | HU-09 | — | — | Hecho ✓ dev | dev-ma-2 | — | — |
+| 36 | RF-03 | [FIX] El Portal ECA y la vista de firma usan el mes actual en hora de Buenos Aires, no noviembre fijo ni el mes en UTC | HU-09 | — | — | tested ✓ | dev-ma-2 | — | — |
 | 37 | RF-01 | API y Modelo de Datos de Consorcios y Máquinas | HU-01 | — | — | tested ✓ | germanG | RF-01 | — |
 | 38 | RF-01 | API de autenticación y roles | HU-14 | — | — | tested ✓ | germanG | RF-01 | — |
 | 39 | RF-02 | FIX: Corregir contraste de textos y contenedores en Modo Oscuro | HU-12 | M1: Administración y Asignaciones (Secretaría) | — | tested ✓ | gonza | RF-01 | — |
@@ -52,7 +52,7 @@ Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indi
 | 44 | RF-16 | Los avisos aprobados por la Secretaría llegan al Firmante por el chat interno | HU-11 | — | — | tested ✓ | germanG | RF-07 | — |
 | 45 | RF-12 | La ECA entra al chat: sólo conversaciones privadas con la Secretaría, el Administrador y la gente de sus edificios, nunca el grupo general ni otra ECA | HU-19 | — | — | tested ✓ | germanG | RF-07 | — |
 | 46 | RF-09 | [FIX] Las alertas dejan de llevar la foto adentro: el remito, el aviso y el backoffice la piden por la ruta | HU-10 | — | — | tested ✓ | dev-ma-2 | RF-12 | — |
-| 47 | RF-11 | [FIX] Las pruebas de integración que todavía usan máquinas de ejemplo prueban con un edificio propio | HU-08 | — | — | Bloqueada | dev-ma-2 | RF-10, RF-08 | — |
+| 47 | RF-11 | [FIX] Las pruebas de integración que todavía usan máquinas de ejemplo prueban con un edificio propio | HU-08 | — | — | Haciendo | dev-ma-2 | RF-10, RF-08 | — |
 | 48 | RF-02 | UI de Secretaría: Carga y Ficha de Edificios y Máquinas | HU-01 | — | — | tested ✓ | gonza | RF-01 | — |
 | 49 | RF-01 | API de Asignación Tripartita de Roles por Edificio | HU-02 | — | — | tested ✓ | germanG | RF-01 | — |
 | 50 | RNF-01 | Rechazar con 400 los textos que la base no puede guardar (carácter NUL) | HU-01 | — | — | tested ✓ | germanG | RF-01 | — |

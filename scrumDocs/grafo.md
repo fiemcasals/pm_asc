@@ -1,6 +1,6 @@
 # Grafo de Dependencias -- mant_asc
 
-_Generado automaticamente el 2026-11-30T21:57:24.357Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-01T00:30:00.530Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ```mermaid
 graph TD
@@ -75,6 +75,7 @@ graph TD
   subgraph US_1791560829397["HU-09: HU-09: Portal de Monitoreo de Cobertura para Empresas Conservadoras"]
     REQ_1791910396167["RF-01: API de Cobertura de Flota por Empresa Conservadora"]
     REQ_1791910396255["RF-02: UI Portal ECA: Dashboard de Solo Lectura y Medidor de Cobertura"]
+    REQ_1796084995247["RF-03: [FIX] El Portal ECA y la vista de firma usan el mes actual en hora de Buenos Aires, no noviembre fijo ni el mes en UTC"]
   end
   subgraph US_1791560829468["HU-10: HU-10: Centro de Alertas Críticas y Acuse Legal en Portal ECA"]
     REQ_1791910396649["RF-01: Carteles de Alerta de Fuera de Uso y Reparación Urgente en Portal ECA"]

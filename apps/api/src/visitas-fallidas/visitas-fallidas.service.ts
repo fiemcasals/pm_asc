@@ -8,7 +8,7 @@ import {
   InMemoryVisitasFallidasRepository,
   VisitasFallidasRepository,
 } from './visitas-fallidas.repository';
-import { fechaEnZona, formatearMes } from '../semaforo/semaforo.logic';
+import { fechaEnZona, formatearMes, mesEnZona } from '../semaforo/semaforo.logic';
 import {
   AnulacionRecargo,
   AnularRecargoDto,
@@ -284,7 +284,7 @@ export class VisitasFallidasService {
     const porcentajeRt = pago?.porcentajeRt ?? 60;
     const porcentajeFirmante = pago?.porcentajeFirmante ?? 25;
     const referenciaAgc = dto.referenciaAgc || 'M1';
-    const periodo = dto.periodo || new Date().toISOString().slice(0, 7);
+    const periodo = dto.periodo || mesEnZona(); // HU-09 RF-03: en hora de Buenos Aires, como el mes del recargo
 
     // HU-07 RF-04: el recargo se suma una sola vez por máquina no inspeccionada, en la liquidación siguiente a la 3.ª
     // advertencia, y un Administrador puede anularlo. Después, aunque el edificio siga bloqueado, no vuelve a sumarse.
@@ -417,7 +417,7 @@ export class VisitasFallidasService {
   ): Promise<LiquidacionConsorcioResultado> {
     const consorcioInfo = await this.resolverConsorcioInfo(consorcioId);
     const resumen = await this.getHistorialConsorcio(consorcioId);
-    const periodoActual = periodo || new Date().toISOString().slice(0, 7);
+    const periodoActual = periodo || mesEnZona();
 
     let maquinasLista = await this.repo.listarMaquinasConsorcio(consorcioId);
     if (maquinasLista.length === 0) {

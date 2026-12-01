@@ -2,6 +2,7 @@ import { ConflictException, forwardRef, Inject, Injectable, Logger, NotFoundExce
 import { DatabaseService } from '../database/database.service';
 import { getRlsContext, runWithEcaContext } from '../database/rls-context';
 import { FirmanteService } from '../firmante/firmante.service';
+import { mesEnZona } from '../semaforo/semaforo.logic';
 import { ParadasService } from '../paradas/paradas.service';
 import {
   AcuseReciboResponse,
@@ -90,7 +91,7 @@ export class EcaService {
    */
   async getMaquinasFlota(
     ecaIdentificador?: string,
-    mes: string = '2026-11',
+    mes: string = mesEnZona(),
     estricto = false,
   ): Promise<MaquinaEca[]> {
     const ecaCanonica = estricto ? (ecaIdentificador ?? '').trim() : this.resolverEca(ecaIdentificador);
@@ -112,7 +113,7 @@ export class EcaService {
    */
   async getAlertasCriticas(
     ecaIdentificador?: string,
-    mes: string = '2026-11',
+    mes: string = mesEnZona(),
     estricto = false,
   ): Promise<AlertaFlotaItem[]> {
     const maquinas = await this.getMaquinasFlota(ecaIdentificador, mes, estricto);
@@ -185,7 +186,7 @@ export class EcaService {
    */
   async getCobertura(
     ecaIdentificador?: string,
-    mes: string = '2026-11',
+    mes: string = mesEnZona(),
     estricto = false,
   ): Promise<CoberturaEcaResponse> {
     const ecaCanonica = estricto ? (ecaIdentificador ?? '').trim() : this.resolverEca(ecaIdentificador);

@@ -9,6 +9,8 @@ import { loadEnvFileInto } from '../src/env-file';
 import { DatabaseService } from '../src/database/database.service';
 import { RolRls, runWithRlsContext } from '../src/database/rls-context';
 import { FirmanteService } from '../src/firmante/firmante.service';
+import { borrarEdificioPrueba, crearEdificioPrueba, EdificioPrueba, informeVisitaPrueba, limpiarVisitasPrueba } from './edificio-prueba';
+import { fijarReloj } from './reloj';
 import { asegurarUsuarioPrueba } from './test-auth-helper';
 
 // Integración real (HU-08 RF-05): las firmas, los rechazos y los avisos del Portal Firmante contra PostgreSQL de verdad,
@@ -16,9 +18,12 @@ import { asegurarUsuarioPrueba } from './test-auth-helper';
 loadEnvFileInto(process.env);
 
 const PREFIJO = 'RF05-int';
-// Las máquinas de ejemplo son del Firmante «gonza»: el usuario de la sesión tiene que llamarse así.
-const FIRMANTE = 'gonza';
-const MAQUINAS = ['MAQ-CORRIENTES-M1', 'MAQ-CORRIENTES-M2', 'MAQ-SANTAFE-M1', 'MAQ-SANTAFE-M2', 'MAQ-CALLAO-M1'];
+// HU-08 RF-11: las máquinas de ejemplo (de «gonza») no existen con base. La prueba arma las mismas cinco en edificios propios con un
+// Firmante temporal (ya no «gonza», que podía ser una cuenta real y se borraba), el RT carga las visitas del 4 y 5/11 como las de ejemplo,
+// y el reloj de la prueba se fija en el 25/11 para que esas visitas tengan el plazo vencido sin depender del día en que se corre.
+const FIRMANTE = `${PREFIJO}-firmante`;
+let MAQUINAS: string[] = [];
+const ids = { corrM1: '', corrM2: '', santaFeM1: '' };
 
 describe('Visitas, firmas y avisos del Portal Firmante contra PostgreSQL real (HU-08 RF-05)', () => {
   let app: INestApplication;
@@ -26,6 +31,7 @@ describe('Visitas, firmas y avisos del Portal Firmante contra PostgreSQL real (H
   let config: ReturnType<typeof loadConfig>;
   let warn: jest.SpyInstance;
   let tokens: { firmante: string; secretaria: string };
+  const edificios: EdificioPrueba[] = [];
 
   const limpiar = async () => {
     await pool.query('SELECT set_config($1, $2, false)', ['app.rol_actual', 'administrador']);
@@ -52,9 +58,21 @@ describe('Visitas, firmas y avisos del Portal Firmante contra PostgreSQL real (H
     const f = await asegurarUsuarioPrueba(pool, config, { usuario: FIRMANTE, rol: 'firmante' });
     const s = await asegurarUsuarioPrueba(pool, config, { usuario: `${PREFIJO}-secretaria`, rol: 'secretaria' });
     tokens = { firmante: f.token, secretaria: s.token };
+    fijarReloj('2026-11-25T15:00:00Z');
+    const adm = await asegurarUsuarioPrueba(pool, config, { usuario: `${PREFIJO}-admin`, rol: 'administrador' });
+    const rt = await asegurarUsuarioPrueba(pool, config, { usuario: `${PREFIJO}-rt`, rol: 'rt_calle' });
     await arrancar(); // aplica las migraciones
-    await limpiar();
-    await reiniciar(); // para que arranque sin nada guardado de otra corrida
+    const terna = { rt: rt.usuario, firmante: FIRMANTE };
+    const corr = await crearEdificioPrueba(app, adm.token, `${PREFIJO}-Corrientes`, { ...terna, eca: 'Conservación Porteña S.R.L.' }, ['M1', 'M2:hidraulico']);
+    const santaFe = await crearEdificioPrueba(app, adm.token, `${PREFIJO}-SantaFe`, { ...terna, eca: 'MAICON Mantenimiento' }, ['M1', 'M2']);
+    const callao = await crearEdificioPrueba(app, adm.token, `${PREFIJO}-Callao`, { ...terna, eca: 'Elevadores San Martín' }, ['M1']);
+    edificios.push(corr, santaFe, callao);
+    MAQUINAS = edificios.flatMap((e) => e.maquinaIds);
+    ids.corrM1 = corr.maquinaIds[0]; ids.corrM2 = corr.maquinaIds[1]; ids.santaFeM1 = santaFe.maquinaIds[0];
+    await informeVisitaPrueba(app, rt.token, corr, ['M1'], '2026-11-04T10:30:00.000Z');
+    await informeVisitaPrueba(app, rt.token, santaFe, ['M1'], '2026-11-05T09:00:00.000Z');
+    await informeVisitaPrueba(app, rt.token, santaFe, ['M2'], '2026-11-05T09:45:00.000Z');
+    await reiniciar(); // la API relee de la base las visitas recién guardadas
   });
 
   beforeEach(() => {
@@ -65,7 +83,9 @@ describe('Visitas, firmas y avisos del Portal Firmante contra PostgreSQL real (H
 
   afterAll(async () => {
     await limpiar();
-    await pool.query('DELETE FROM usuarios WHERE usuario = ANY($1)', [[FIRMANTE, `${PREFIJO}-secretaria`]]);
+    for (const e of edificios) await limpiarVisitasPrueba(pool, e);
+    for (const e of edificios) await borrarEdificioPrueba(pool, e);
+    await pool.query('DELETE FROM usuarios WHERE usuario = ANY($1)', [[FIRMANTE, `${PREFIJO}-secretaria`, `${PREFIJO}-admin`, `${PREFIJO}-rt`]]);
     await app.close();
     await pool.end();
   });
@@ -79,14 +99,14 @@ describe('Visitas, firmas y avisos del Portal Firmante contra PostgreSQL real (H
   };
 
   it('criterios 1 a 3: la firma, el rechazo y el aviso de plazo siguen iguales después de reiniciar la API', async () => {
-    const firmada = await comoFirmante(http().post('/api/firmante/autorizar')).send({ maquinaId: 'MAQ-CORRIENTES-M1' }).expect(200);
-    await comoFirmante(http().post('/api/firmante/rechazar')).send({ maquinaId: 'MAQ-SANTAFE-M1', motivo: 'Faltan fotos del foso' }).expect(200);
+    const firmada = await comoFirmante(http().post('/api/firmante/autorizar')).send({ maquinaId: ids.corrM1 }).expect(200);
+    await comoFirmante(http().post('/api/firmante/rechazar')).send({ maquinaId: ids.santaFeM1, motivo: 'Faltan fotos del foso' }).expect(200);
     const bandejaAntes = (await comoSecretaria(http().get('/api/firmante/bandeja-secretaria')).expect(200)).body;
     expect(bandejaAntes.avisosPlazo.length).toBeGreaterThan(0);
 
     await reiniciar();
 
-    expect(await visitaDe('MAQ-CORRIENTES-M1')).toMatchObject({
+    expect(await visitaDe(ids.corrM1)).toMatchObject({
       autorizada: true,
       autorizadoPor: FIRMANTE,
       fechaAutorizacion: firmada.body.autorizacion.fechaAutorizacion,
@@ -94,7 +114,7 @@ describe('Visitas, firmas y avisos del Portal Firmante contra PostgreSQL real (H
     });
     const bandejaDespues = (await comoSecretaria(http().get('/api/firmante/bandeja-secretaria')).expect(200)).body;
     expect(bandejaDespues.rechazados).toEqual(bandejaAntes.rechazados);
-    expect(bandejaDespues.rechazados[0]).toMatchObject({ maquinaId: 'MAQ-SANTAFE-M1', motivo: 'Faltan fotos del foso', rechazadoPor: FIRMANTE });
+    expect(bandejaDespues.rechazados[0]).toMatchObject({ maquinaId: ids.santaFeM1, motivo: 'Faltan fotos del foso', rechazadoPor: FIRMANTE });
     // Los avisos de antes siguen, con la misma fecha, y no se generó ninguno repetido.
     const claves = (b: { avisosPlazo: { visitaId: string; fecha: string }[] }) => b.avisosPlazo.map((a) => `${a.visitaId}@${a.fecha}`).sort();
     expect(claves(bandejaDespues)).toEqual(claves(bandejaAntes));
@@ -114,8 +134,8 @@ describe('Visitas, firmas y avisos del Portal Firmante contra PostgreSQL real (H
 
     for (const rol of ['administrador', 'secretaria'] as RolRls[]) {
       const leidas = await como(rol, filas);
-      expect(leidas.map((r) => r.maquina_id)).toEqual(expect.arrayContaining(['MAQ-CORRIENTES-M1', 'MAQ-SANTAFE-M1']));
-      expect(leidas.find((r) => r.maquina_id === 'MAQ-CORRIENTES-M1')?.autorizada).toBe('true');
+      expect(leidas.map((r) => r.maquina_id)).toEqual(expect.arrayContaining([ids.corrM1, ids.santaFeM1]));
+      expect(leidas.find((r) => r.maquina_id === ids.corrM1)?.autorizada).toBe('true');
     }
     for (const rol of ['firmante', 'rt_calle', 'eca', null] as (RolRls | null)[]) {
       expect({ rol, leidas: (await como(rol, filas)).length }).toEqual({ rol, leidas: 0 });
@@ -126,22 +146,22 @@ describe('Visitas, firmas y avisos del Portal Firmante contra PostgreSQL real (H
   });
 
   it('una firma ya guardada no se puede firmar de nuevo después de reiniciar (409 en el rechazo)', async () => {
-    const res = await comoFirmante(http().post('/api/firmante/rechazar')).send({ maquinaId: 'MAQ-CORRIENTES-M1', motivo: 'tarde' });
+    const res = await comoFirmante(http().post('/api/firmante/rechazar')).send({ maquinaId: ids.corrM1, motivo: 'tarde' });
     expect(res.status).toBe(409);
   });
 
   // HU-08 RF-08: un equipo hidráulico no lleva foto de cables; con la del frente y la firma del encargado se autoriza, también después de reiniciar.
   it('un hidráulico con la foto del frente y sin la de cables se guarda, se autoriza y sigue autorizado después de reiniciar (HU-08 RF-08)', async () => {
-    await app.get(FirmanteService).registrarVisita('MAQ-CORRIENTES-M2', {
+    await app.get(FirmanteService).registrarVisita(ids.corrM2, {
       id: 'VIS-RF08-INT', fecha: '2026-11-20T10:00:00.000Z', inspector: 'rt', estado: 'Recorrida', fotosObligatorias: { frente: 'https://fotos.test/frente.jpg' },
       firmaEncargado: 'data:image/svg+xml;base64,PHN2Zy8+', nombreEncargado: 'Carlos Rodríguez (Encargado)', autorizada: false,
     });
     await reiniciar();
-    expect(await visitaDe('MAQ-CORRIENTES-M2')).toMatchObject({ id: 'VIS-RF08-INT', autorizada: false, fotosObligatorias: { frente: 'https://fotos.test/frente.jpg' } });
+    expect(await visitaDe(ids.corrM2)).toMatchObject({ id: 'VIS-RF08-INT', autorizada: false, fotosObligatorias: { frente: 'https://fotos.test/frente.jpg' } });
 
-    const firmada = await comoFirmante(http().post('/api/firmante/autorizar')).send({ maquinaId: 'MAQ-CORRIENTES-M2' }).expect(200);
+    const firmada = await comoFirmante(http().post('/api/firmante/autorizar')).send({ maquinaId: ids.corrM2 }).expect(200);
     await reiniciar();
 
-    expect(await visitaDe('MAQ-CORRIENTES-M2')).toMatchObject({ autorizada: true, autorizadoPor: FIRMANTE, protocoloAGC: firmada.body.autorizacion.protocoloAGC });
+    expect(await visitaDe(ids.corrM2)).toMatchObject({ autorizada: true, autorizadoPor: FIRMANTE, protocoloAGC: firmada.body.autorizacion.protocoloAGC });
   });
 });

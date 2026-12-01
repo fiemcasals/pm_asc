@@ -1,7 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import ExcelJS from 'exceljs';
-import { TipoMaquina } from './consorcio.types';
+import { PuntoGeografico, TipoMaquina } from './consorcio.types';
 import { ConsorciosRepository } from './consorcios.repository';
+import { GeocodificadorUsigService } from './geocodificador-usig.service';
 import {
   ESTADOS_AGC_VALIDOS,
   ErrorFilaAgc,
@@ -96,7 +97,10 @@ function parsearNumeroOpcional(texto: string): number | null {
 
 @Injectable()
 export class ImportadorAgcService {
-  constructor(private readonly consorcios: ConsorciosRepository) {}
+  constructor(
+    private readonly consorcios: ConsorciosRepository,
+    @Optional() private readonly geocodificador?: GeocodificadorUsigService,
+  ) {}
 
   /** Valida el archivo subido (.xlsx <= 5 MB), procesa filas y persiste altas/actualizaciones. */
   async importarArchivo(archivo: ArchivoExcelSubido | undefined): Promise<ResultadoImportacionAgc> {
@@ -238,6 +242,8 @@ export class ImportadorAgcService {
       });
     }
 
+    const ubicacionesGeocodificadas = await this.geocodificarFilasSinUbicacion(filasValidas);
+
     const persistencia =
       filasValidas.length > 0
         ? await this.consorcios.importarMaquinasAgc(filasValidas)
@@ -257,9 +263,51 @@ export class ImportadorAgcService {
       actualizadas: persistencia.actualizadas,
       rechazadas,
       consorciosCreados: persistencia.consorciosCreados,
+      ubicacionesGeocodificadas,
       errores,
       detalle: persistencia.detalle,
     };
+  }
+
+  /**
+   * HU-01 RF-07: completa automáticamente las coordenadas de las filas sin latitud/longitud usando USIG (GCBA).
+   * Cachea por dirección normalizada para consultar una sola vez por edificio, y si USIG no responde dos veces
+   * seguidas corta los intentos para no demorar ni bloquear la importación.
+   */
+  private async geocodificarFilasSinUbicacion(filas: FilaAgcValidada[]): Promise<number> {
+    if (!this.geocodificador) return 0;
+
+    const cache = new Map<string, PuntoGeografico | null>();
+    let fallosConsecutivos = 0;
+    let edificiosGeocodificados = 0;
+
+    for (const fila of filas) {
+      if (fila.ubicacion) continue;
+      const clave = normalizarClave(fila.direccion);
+      if (cache.has(clave)) {
+        fila.ubicacion = cache.get(clave) ?? null;
+        continue;
+      }
+      if (fallosConsecutivos >= 2) {
+        cache.set(clave, null);
+        continue;
+      }
+
+      const res = await this.geocodificador.geocodificar(fila.direccion);
+      if (res.estado === 'ok' && res.resultados.length > 0) {
+        fallosConsecutivos = 0;
+        const punto = res.resultados[0].ubicacion;
+        cache.set(clave, punto);
+        fila.ubicacion = punto;
+        edificiosGeocodificados += 1;
+      } else {
+        if (res.estado === 'no_disponible') fallosConsecutivos += 1;
+        else fallosConsecutivos = 0;
+        cache.set(clave, null);
+      }
+    }
+
+    return edificiosGeocodificados;
   }
 
   /** Genera un libro .xlsx modelo con las columnas esperadas por el importador AGC. */

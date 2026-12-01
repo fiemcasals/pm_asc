@@ -7,6 +7,7 @@ import { configureApp } from '../src/app.setup';
 import { loadConfig } from '../src/config';
 import { deriveAppDatabaseUrl } from '../src/database/database.service';
 import { loadEnvFileInto } from '../src/env-file';
+import { borrarEdificioPrueba, crearAlertaPrueba, crearEdificioPrueba, EdificioPrueba, fecharAlertaPrueba, limpiarAlertasPrueba } from './edificio-prueba';
 import { asegurarUsuarioPrueba } from './test-auth-helper';
 
 // Integración real (HU-10 RF-04): los recordatorios y avisos de alertas sin acuse contra PostgreSQL de verdad. Requiere la
@@ -14,9 +15,13 @@ import { asegurarUsuarioPrueba } from './test-auth-helper';
 loadEnvFileInto(process.env);
 
 const P = 'RF04e-int';
-const CP = 'ALT-CP-001'; // Conservación Porteña, detectada el 6/11/2026
-const M1 = 'ALT-MAICON-001'; // MAICON Mantenimiento
-const M2 = 'ALT-MAICON-002'; // MAICON Mantenimiento
+// HU-08 RF-11: las alertas de ejemplo no existen con base: la prueba arma un edificio de cada ECA con sus alertas (reportes de parada del
+// RT, fechados el 6/11/2026 a la misma hora que las de ejemplo) y los borra al terminar.
+const CP = `ALT-${P}-CP-001`; // Conservación Porteña, detectada el 6/11/2026 8:30Z (era ALT-CP-001)
+const M1 = `ALT-${P}-MAICON-001`; // MAICON Mantenimiento, 9:15Z (era ALT-MAICON-001)
+const M2 = `ALT-${P}-MAICON-002`; // MAICON Mantenimiento, 7:45Z (era ALT-MAICON-002)
+const EDIFICIO_CP = `Int-test ${P}-CP`;
+const EDIFICIO_MAICON = `Int-test ${P}-MAICON`;
 const ALERTAS = [CP, M1, M2];
 
 describe('Recordatorio a las 24 h y aviso a las 48 h sin acuse contra PostgreSQL real (HU-10 RF-04)', () => {
@@ -25,6 +30,7 @@ describe('Recordatorio a las 24 h y aviso a las 48 h sin acuse contra PostgreSQL
   let appPool: Pool; // el rol sin privilegios que usa la API
   const apps: INestApplication[] = [];
   let tokenSecretaria = '';
+  const edificios: EdificioPrueba[] = [];
 
   async function arrancar(): Promise<INestApplication> {
     const app = await NestFactory.create(AppModule.register(config), { logger: false });
@@ -51,6 +57,19 @@ describe('Recordatorio a las 24 h y aviso a las 48 h sin acuse contra PostgreSQL
     appPool = new Pool({ connectionString: deriveAppDatabaseUrl(config.databaseUrl, config.databaseAppUrl, config.databaseAppPassword) });
     tokenSecretaria = (await asegurarUsuarioPrueba(admin, config, { usuario: `${P}-secretaria`, rol: 'secretaria' })).token;
     await limpiar();
+    const adminUsr = await asegurarUsuarioPrueba(admin, config, { usuario: `${P}-admin`, rol: 'administrador' });
+    const rt = await asegurarUsuarioPrueba(admin, config, { usuario: `${P}-rt`, rol: 'rt_calle' });
+    const app = await arrancar();
+    const terna = { rt: rt.usuario, firmante: `${P}-firmante` };
+    const portena = await crearEdificioPrueba(app, adminUsr.token, `${P}-CP`, { ...terna, eca: 'Conservación Porteña S.R.L.' }, ['M2']);
+    const maicon = await crearEdificioPrueba(app, adminUsr.token, `${P}-MAICON`, { ...terna, eca: 'MAICON Mantenimiento' }, ['M1', 'M2']);
+    edificios.push(portena, maicon);
+    await crearAlertaPrueba(app, rt.token, portena.maquinaIds[0], CP);
+    await crearAlertaPrueba(app, rt.token, maicon.maquinaIds[0], M1, 'Reparación Urgente');
+    await crearAlertaPrueba(app, rt.token, maicon.maquinaIds[1], M2);
+    await fecharAlertaPrueba(admin, portena.maquinaIds[0], '2026-11-06T08:30:00.000Z');
+    await fecharAlertaPrueba(admin, maicon.maquinaIds[0], '2026-11-06T09:15:00.000Z');
+    await fecharAlertaPrueba(admin, maicon.maquinaIds[1], '2026-11-06T07:45:00.000Z');
     // MAICON-002 se acusó 2 h después de detectada (7:45Z → 9:45Z): no debe tener recordatorio ni aviso.
     await admin.query(
       `INSERT INTO acuses_recibo_legal (alerta_id, maquina_id, eca, usuario, fecha_hora, tipo_alerta) VALUES ($1, 'MAQ-INT', 'MAICON Mantenimiento', $2, '2026-11-06T09:45:00Z', 'Falla')`,
@@ -60,6 +79,8 @@ describe('Recordatorio a las 24 h y aviso a las 48 h sin acuse contra PostgreSQL
 
   afterAll(async () => {
     await limpiar();
+    await limpiarAlertasPrueba(admin, ALERTAS, edificios.flatMap((e) => e.maquinaIds));
+    for (const e of edificios) await borrarEdificioPrueba(admin, e);
     await admin.query('DELETE FROM usuarios WHERE usuario LIKE $1', [`${P}%`]);
     for (const app of apps) await app.close();
     await appPool.end();
@@ -86,7 +107,7 @@ describe('Recordatorio a las 24 h y aviso a las 48 h sin acuse contra PostgreSQL
     expect(await tiposDe(app, 'Conservación Porteña S.R.L.', CP)).toEqual(['recordatorio_eca_24h', 'aviso_secretaria_48h']);
     expect(await tiposDe(app, 'maicon', M1)).toEqual(['recordatorio_eca_24h', 'aviso_secretaria_48h']);
     const guardado = await admin.query('SELECT eca, edificio, mensaje FROM alertas_avisos WHERE alerta_id = $1 AND tipo = $2', [M1, 'aviso_secretaria_48h']);
-    expect(guardado.rows[0]).toMatchObject({ eca: 'MAICON Mantenimiento', edificio: 'Consorcio Santa Fe 3200' });
+    expect(guardado.rows[0]).toMatchObject({ eca: 'MAICON Mantenimiento', edificio: EDIFICIO_MAICON });
     expect(guardado.rows[0].mensaje).toContain('no acusó recibo en 48 horas');
   });
 
@@ -116,7 +137,7 @@ describe('Recordatorio a las 24 h y aviso a las 48 h sin acuse contra PostgreSQL
     expect(res.status).toBe(200);
     const propios = res.body.filter((a: { alertaId: string }) => ALERTAS.includes(a.alertaId));
     expect(propios.map((a: { alertaId: string }) => a.alertaId).sort()).toEqual([CP, M1].sort());
-    expect(propios.find((a: { alertaId: string }) => a.alertaId === CP)).toMatchObject({ eca: 'Conservación Porteña S.R.L.', edificio: 'Consorcio Corrientes 1234' });
+    expect(propios.find((a: { alertaId: string }) => a.alertaId === CP)).toMatchObject({ eca: 'Conservación Porteña S.R.L.', edificio: EDIFICIO_CP });
   });
 
   describe('la base protege el historial', () => {

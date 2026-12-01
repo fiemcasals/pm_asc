@@ -1,6 +1,6 @@
 # Tareas -- mant_asc
 
-_Generado automaticamente el 2026-12-01T00:32:57.810Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-01T01:12:43.925Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -616,7 +616,7 @@ Encontrado el 30/11/2026 a las 21:25 (Buenos Aires), al validar HU-07 RF-08. GET
 1. Dado el Portal ECA, cuando consulta /api/eca/cobertura, /api/eca/maquinas o /api/eca/alertas sin ?mes, entonces usa el mes actual en hora de Buenos Aires: con el reloj en 30/11/2026 22:00 (Buenos Aires) es 2026-11, y en 01/12/2026 00:30 es 2026-12.
 2. Dada una máquina de un edificio con terna y una visita registrada el 30/11/2026 a las 22:00 (Buenos Aires), cuando se reinicia la API ese mismo día, entonces la máquina conserva su visita: el mes de la máquina y el de la visita se calculan los dos en hora de Buenos Aires.
 3. En apps/api/src no queda el mes 2026-11 escrito fijo, salvo en el semillero de máquinas de ejemplo.
-4. Las pruebas de la API no dependen del día en que se corren: con el reloj fijado en 30/11/2026 23:00 y en 01/12/2026 00:30 (Buenos Aires), npm test -w apps/api pasa completo.
+4. Las pruebas de la API no dependen del día en que se corren: npm test -w apps/api fija la fecha de las pruebas (por defecto el 25/11/2026 a las 12:00 en Buenos Aires, el mes del semillero de ejemplo) y pasa completo, también con RELOJ_FIJO en 30/11/2026 23:00 (Buenos Aires). El paso del 30/11 al 01/12 lo prueban pruebas propias que mueven el reloj.
 
 ## HU-10: HU-10: Centro de Alertas Críticas y Acuse Legal en Portal ECA
 

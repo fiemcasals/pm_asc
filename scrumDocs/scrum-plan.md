@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-01T01:56:31.859Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-01T01:56:33.837Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -307,7 +307,7 @@ PR #137 contra dev. Al aprobar un aviso de falla crítica, el Firmante del edifi
 - Estimado: 10h
 
 ### RF-11 — [FIX] Las pruebas de integración que todavía usan máquinas de ejemplo prueban con un edificio propio
-Inicio de desarrollo del requerimiento
+1/12 (dev-ma-2). PR #147. Las 6 suites arman su equipo con test/edificio-prueba.ts (edificios, alertas por reportes de parada, visitas Recorrida y Advertencia) y lo borran. npm run test:int 337/337, dos veces seguidas, sin restos. firmante-persistencia ya no usa a gonza y fija el reloj de la prueba en el 25/11.
 - Estimado: 6h
 
 ### RF-02 — UI de Secretaría: Carga y Ficha de Edificios y Máquinas

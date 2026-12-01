@@ -1,504 +1,544 @@
-# Manual de uso de mant_asc — para quien nunca usó la aplicación
+# Manual de uso de mant_asc — Guía práctica para el Ingeniero en Jefe y su equipo
 
-Este manual explica, paso a paso y con palabras simples, cómo usar **mant_asc**, el sistema de inspecciones de ascensores de la Ciudad de Buenos Aires (CABA). No hace falta saber de computación. Si sabés abrir una página web y escribir un usuario y una clave, podés seguirlo.
+> **Última actualización:** 01/12/2026
 
-> **Cómo leerlo.** Cada pantalla tiene una captura. Lo que tenés que mirar o tocar está **rodeado con un borde magenta** (rosa fuerte). Los pasos están numerados. Hacelos en orden.
+Este manual explica, en palabras simples y sin tecnicismos, **cómo usar todas las funciones de `mant_asc`** para organizar y controlar el trabajo diario de mantenimiento e inspecciones de ascensores en CABA: desde la coordinación de los **RT de Calle** hasta el control de **fallas críticas**, la **auditoría de fotos** y la **certificación ante la AGC**.
 
-> **Importante.** Las capturas se sacaron con **datos de demostración** (edificios y personas de prueba que empiezan con «DEMO», `rt.beto`, etc.). En tu sistema real vas a ver tus propios edificios y personas. Las pantallas son las mismas.
+> 💡 **Otros formatos disponibles en esta misma carpeta:**
+> - **Guía interactiva para navegador:** abrí **[manual-interactivo.html](manual-interactivo.html)** con doble clic en Chrome o Edge (tiene buscador en vivo, filtro por puesto de trabajo, zoom en cada captura y lista tildable para recorrer la aplicación).
+> - **Versión PDF lista para imprimir o enviar:** **[MANUAL-DE-USO.pdf](MANUAL-DE-USO.pdf)** (formato A4 con índice clickeable, todas las capturas y páginas numeradas).
 
-## Qué hay en este manual
-
-1. [Qué es mant_asc](#1-qué-es-mant_asc)
-2. [Antes de empezar](#2-antes-de-empezar)
-3. [Entrar, salir y cambiar el tema](#3-entrar-salir-y-cambiar-el-tema)
-4. [Si sos de la Secretaría](#4-si-sos-de-la-secretaría)
-5. [Si sos el RT de calle (con el celular)](#5-si-sos-el-rt-de-calle-con-el-celular)
-6. [Portal Firmante](#6-portal-firmante)
-7. [Portal ECA](#7-portal-eca)
-8. [Inspección Técnica (el checklist)](#8-inspección-técnica-el-checklist)
-9. [Estado del Sistema](#9-estado-del-sistema)
-10. [Si sos Administrador: usuarios y permisos](#10-si-sos-administrador-usuarios-y-permisos)
-11. [Puesta en marcha de los avisos por WhatsApp](#11-puesta-en-marcha-de-los-avisos-por-whatsapp)
-12. [Problemas comunes](#12-problemas-comunes)
-13. [Glosario](#13-glosario)
-14. [Lo que la aplicación todavía no hace](#14-lo-que-la-aplicación-todavía-no-hace)
+> 🎯 **Cómo mirar las imágenes:** cada pantalla muestra la aplicación real funcionando. El botón o sector clave que tenés que mirar está **rodeado con un borde magenta (rosa fuerte)**. Los edificios con el nombre «DEMO» son ejemplos de práctica; en el uso diario vas a ver tus propios consorcios y personal.
 
 ---
 
-## 1. Qué es mant_asc
+## Elegí tu función y saltá directo a tu guía
 
-En CABA los ascensores de los edificios se revisan todos los meses. Esa revisión la hace una empresa que se llama **ECA** (Empresa Conservadora Aliada), y la controla la **AGC** (Agencia Gubernamental de Control).
-
-**mant_asc** sirve para organizar todo eso en un solo lugar:
-
-- Tener la lista de **edificios y ascensores** («máquinas») y saber dónde está cada uno en el mapa.
-- Saber **qué persona** tiene que ir a cada edificio.
-- Que esa persona haga la **inspección desde el celular**, con fotos, aunque no tenga señal.
-- Ver con un **semáforo** qué edificios todavía no fueron revisados este mes.
-- **Avisar por WhatsApp y por correo** cuando un ascensor tiene una falla grave.
-
-### Quién es quién
-
-| Rol en el sistema | Quién es | Qué hace |
+| Puesto / Función | Qué resolvés todos los días | Ir directo |
 |---|---|---|
-| **RT de Calle** | La persona que va al edificio | Inspecciona los ascensores con el celular |
-| **Secretaría** | La oficina | Carga edificios, asigna personas, mira el semáforo y aprueba los avisos |
-| **Firmante AGC** | El responsable técnico legal | Revisa los informes y autoriza la firma ante la AGC |
-| **ECA** | La empresa conservadora | Mira sus edificios y sus alertas |
-| **Administrador** | Quien maneja el sistema | Crea las cuentas de las demás personas |
+| 🏢 **Secretaría / Coordinación** | Cargar edificios y ascensores, asignar responsables, controlar el Semáforo, reasignar técnicos, aprobar avisos de fallas críticas y monitorear cada visita | [Sección 4 · Secretaría](#4-gestión-y-monitoreo-desde-secretaría) |
+| 📱 **RT de Calle (en el celular)** | Ver tus edificios abiertos en el mapa (incluso sin señal), confirmar llegada, registrar visitas fallidas, completar el checklist con fotos obligatorias y chatear | [Sección 5 · RT en el celular](#5-trabajo-del-rt-de-calle-desde-el-celular) · [Sección 6 · Inspección](#6-inspección-técnica-checklist-y-fotos-obligatorias) |
+| ✍️ **Firmante AGC (RT Legal)** | Revisar informes, verificar fotos obligatorias y firma del encargado, autorizar o rechazar la firma AGC y recibir avisos urgentes por Chat | [Sección 7 · Portal Firmante](#7-portal-firmante-rt-legal) |
+| 🛠️ **ECA (Conservadora)** | Ver el avance mensual de su flota, recibir alertas de equipos fuera de servicio con foto, descargar remito con constancia legal y chatear en privado | [Sección 8 · Portal ECA](#8-portal-eca-empresas-conservadoras) |
+| 💬 **Todo el equipo (Chat)** | Comunicarse en vivo entre oficina, técnicos, firmantes y conservadoras con etiquetas de edificio, fotos livianas y avisos automáticos | [Sección 9 · Chat Operativo](#9-chat-operativo) |
+| 🔐 **Administrador** | Dar de alta cuentas nuevas, asignar permisos y cerrar sesiones si se pierde un celular | [Sección 11 · Usuarios y permisos](#11-administración-de-usuarios-y-permisos) |
 
-Cada cuenta tiene **un solo rol**, y ese rol decide **qué pantallas ves**. Si una pantalla de este manual no te aparece, es porque tu rol no la usa. No es un error.
+---
+
+## Índice
+
+1. [Qué resuelve mant_asc en el trabajo diario](#1-qué-resuelve-mant_asc-en-el-trabajo-diario)
+2. [Antes de empezar](#2-antes-de-empezar)
+3. [Ingresar, recuperar clave, buscador rápido, tema y salir](#3-ingresar-recuperar-clave-buscador-rápido-tema-y-salir)
+4. [Gestión y monitoreo desde Secretaría](#4-gestión-y-monitoreo-desde-secretaría)
+5. [Trabajo del RT de Calle (desde el celular)](#5-trabajo-del-rt-de-calle-desde-el-celular)
+6. [Inspección Técnica (Checklist y fotos obligatorias)](#6-inspección-técnica-checklist-y-fotos-obligatorias)
+7. [Portal Firmante (RT Legal)](#7-portal-firmante-rt-legal)
+8. [Portal ECA (Empresas Conservadoras)](#8-portal-eca-empresas-conservadoras)
+9. [Chat Operativo](#9-chat-operativo)
+10. [Mapa sin conexión (para trabajar sin señal)](#10-mapa-sin-conexión-para-trabajar-sin-señal)
+11. [Administración de usuarios y permisos](#11-administración-de-usuarios-y-permisos)
+12. [Canales de aviso (Chat interno, correo electrónico y WhatsApp)](#12-canales-de-aviso-chat-interno-correo-electrónico-y-whatsapp)
+13. [Problemas comunes](#13-problemas-comunes)
+14. [Glosario simple](#14-glosario-simple)
+15. [Notas importantes de funcionamiento](#15-notas-importantes-de-funcionamiento)
+
+---
+
+## 1. Qué resuelve mant_asc en el trabajo diario
+
+En CABA los ascensores de cada edificio se inspeccionan todos los meses. En ese circuito participan la empresa conservadora (**ECA**), el técnico que recorre los edificios (**RT de Calle**), la oficina que coordina y controla (**Secretaría / Jefatura**) y el profesional que certifica ante la **AGC** (**Firmante**).
+
+**mant_asc** reúne todo ese seguimiento en un solo lugar, accesible desde la computadora y desde el celular:
+
+- **Padrón completo de edificios y ascensores:** dirección, administración, encargado, horarios de atención, pisos, tipo de cada ascensor y ubicación exacta en el mapa de CABA.
+- **Responsables claros por edificio (Terna):** cada consorcio tiene asignado su **RT de Calle**, su **Firmante AGC** y su **ECA**.
+- **Seguimiento mensual con Semáforo:** sabés al instante qué edificios ya se visitaron, cuáles están pendientes y cuáles vienen atrasados, y podés **reasignar un edificio a otro técnico** en segundos.
+- **Control en calle desde el celular (incluso sin señal):** el técnico ve en el mapa qué edificios están abiertos en ese momento, confirma su presencia al llegar, deja constancia con foto si no lo dejaron pasar y completa la inspección con **fotos obligatorias** y **firma digital del encargado**.
+- **Reacción rápida ante fallas graves:** cuando un ascensor queda *Fuera de Servicio* o tiene una *Falla Crítica*, salta una alerta inmediata en oficina, se emite el **PDF Legal MAICON S.R.L.**, aparece la alerta con foto y remito en el **Portal ECA**, y al aprobarse llega automáticamente por **Chat privado** al Firmante y a la ECA.
+- **Auditoría visual para firmar ante la AGC:** el Firmante revisa las fotos obligatorias y la conformidad del encargado antes de autorizar.
+- **Chat Operativo integrado:** toda la comunicación queda ordenada por edificio dentro del sistema, cuidando la privacidad de cada conservadora.
+
+### Quién es quién en la aplicación
+
+| Perfil | Quién es | Qué puede hacer |
+|---|---|---|
+| **RT de Calle** | El técnico que visita el edificio con su celular | Ve su Mapa del RT, registra visitas fallidas, completa la Inspección Técnica y usa el Chat Operativo |
+| **Secretaría** | Oficina / coordinación operativa | Administra edificios, asigna ternas, controla el Semáforo, aprueba avisos críticos, revisa el Monitoreo de visitas y chatea con el equipo |
+| **Firmante AGC** | Ingeniero / Responsable Técnico legal | Audita informes y fotos obligatorias, autoriza o rechaza la firma AGC y recibe avisos críticos por Chat |
+| **ECA** | Empresa conservadora aliada | Consulta únicamente la cobertura y alertas de su propia flota, descarga remitos dejando constancia legal y usa el Chat en privado |
+| **Administrador** | Responsable general del sistema | Tiene acceso completo y administra las cuentas, permisos y sesiones activas |
+
+> **Privacidad garantizada entre empresas:** cada cuenta ve únicamente lo que corresponde a su función. Una conservadora (**ECA**) nunca puede ver los edificios, alertas ni conversaciones de otra empresa conservadora.
 
 ---
 
 ## 2. Antes de empezar
 
-Necesitás:
+Sólo necesitás:
+- Un navegador común (**Chrome**, **Edge** o **Firefox**) en la computadora o en el celular.
+- La **dirección web** de tu empresa (te la entrega quien administra el sistema).
+- Tu **usuario** y tu **contraseña** personales.
 
-- Un **navegador** (Chrome, Edge o Firefox) en la compu o en el celular.
-- La **dirección web** de la aplicación. Te la pasa quien administra el sistema. (Para pruebas en una compu propia es `https://localhost:8050`.)
-- Tu **usuario** y tu **contraseña**. Te los da el Administrador (ver [la sección 10](#10-si-sos-administrador-usuarios-y-permisos)).
+<details>
+<summary>🧪 <strong>Si estás probando el entorno de capacitación (cuentas de práctica)</strong></summary>
 
-Para practicar existen cuentas de demostración. Todas usan la misma clave de práctica, `Demo-Clave-2026`:
+En el entorno de prueba podés recorrer todos los perfiles usando la clave de práctica **`Demo-Clave-2026`**:
 
-| Usuario | Rol | Para probar |
+| Usuario | Perfil | Qué te permite recorrer |
 |---|---|---|
-| `demo.secretaria` | Secretaría | La sección 4 |
-| `rt.beto`, `rt.ana`, `rt.carla`, `rt.diego` | RT de Calle | La sección 5 |
-| `demo.admin` | Administrador | La sección 10 |
+| `demo.secretaria` | **Secretaría** | Edificios, ternas, Semáforo, Avisos, Monitoreo y Chat |
+| `rt.beto`, `rt.ana`, `rt.carla`, `rt.diego` | **RT de Calle** | Mapa del RT, visitas fallidas, Inspección y Chat |
+| `demo.firmante` | **Firmante AGC** | Auditoría de fotos, autorización AGC y Chat de avisos |
+| `demo.eca` | **ECA (`ECA Demo`)** | Portal ECA, alerta crítica con foto, Remito y Chat privado |
+| `demo.admin` | **Administrador** | Alta de usuarios, permisos y cierre remoto de sesiones |
 
-> **Cuidado.** Esas cuentas son solo de práctica. En un sistema real **no se deben usar**: se crean cuentas con las personas verdaderas y claves propias.
+*(En el sistema real de la empresa cada persona entra con su propio usuario y su contraseña privada).*
+
+</details>
 
 ---
 
-## 3. Entrar, salir y cambiar el tema
+## 3. Ingresar, recuperar clave, buscador rápido, tema y salir
 
-### Paso 1 · Entrar
-
-1. Abrí la dirección web de la aplicación.
-2. Escribí tu **usuario** y tu **contraseña**.
-3. Tocá el botón **Ingresar al Sistema**.
+### Paso 1 · Entrar a la aplicación
+1. Abrí la dirección web de `mant_asc`.
+2. Escribí tu **usuario** y tu **contraseña** (podés tocar **Ver** para controlar lo que escribiste).
+3. Tocá **Ingresar al Sistema**.
 
 ![Pantalla de ingreso con el botón Ingresar al Sistema resaltado](imagenes/01-ingreso.png)
 
-**Qué tenés que ver:** entrás a la pantalla principal. Si te equivocaste de usuario o de clave, aparece un mensaje de error y podés intentar de nuevo.
-
-### Paso 2 · Si te olvidaste la contraseña
-
+### Paso 2 · Si olvidaste tu contraseña
 1. En la pantalla de ingreso tocá **Olvidé mi contraseña**.
-2. Escribí tu **usuario** o tu **email**.
-3. Tocá **Enviarme el enlace**.
-4. Abrí tu correo: te llega un enlace para elegir una contraseña nueva.
+2. Escribí tu **usuario** o tu **correo electrónico** y tocá **Enviarme el enlace**.
+3. Abrí tu correo y entrá al enlace para elegir una clave nueva.
 
 ![Pantalla Recuperar el acceso con el campo de usuario o email resaltado](imagenes/02-olvide-contrasena.png)
 
-Para volver, tocá **Volver al ingreso**.
+> Si tu cuenta todavía no tiene un correo electrónico cargado, pedile al Administrador que lo agregue desde *Usuarios y permisos*.
 
-> Si tu cuenta **no tiene email cargado**, el sistema no puede mandarte el enlace. Pedile al Administrador que lo cargue o que te cree una clave nueva.
+### Paso 3 · Conocer la pantalla principal y el menú lateral
+A la **izquierda** encontrás todas las secciones habilitadas para tu perfil:
+- **Portal Firmante (RT Legal)**
+- **Inspección Técnica (Checklist)**
+- **Portal ECA (Conservadoras)**
+- **Secretaría (Edificios y Máquinas)**
+- **Chat Operativo** *(muestra un globo azul cuando tenés mensajes sin leer)*
+- **Mapa sin conexión**
+- **Usuarios y permisos** *(visible sólo para el Administrador)*
 
-### Paso 3 · Conocer la pantalla principal
+![Pantalla principal con el menú lateral resaltado](imagenes/03-pantalla-principal.png)
 
-A la **izquierda** hay un menú con las secciones que tu rol puede usar (por ejemplo «Portal Firmante», «Secretaría (Edificios y Máquinas)», «Estado del Sistema»). Tocá una para ir a ella. Arriba hay un **buscador** para encontrar un consorcio, una máquina (M1, M2) o un portal.
+### Paso 4 · Buscador rápido superior
+Arriba a la derecha tenés un **buscador general** (también podés abrirlo tocando `Ctrl + K`). Escribí el nombre de un edificio, una calle, un ascensor (`M1`, `M2`) o el nombre de una sección para llegar directo sin buscar en los menús.
 
-![Pantalla principal con el menú de secciones resaltado](imagenes/03-pantalla-principal.png)
+![Buscador rápido superior encontrando un edificio](imagenes/03b-buscador-global.png)
 
-### Paso 4 · Cambiar entre tema oscuro y claro
+### Paso 5 · Cambiar entre tema oscuro y claro, y Cerrar sesión
+Abajo a la izquierda, junto a tu nombre:
+- El botón del **sol / luna** cambia al instante entre **modo oscuro** y **modo claro** (también adapta los colores del mapa).
+- El ícono de **salida** cierra tu sesión. Usalo siempre que compartas una computadora o celular.
 
-Abajo a la izquierda hay un botón con el dibujo de un sol o una luna (**Cambiar tema visual**). Cada vez que lo tocás, la pantalla pasa de oscura a clara o al revés. Es solo cuestión de comodidad: no cambia ningún dato.
-
-![Botón Cambiar tema visual resaltado](imagenes/04-cambiar-tema.png)
-
-### Paso 5 · Salir
-
-Tocá **Cerrar sesión** (junto a tu nombre, abajo a la izquierda). Hacelo siempre si usás una compu o un celular que no es tuyo.
+![Modo claro activado con el botón de tema resaltado](imagenes/04-cambiar-tema.png)
 
 ---
 
-## 4. Si sos de la Secretaría
+## 4. Gestión y monitoreo desde Secretaría
 
-Entrá a **Secretaría (Edificios y Máquinas)** en el menú. Arriba vas a ver cinco pestañas:
-
+Esta es la pantalla central para coordinar edificios y monitorear a los RT de Calle. Al entrar en **Secretaría (Edificios y Máquinas)** tenés **cinco pestañas** arriba:
 **Edificios y Máquinas · Asignación de Roles de Trabajo · Semáforo · Avisos a la ECA · Monitoreo**
 
-### 4.1 Edificios y Máquinas
+---
 
-Es la lista de todos los edificios («consorcios») cargados y de sus ascensores («máquinas»).
+### 4.1 Edificios y Máquinas (Padrón y Ficha Oficial)
+1. A la izquierda figura la lista de **edificios empadronados**, con buscador por nombre o dirección y cantidad de ascensores.
+2. Al elegir un edificio, a la derecha se abre su **Ficha Oficial**: datos de la administración, encargado y teléfono, pisos, horarios de acceso, ubicación en el mapa y listado de ascensores (`M1`, `M2`…).
+3. Tocando **✏️ Editar Datos Operativos y Equipos** podés actualizar cualquier dato, modificar horarios o arrastrar el pin en el mapa.
+4. Arriba a la derecha tenés tres botones clave:
+   - **🗺️ Vista Mapa**: ubica todos los consorcios sobre el mapa de CABA.
+   - **Importar Excel AGC**: carga varios edificios y máquinas de una sola vez desde la planilla oficial de la AGC. **Si la planilla no trae coordenadas, el sistema ubica automáticamente cada dirección de CABA en el mapa.**
+   - **+ Alta de Nuevo Consorcio**: agrega un edificio nuevo manualmente.
 
-1. Tocá la pestaña **Edificios y Máquinas**.
-2. A la izquierda ves la lista de **edificios empadronados**, con su dirección y cuántas máquinas tienen.
-3. Tocá un edificio: a la derecha se abre su **Ficha oficial**, con los datos del edificio y de sus ascensores.
+![Pestaña Edificios y Máquinas con lista de consorcios y ficha oficial](imagenes/05-edificios-y-maquinas.png)
 
-![Pestaña Edificios y Máquinas con la lista de edificios y la ficha de uno de ellos](imagenes/05-edificios-y-maquinas.png)
-
-Arriba a la derecha hay tres botones:
-
-- **Vista Mapa**: muestra los edificios sobre un mapa (ver 4.3).
-- **Importar Excel AGC**: carga muchos edificios de una vez desde una planilla.
-- **+ Alta de Nuevo Consorcio**: carga un edificio nuevo (ver 4.2).
+---
 
 ### 4.2 Dar de alta un edificio nuevo
-
 1. Tocá **+ Alta de Nuevo Consorcio**.
-2. Completá el formulario. Los campos con **asterisco (\*)** son obligatorios:
-   - **1. Datos del inmueble y consorcio:** nombre del consorcio\* y dirección en CABA\*.
-   - **2. Datos de la administración:** razón social o administrador, teléfono y email.
-   - **2B. Datos operativos para la calle (opcional):** nombre y teléfono del encargado del edificio, y la lista de pisos separados por coma.
-   - **Ubicación geográfica en mapa:** tocá **un punto del mapa** donde está el edificio. Aparece un pin rojo. Si te equivocaste, **arrastrá el pin** hasta el lugar correcto.
-   - **3. Máquinas AGC:** cargá los ascensores del edificio.
-3. Guardá el formulario con el botón del final de la pantalla.
+2. Completá el formulario (los campos con `*` son obligatorios):
+   - **Datos del inmueble y consorcio:** nombre`*` y dirección en CABA`*`.
+   - **Datos de la administración:** razón social, teléfono y correo para notificaciones.
+   - **Datos operativos para la calle:** nombre y teléfono del encargado, pisos del edificio y **horarios de atención** por día (esto le indica al RT en su mapa si el edificio está abierto o cerrado).
+   - **Ubicación automática en el mapa:** apenas escribís la calle y altura en CABA (o tocás **Ubicar dirección en el mapa**), el sistema **coloca solo el pin rojo en la cuadra exacta** y centra el mapa. Si hay varias calles posibles te muestra opciones para elegir con un clic, y siempre podés arrastrar el pin a mano si querés ajustar la esquina (lo mismo funciona al editar un consorcio existente).
+   - **Máquinas AGC:** agregá cada ascensor con su referencia (`M1`, `M2`…), tipo (**Tracción**, **Hidráulico** o **Montavehículos**) e indicá si comparten sala de máquinas.
+3. Tocá el botón final para guardar.
 
-![Formulario de alta de consorcio con el primer campo resaltado y el mapa para fijar la ubicación](imagenes/06-alta-consorcio.png)
+![Alta de consorcio ubicando automáticamente el pin en el mapa de CABA](imagenes/06-alta-consorcio.png)
 
-**Por qué importa el pin:** con la ubicación cargada, el RT de calle ve el edificio en su mapa y el Semáforo también. Un edificio **sin ubicación** no aparece en el mapa, pero sí en las listas.
+---
 
-### 4.3 Ver los edificios en el mapa
+### 4.3 Vista Mapa de toda la cartera
+Al tocar **Vista Mapa** ves todos tus edificios ubicados en CABA.
+- El botón indica cuántos edificios tienen ubicación cargada (por ejemplo `4/5`).
+- Usá **+** y **−** para acercar o alejar. Si hay varios edificios muy cerca, acercá el mapa para leer todos los nombres con claridad.
 
-1. En **Edificios y Máquinas**, tocá **Vista Mapa**.
-2. Ves todos los edificios con ubicación. El texto del botón dice cuántos hay, por ejemplo «4/5» (4 con ubicación de 5 en total).
-3. Usá los botones **+** y **−** del mapa (o la rueda del mouse con la tecla **Ctrl**) para acercar y alejar. Arrastrá el mapa para moverlo.
-4. Si hay muchos edificios juntos, algunos nombres se ocultan para que no se pisen. **Acercá** el mapa y reaparecen.
+![Vista Mapa con todos los edificios empadronados](imagenes/07-vista-mapa.png)
 
-![Vista Mapa con el mapa de edificios resaltado](imagenes/07-vista-mapa.png)
+---
 
-### 4.4 Asignación de Roles de Trabajo
+### 4.4 Asignación de Roles de Trabajo (Terna de responsables)
+Cada edificio lleva asignada su **terna de tres responsables**:
+1. **RT de Calle** (técnico que recorre el edificio)
+2. **Firmante AGC** (profesional que revisa y firma)
+3. **ECA** (empresa conservadora aliada)
 
-Cada edificio tiene un **grupo de tres personas responsables**: el RT de calle, el Firmante y la ECA. Esta pestaña muestra quién es quién en cada edificio.
+Desde esta pestaña elegís o cambiás a los responsables y sus datos de contacto. Cuando los tres están cargados figura como **ASIGNADO**, y la asignación se actualiza al instante en el Semáforo, el Mapa del RT, el Portal Firmante y el Portal ECA.
 
-1. Tocá **Asignación de Roles de Trabajo**.
-2. Cada fila muestra el edificio, su dirección, las tres personas (por ejemplo «rt.beto · Firmante Demo · ECA Demo») y la marca **ASIGNADO** si el grupo está completo.
+![Pestaña Asignación de Roles de Trabajo](imagenes/08-asignacion-de-roles.png)
 
-![Pestaña Asignación de Roles de Trabajo con la lista de edificios y sus responsables](imagenes/08-asignacion-de-roles.png)
+---
 
-### 4.5 El Semáforo
+### 4.5 Semáforo mensual y reasignación de RT de Calle
+El **Semáforo** es la herramienta clave para controlar el cumplimiento mensual de los técnicos:
 
-El Semáforo te dice **qué edificios todavía no se inspeccionaron este mes**.
-
-1. Tocá **Semáforo**.
-2. Arriba ves la fecha («Al 21/11/2026») y un contador de **Rojo**, **Amarillo** y **Verde**.
-3. Debajo ves el mapa con un **pin de color** por edificio, y más abajo la lista.
-
-Los colores significan:
-
-| Color | Qué quiere decir |
+| Color | Qué indica |
 |---|---|
-| **Verde** | Ya se inspeccionó este mes, o está pendiente pero estamos del día 1 al 10 |
-| **Amarillo** | Pendiente, del día 11 al 20 |
-| **Rojo** | Pendiente, del día 21 en adelante |
+| 🟢 **Verde** | El edificio ya fue inspeccionado este mes, o está pendiente pero estamos entre el **día 1 y el 10** |
+| 🟡 **Amarillo** | Sigue pendiente entre el **día 11 y el 20** del mes |
+| 🔴 **Rojo** | Sigue pendiente desde el **día 21 en adelante** (requiere atención prioritaria) |
 
-![Pestaña Semáforo con el contador, la leyenda y el mapa de edificios](imagenes/09-semaforo.png)
+Podés cambiar la fecha en **Ver el semáforo al día** para revisar cómo estaba o cómo se proyecta cualquier día del mes.
 
-Podés cambiar la fecha con **Ver el semáforo al día** para ver cómo estaba (o cómo va a estar) otro día del mes.
+![Pestaña Semáforo mensual con contadores y mapa por color](imagenes/09-semaforo.png)
 
-> El mapa muestra **solamente edificios**. No muestra dónde está cada técnico en este momento: la aplicación no sigue a nadie.
+#### Reasignar un edificio a otro técnico
+Si un RT se atrasa, se enferma o está sobrecargado:
+1. En la lista debajo del mapa (o tocando un pin rojo), tocá **Reasignar**.
+2. Se abre un panel que muestra el **RT actual** y te recomienda automáticamente un **RT sugerido** (el técnico que menos edificios pendientes tiene ese mes).
+3. Elegí al nuevo técnico y tocá **Confirmar reasignación**. El movimiento queda registrado a tu nombre en *Reasignaciones registradas* y el edificio aparece de inmediato en el mapa del nuevo técnico.
 
-#### Cambiar a la persona que va a un edificio (Reasignar)
+![Botón Reasignar en la lista del Semáforo](imagenes/10-semaforo-reasignar.png)
 
-En la lista, cada edificio pendiente tiene un botón **Reasignar**. Sirve para pasar el edificio a otro RT de calle (por ejemplo, si el primero se enfermó).
-
-1. Tocá **Reasignar** en la fila del edificio.
-
-   ![Lista del Semáforo con el botón Reasignar resaltado](imagenes/10-semaforo-reasignar.png)
-
-2. Se abre un panel. Muestra el **RT actual**, el **RT sugerido** (el que menos edificios pendientes tiene este mes) y una lista para elegir a otro.
-3. Elegí a la persona.
-4. Tocá **Confirmar reasignación**. Hasta que no toques ese botón **no cambia nada**. Si te arrepentís, tocá **Cancelar**.
-5. El cambio queda **registrado a tu nombre** en «Reasignaciones registradas».
-
-![Panel de reasignación con el RT actual, el sugerido y el botón Confirmar reasignación](imagenes/10b-reasignar-panel.png)
-
-### 4.6 Avisos a la ECA
-
-Cuando un ascensor tiene una **falla crítica**, el sistema prepara un aviso para la ECA y el Firmante. **Ningún aviso sale solo:** una persona de la Secretaría lo revisa y decide si se manda.
-
-1. Tocá **Avisos a la ECA**.
-2. Arriba hay un **cartel** que dice si WhatsApp está activo:
-   - **«WhatsApp no configurado»**: los avisos aprobados **no salen por WhatsApp** (sí por correo). Es normal hasta hacer la puesta en marcha de la [sección 11](#11-puesta-en-marcha-de-los-avisos-por-whatsapp).
-   - **«WhatsApp activo: Meta»** (o Twilio): los avisos aprobados salen también por WhatsApp.
-3. Si no hay avisos, dice **«No hay avisos.»**
-
-![Pestaña Avisos a la ECA sin avisos y con el cartel de WhatsApp no configurado](imagenes/11-avisos-a-la-eca.png)
-
-Cuando **hay** un aviso pendiente:
-
-1. Leé el aviso (edificio, máquina, estado y detalle de la falla).
-2. Tocá **Aprobar y enviar** si es correcto.
-3. Mirá la lista de **envíos** del aviso: cada envío tiene su estado.
-
-Ejemplo con el cartel «No configurado»:
-
-![Aviso pendiente con WhatsApp no configurado y el cartel resaltado](imagenes/21-avisos-whatsapp-no-configurado.png)
-
-Ejemplo con WhatsApp activo:
-
-![Aviso pendiente con el cartel WhatsApp activo resaltado](imagenes/22-avisos-whatsapp-activo.png)
-
-**Los estados de un envío de WhatsApp, de menor a mayor:**
-
-| Estado | Qué significa en criollo |
-|---|---|
-| **Aceptado** | WhatsApp recibió el mensaje, pero **todavía no confirmó** que llegó |
-| **Enviado** | WhatsApp lo mandó |
-| **Entregado** | Llegó al teléfono |
-| **Leído** | La persona lo abrió |
-| **Falló** | No se pudo entregar. Se muestra el motivo |
-
-El estado **no vuelve para atrás**: si ya figura «Leído», una noticia vieja no lo cambia a «Enviado».
-
-![Un envío «Aceptado por WhatsApp: todavía sin confirmación de entrega»](imagenes/23-avisos-aceptado.png)
-
-Para ver cómo avanzaron los envíos, tocá **Actualizar estados**. Un envío con problemas se puede volver a mandar con **Reintentar envío**.
-
-![Envíos con los estados «Leído» y «Falló» y el motivo del fallo](imagenes/24-avisos-leido-y-fallo.png)
-
-> Si aparece el cartel **«No se pudo consultar el estado de WhatsApp»**, la bandeja sigue funcionando; solamente no podés ver el estado real por un rato. Probá **Actualizar estados** más tarde.
-
-### 4.7 Monitoreo
-
-Es la **tabla de todas las visitas** del mes, con un mapa arriba.
-
-1. Tocá **Monitoreo**.
-2. Podés **filtrar** por dirección, por ECA, por inspector o por estado de la visita (**Recorrida**, **Pendiente de Visita**, **Advertencia**). El botón **Limpiar filtros** deja todo como estaba.
-3. Cada fila muestra la dirección, la máquina, el inspector, el estado, la fecha y hora, el checklist, y el Firmante con su autorización.
-4. Al final de cada fila hay acciones:
-   - **Ver fotos e informe**: abre las fotos y el informe de la visita.
-   - **Enviar Remito a ECA**: aparece en visitas recorridas.
-   - **Reclamar a Admin**: aparece en visitas con advertencia.
-   - Si dice **«Sin visita todavía»**, no hay nada para hacer: nadie visitó esa máquina.
-
-![Pestaña Monitoreo con el mapa y la tabla de visitas](imagenes/12-monitoreo.png)
+![Panel de reasignación con RT sugerido y botón Confirmar reasignación](imagenes/10b-reasignar-panel.png)
 
 ---
 
-## 5. Si sos el RT de calle (con el celular)
+### 4.6 Alertas críticas en tiempo real y Bandeja «Avisos a la ECA»
+Cuando un RT de Calle detecta una **falla crítica** o deja un ascensor **Fuera de Servicio**:
 
-El RT de calle usa la aplicación **desde el celular, parado frente al edificio**. Entrá con tu usuario (por ejemplo `rt.beto`). Abajo vas a ver dos botones: **Mapa** e **Inspección**.
+1. **Aviso inmediato en pantalla:** aparece una alerta urgente en vivo tanto en Secretaría como en el portal del Firmante del edificio. Quien la abre primero queda registrado y silencia el aviso en las demás pantallas.
 
-### 5.1 El mapa y tus edificios del día
+![Alerta de falla crítica en tiempo real en Secretaría](imagenes/11b-alerta-falla-tiempo-real.png)
 
-1. Entrá a **Mapa**. Arriba dice «Hola» y tu usuario, con la hora.
-2. Ves un mapa con **un pin por cada edificio que tenés pendiente**. Cada pin tiene un color:
-   - **Verde — Abierto ahora**: el edificio está abierto en este momento.
-   - **Rojo — Cerrado**: está cerrado en este momento.
-   - **Amarillo — A coordinar**: no hay horario cargado; hay que llamar para coordinar.
-3. Más abajo está la lista **«Edificios pendientes de hoy»**.
+2. **Revisión y aprobación en «Avisos a la ECA»:** ningún aviso formal sale sin tu aprobación. En esta pestaña encontrás cada falla pendiente o ya enviada:
+   - Podés abrir el detalle con **Ver informe** y bajar el documento formal con **Descargar PDF Legal** (con membrete oficial **MAICON S.R.L.** y código de verificación de autenticidad).
+   - Al tocar **Aprobar y enviar**, el sistema realiza todo automáticamente:
+     1. Envía un **mensaje privado por Chat Operativo al Firmante** asignado (con etiqueta del edificio y un enlace al informe válido por 7 días sin contraseña).
+     2. Envía un **mensaje privado por Chat Operativo a la ECA** del edificio con el mismo enlace seguro.
+     3. Envía el **correo electrónico con el PDF Legal adjunto** a la ECA (si el correo de la empresa está conectado; si hubiera un error de envío, podés reintentarlo con un clic).
+   - Debajo de cada aviso queda el registro exacto de qué salió (**Chat al Firmante: enviado**, **Chat a la ECA: enviado**, **Correo a la ECA**).
 
-![Mapa del RT en el celular con el pin de un edificio resaltado](imagenes/18-celular-mapa-del-rt.png)
-
-### 5.2 La tarjeta del edificio
-
-Tocá un pin y aparece la **tarjeta del edificio** con:
-
-- La **dirección**.
-- El **estado** (abierto, cerrado o a coordinar).
-- El **encargado** del edificio y su teléfono, si están cargados («Sin datos del encargado» si no).
-- Los **horarios** de cada día.
-- El botón **Cómo llegar**: abre la aplicación de mapas de tu celular con el camino.
-- El botón **Verificar que estoy en el edificio**: confirma que estás en el lugar.
-
-![Tarjeta del edificio con el botón Verificar que estoy en el edificio resaltado](imagenes/19b-celular-tarjeta-abajo.png)
-
-La **primera vez que entrás como RT de calle**, el sistema te muestra un **aviso de consentimiento** sobre el uso de tu ubicación (Ley 25.326). Hay que **leerlo y aceptarlo** para seguir: sin aceptarlo no se puede usar la pantalla. El texto aclara que la ubicación **no se usa para controlar tu recorrido ni tu horario** y que la ven la Secretaría y el Firmante del edificio. Para leerlo hace falta tener señal.
-
-### 5.3 Usar el mapa sin señal
-
-En la calle y en los sótanos a veces no hay señal. Por eso el mapa se puede **bajar una vez al celular** (ver la [sección 9](#9-estado-del-sistema)). Después, aunque no tengas señal:
-
-- El mapa y los pines se siguen viendo.
-- Un cartel te avisa que los edificios son **«los últimos datos descargados»** y de qué hora son.
-
-![Mapa del RT sin conexión con el cartel de los últimos datos descargados](imagenes/25-celular-sin-conexion.png)
-
-> **Sin señal no podés iniciar una inspección** nueva, porque necesita hablar con el sistema. Volvé a abrir la aplicación cuando tengas señal.
-
-### 5.4 Hacer la inspección
-
-1. Tocá **Inspección** (botón de abajo).
-2. Seguí los pasos de la [sección 8](#8-inspección-técnica-el-checklist).
-
-![Botón Inspección del celular](imagenes/20-celular-inspeccion.png)
+![Bandeja Avisos a la ECA con aviso pendiente y aviso enviado por Chat](imagenes/11-avisos-a-la-eca.png)
 
 ---
 
-## 6. Portal Firmante
+### 4.7 Monitoreo general de visitas y Visor de fotos
+Acá controlás **ascensor por ascensor** todo lo que ocurrió en el mes:
+- **Filtros:** buscá por dirección, por ECA, por inspector o por estado (**Recorrida**, **Advertencia**, **Pendiente de Visita**).
+- **Qué ves y podés hacer en cada fila:**
+  - **Recorrida:** el técnico completó la visita. Podés tocar **Ver fotos e informe** y **Enviar Remito a ECA**.
+  - **Advertencia:** el técnico fue al edificio pero no pudo inspeccionar (por ejemplo, encargado ausente o sala cerrada). Se habilita el botón **Reclamar a Admin** para dejar registro del reclamo a la administración del consorcio.
+  - **Pendiente de Visita:** todavía no fue visitado en el mes.
 
-El **Firmante** es la persona responsable ante la AGC. En **Portal Firmante (RT Legal)** ve:
+![Pestaña Monitoreo mostrando Advertencia, Recorrida y Pendiente de Visita](imagenes/12-monitoreo.png)
 
-- Un resumen: **Total de máquinas**, **Recorridas**, **Pendientes**, **Advertencias** y **Autorizadas AGC**.
-- Una tarjeta por cada máquina, con su edificio, la ECA, el RT de calle, el mes y el estado (**Recorrida**, **Pendiente de visita** o **Advertencia**).
-- El botón **Auditar Informe y Fotos** de cada máquina.
+Al tocar **Ver fotos e informe** se abre la ventana de auditoría visual donde ves las fotos tomadas por el técnico (**Frente de cabina y botonera**, **Cables de tracción**, fotos de fallas o paradas) y el informe completo.
 
-![Portal Firmante con el resumen y las tarjetas de las máquinas](imagenes/13-portal-firmante.png)
+![Visor Ver fotos e informe desde Secretaría](imagenes/12b-monitoreo-visor-fotos.png)
 
-**Quién autoriza la firma:** solamente el **Firmante**. La Secretaría y el Administrador pueden **mirar** («Vista de lectura: todos los Firmantes») pero **no firman**. La pantalla lo recuerda con un cartel.
+<details>
+<summary>✅ <strong>Resumen de control diario para el Ingeniero en Jefe / Secretaría</strong></summary>
 
----
+- [ ] Revisar si saltó alguna **alerta crítica** y aprobar el aviso correspondiente en *Avisos a la ECA*.
+- [ ] Mirar el **Semáforo** del mes y reasignar edificios en amarillo o rojo al técnico con menor carga.
+- [ ] Controlar en **Monitoreo** las visitas en **Advertencia** y gestionar el reclamo con la administración.
+- [ ] Revisar las fotos obligatorias y respuestas en el **Chat Operativo**.
 
-## 7. Portal ECA
-
-La **ECA** (empresa conservadora) entra a **Portal ECA (Conservadoras)**. Es una pantalla **de solo lectura**: se mira, no se modifica.
-
-1. Elegí la **empresa** en la lista de arriba.
-2. Elegí el **mes** en «Período / Mes».
-3. Mirá:
-   - **Alertas críticas de flota**: máquinas **fuera de servicio** con el motivo y la fecha de detección. Cada una tiene el botón **Despachar Alerta WhatsApp**.
-   - **Medidor de cobertura mensual**: cuántas máquinas hay, cuántas se inspeccionaron, cuántas se firmaron ante la AGC y cuántas faltan visitar.
-   - La **tabla de flota**: una fila por máquina con su edificio, el RT de calle, el estado de la inspección y la certificación legal.
-
-![Portal ECA con la alerta crítica, el medidor de cobertura y la tabla de flota](imagenes/15-portal-eca.png)
-
-> Si el WhatsApp no está configurado, el envío por WhatsApp no sale. Ver la [sección 11](#11-puesta-en-marcha-de-los-avisos-por-whatsapp).
+</details>
 
 ---
 
-## 8. Inspección Técnica (el checklist)
+## 5. Trabajo del RT de Calle (desde el celular)
 
-Es la pantalla donde el RT de calle **completa la revisión de un ascensor**. Funciona por **solapas** (pestañas).
+La pantalla del RT de Calle está pensada para usarse **con el celular en la mano frente al edificio**, incluso en zonas o sótanos sin señal.
 
-1. Tocá **Inspección Técnica (Checklist)** en el menú, o **Inspección** en el celular.
-2. Arriba dice si estás **«En línea»** o sin conexión. Los datos que escribas se guardan en el aparato como **borrador**, para no perderlos si se corta la señal. El botón **Limpiar borrador** los borra.
-3. Elegí la **máquina** (por ejemplo «M1 · Principal Tracción») y su **tipo de equipo** (Tracción, Hidráulico o Montavehículos).
-4. Contestá **«¿El equipo está en uso?»**:
-   - **Sí, en uso**: se habilitan las solapas para completar la revisión.
-   - **No, fuera de servicio**: el equipo no está andando. Hay que explicar el motivo. Un equipo fuera de servicio o con falla crítica puede dar lugar a un aviso como los de la [sección 4.6](#46-avisos-a-la-eca).
-5. Completá las solapas una por una y sacá las **fotos** que pida el checklist.
+### 5.1 Primer ingreso: Aviso de uso de ubicación (Ley 25.326)
+La primera vez que un técnico entra, ve un aviso claro que explica que su ubicación se usa **únicamente para confirmar que está en el edificio al iniciar una inspección o dejar constancia de una visita fallida**. La aplicación **no rastrea al técnico ni graba su recorrido**. Debe aceptarlo una sola vez para comenzar.
 
-![Pantalla de Inspección Técnica por Solapas con la pregunta de si el equipo está en uso](imagenes/14-inspeccion-tecnica.png)
+![Pantalla de consentimiento de ubicación Ley 25.326 en el celular](imagenes/20-celular-consentimiento.png)
 
-> En esta versión, el edificio de la pantalla («Edificio demo Av. Callao 450») es un **selector provisorio**: todavía no se conecta con «Inicio de visita». Es una limitación conocida (ver la [sección 14](#14-lo-que-la-aplicación-todavía-no-hace)).
+### 5.2 Mapa del RT y menú inferior de 3 botones
+Al ingresar ve el saludo con la hora, su **Mapa del RT** con los edificios pendientes y abajo **3 botones fijos**:
+- **Mapa** (recorrido del día y visitas fallidas)
+- **Inspección** (planilla de control del edificio iniciado)
+- **Chat** *(con contador azul de mensajes sin leer)*
+
+Los pines del mapa se pintan automáticamente según la hora actual y los horarios cargados del consorcio:
+- 🟢 **Verde — Abierto ahora:** el edificio está en horario de ingreso.
+- 🔴 **Rojo — Cerrado:** fuera de horario en este momento.
+- 🟡 **Amarillo — A coordinar:** sin horario cargado; conviene llamar al encargado antes de ir.
+
+![Mapa del RT en el celular con los 3 botones inferiores resaltados](imagenes/18-celular-mapa-del-rt.png)
+
+### 5.3 Tarjeta del edificio y confirmación de llegada
+Al tocar cualquier pin se abre la **Tarjeta del edificio**:
+- Muestra la dirección, si está abierto o cerrado, el nombre y teléfono del encargado (con botón para llamarlo) y los horarios de toda la semana.
+- **🧭 Cómo llegar:** abre la aplicación de mapas del celular con el recorrido armado.
+- **Verificar que estoy en el edificio:** comprueba que el técnico está en el lugar y habilita **Iniciar inspección**, cargando automáticamente los ascensores de ese edificio.
+
+![Tarjeta del edificio en el celular con botón Verificar que estoy en el edificio](imagenes/19-celular-tarjeta-del-edificio.png)
+
+### 5.4 Visita Fallida (cuando no se puede ingresar)
+Si el técnico llega al edificio y no puede realizar la inspección (encargado ausente, sin llaves de sala de máquinas, acceso impedido):
+1. En **Edificios pendientes de hoy**, toca **No se pudo realizar la inspección**.
+2. Selecciona la **Causa**, saca una **Foto del ingreso** y guarda la constancia. La **ubicación** y la **hora del celular** se completan solas y no se pueden modificar.
+3. **Qué sucede automáticamente en todo el sistema:**
+   - El edificio sale de sus pendientes del día (el sistema exige al menos **1 día** entre visitas fallidas).
+   - Todas las máquinas del edificio pasan a estado **«Advertencia»** en *Secretaría (Monitoreo)*, *Portal Firmante* y *Portal ECA*.
+   - **Regla de 3 advertencias:** en la **1.ª y 2.ª advertencia** queda registrada la constancia formal para reclamar a la administración; en la **3.ª advertencia**, el edificio queda **bloqueado** fuera del recorrido y aplica un **recargo del 45 % en facturación** (una única vez por máquina no inspeccionada; Secretaría o el Administrador pueden anular el recargo y desbloquearlo si se acuerda con el consorcio).
+
+![Constancia de visita fallida en el celular](imagenes/19b-celular-visita-fallida.png)
+
+### 5.5 Trabajar sin señal
+Si el técnico descargó el mapa de CABA una vez con Wi-Fi (tocando **Descargar mapa para usar sin señal**):
+- Aunque se quede sin señal, **sigue viendo las calles, sus pines y la lista de edificios** con un aviso claro indicando de qué hora son los últimos datos guardados.
+- Si ya inició una inspección, puede completar toda la planilla y sacar las fotos **sin internet**: todo se guarda en el celular y se envía solo al recuperar señal.
+
+![Mapa del RT funcionando sin señal en el celular](imagenes/25-celular-sin-conexion.png)
 
 ---
 
-## 9. Estado del Sistema
+## 6. Inspección Técnica (Checklist y fotos obligatorias)
 
-Sirve para saber si **todo está funcionando** y para **bajar el mapa al celular**.
+Cuando el RT toca **Iniciar inspección** desde el Mapa del RT, se abre la inspección con los **equipos reales de ese edificio**.
 
-1. Entrá a **Estado del Sistema**.
-2. Mirá las tarjetas. Cada una indica «En línea» cuando anda bien:
-   - **Backend (NestJS)**: el servidor de la aplicación.
-   - **Base de datos**: donde se guarda todo.
-   - **Modo offline (PWA)**: si la aplicación quedó preparada para trabajar sin señal.
-   - **Interfaz**: el tema visual elegido.
-3. Más abajo está **«Mapa de CABA para usar sin señal»**.
-4. Con **wifi**, tocá **Descargar mapa para usar sin señal**. Baja un archivo de unos 11 MB **una sola vez**. Cuando termina, dice «**Mapa guardado en este celular**», con el tamaño y la fecha.
-5. A partir de ahí, el mapa se ve completo **aunque no tengas señal**.
+### Paso 1 · Indicar si el ascensor está en uso
+1. Arriba se ve el edificio activo, un aviso verde que confirma que los datos se van guardando automáticamente en el celular y el botón **Limpiar borrador**.
+2. El técnico elige el ascensor (`M1`, `M2`…) y confirma su tipo (*Tracción*, *Hidráulico* o *Montavehículos*).
+3. Responde **«¿El equipo está en uso?»**:
+   - **SÍ, EN USO:** habilita las fotos obligatorias y las pestañas de inspección.
+   - **NO, FUERA DE SERVICIO:** pide el motivo y una foto del equipo. Al confirmarlo, registra la parada y genera una **Alerta Crítica automática** en el Portal ECA y en Secretaría.
 
-![Estado del Sistema con el mapa guardado en el aparato](imagenes/16-estado-del-sistema.png)
+![Pantalla de Inspección Técnica iniciada desde un edificio real](imagenes/14-inspeccion-tecnica.png)
 
-El botón **Actualizar** de la pantalla vuelve a consultar el estado.
+### Paso 2 · Fotos obligatorias del equipo (Normativa AGC)
+El sistema no deja cerrar el informe sin las fotos obligatorias, **incluso si el ascensor funciona perfecto**:
+- **Ascensores de Tracción o Montavehículos:** exige **Frente de cabina y botonera** y **Cables de tracción**.
+- **Ascensores Hidráulicos:** exige sólo **Frente de cabina y botonera** (la pantalla aclara automáticamente que no lleva cables de tracción).
+
+![Sección Fotos obligatorias del equipo y solapas del checklist](imagenes/14b-inspeccion-fotos-obligatorias.png)
+
+### Paso 3 · Completar las 5 solapas y cerrar con firma digital
+1. El técnico recorre las 5 solapas: **Sala de Máquinas · Cabina · Accesos · Caja · Fosa**.
+   - Si varios ascensores comparten sala de máquinas, los puntos de **Entorno compartido** se copian solos a los demás equipos de esa sala para evitar cargarlos dos veces.
+   - En **Accesos**, las fallas se anotan directamente sobre los **pisos reales** del edificio.
+   - Ante cualquier anomalía se puede adjuntar foto específica y observaciones.
+2. Completados todos los equipos, toca **Consolidar Informe y Proceder a Firma**.
+3. El **encargado o administrador** completa su nombre, apellido, carácter y DNI, y **firma con el dedo en la pantalla**.
+4. Al confirmar, el informe queda **cerrado y protegido contra alteraciones**, las máquinas pasan a estado **Recorrida** en todo el sistema y quedan listas para la auditoría del **Firmante AGC**.
 
 ---
 
-## 10. Si sos Administrador: usuarios y permisos
+## 7. Portal Firmante (RT Legal)
 
-Solamente el **Administrador** ve la sección **Usuarios y permisos**. Ahí se **crean las cuentas** de todas las personas.
+Es el panel donde el profesional responsable audita las visitas del mes y certifica las firmas ante la AGC.
 
-### Crear una cuenta
+### Vista general
+- **5 indicadores superiores:** Total de máquinas, Recorridas, Pendientes, Advertencias y Autorizadas AGC.
+- **Tarjetas por ascensor:** muestran edificio, conservadora (ECA), técnico que realizó la visita, mes en curso y estado (**Recorrida**, **Pendiente de visita** o **Advertencia**).
 
+![Portal Firmante con resumen mensual y tarjetas de ascensores](imagenes/13-portal-firmante.png)
+
+### Auditoría Técnica y autorización de firma
+Al tocar **Auditar Informe y Fotos** se abre la ventana de **Auditoría Técnica**:
+1. **Estado de la inspección:** técnico, fecha/hora exacta y empresa conservadora.
+2. **Fotos obligatorias (Normativa AGC):** muestra las fotos reales de **Cables de Tracción** y **Frente de Cabina y Botonera** con el sello **✓ PRESENTE**.
+3. **Conformidad del consorcio:** muestra la firma digital del encargado/administrador (**✓ FIRMADO**).
+4. **Decisión del Firmante:**
+   - **Autorizar Firma AGC:** aprueba la inspección y actualiza en el acto el porcentaje certificado del mes en el Portal ECA.
+   - **Rechazar:** devuelve el informe a Secretaría con el motivo para su corrección dentro de un plazo de **5 días hábiles**.
+   - Si un RT informó una parada (*Fuera de Servicio* o *Reparación Urgente*), el Firmante también puede **confirmar** o **rechazar** ese estado.
+
+![Ventana de Auditoría Técnica con fotos obligatorias y firma del encargado](imagenes/13b-firmante-auditoria.png)
+
+> **Control de permisos:** únicamente un usuario con perfil **Firmante** puede autorizar firmas AGC. Secretaría y Administrador pueden mirar esta pantalla en modo consulta, pero no firmar.
+
+---
+
+## 8. Portal ECA (Empresas Conservadoras)
+
+Es el portal de seguimiento exclusivo para cada empresa conservadora aliada. Es **de sólo lectura** sobre la flota y cada ECA **ve únicamente sus propios edificios y alertas**.
+
+1. Arriba figura el nombre de la conservadora y el selector **Período / Mes** (arranca automáticamente en el mes actual).
+2. **Alertas Críticas de Flota** *(aparecen apenas un ascensor queda Fuera de Servicio o con Reparación Urgente)*:
+   - Muestra el equipo, edificio, motivo, fecha/hora y la **foto de la cabina**.
+   - Al tocar **Descargar Remito de Notificación**, la ECA obtiene el comprobante oficial en PDF y queda registrado su **Acuse de Recibo Legal**. Si pasan 24 horas sin registrar el acuse, el sistema recuerda a la ECA, y a las 48 horas alerta a Secretaría.
+3. **Medidor de Cobertura Mensual:** gráfico circular de avance certificado + totales de **Flota Total**, **Inspeccionadas**, **Firmadas (Legal AGC)**, **Pendientes de visita** y **Con Advertencia**.
+4. **Flota Asignada:** lista completa de sus ascensores con código AGC, edificio, técnico asignado, estado de visita y certificación legal.
+
+![Portal ECA con alerta crítica con foto, remito, medidor de cobertura y flota](imagenes/15-portal-eca.png)
+
+---
+
+## 9. Chat Operativo
+
+El **Chat Operativo** centraliza las comunicaciones de trabajo dentro de la aplicación para no mezclarlas con celulares personales y mantener todo ordenado por edificio.
+
+### 9.1 Funciones principales del Chat
+- **Grupo General (Operarios e Ingenieros):** sala compartida entre Secretaría, RT de Calle, Firmantes y Administradores.
+- **Chats privados (1 a 1):** elegí cualquier integrante en la lista izquierda (cada uno muestra su función: *Secretaría*, *Técnico RT*, *Ing. Legal*, *ECA · Nombre*, *Admin*).
+- **Vincular un edificio y ascensor al mensaje:** antes de enviar, podés elegir el edificio en `(Opcional) Vincular Edificio…` y escribir la máquina (`M1`, `M2`). El mensaje aparece rotulado (`📍 DEMO Corrientes 100 · Ascensor M1`) para que todos sepan de qué equipo se habla.
+- **Fotos livianas y enlaces:** las fotos se achican automáticamente al enviarlas para no gastar datos ni demorar el chat. Tocando cualquier foto se ve grande y se cierra con la tecla **`Escape`**.
+- **Mensajes sin leer y notificaciones:** muestra contadores en cada conversación, en el menú lateral y en la pestaña del navegador. Con **Activar avisos del chat** recibís avisos en pantalla aunque estés trabajando en otra pestaña.
+- **Conexión y horarios claros:** indica si estás **● Conectado**, avisa de inmediato si un mensaje no pudo salir por falta de señal, y agrupa los mensajes por día (*Hoy*, *Ayer*, fecha) en formato de 24 horas.
+
+![Chat Operativo en Grupo General con etiquetas de edificio, foto y no leídos](imagenes/21-chat-grupo-general.png)
+
+### 9.2 Avisos críticos automáticos para el Firmante
+Cada vez que Secretaría aprueba una falla crítica en *Avisos a la ECA*, el **Firmante** recibe automáticamente un **mensaje privado** con la etiqueta del edificio, la descripción de la falla, quién la aprobó y un **enlace directo al informe** (se abre sin pedir contraseña y vence a los 7 días).
+
+![Aviso crítico aprobado recibido por el Firmante en el Chat privado](imagenes/22-chat-aviso-privado-firmante.png)
+
+### 9.3 El Chat desde el celular del RT de Calle
+En el celular el Chat se adapta a pantalla chica: primero ves tus conversaciones con los avisos de mensajes pendientes y al tocar una entrás directo al hilo.
+
+![Chat Operativo desde el celular del RT de Calle](imagenes/24-celular-chat-rt.png)
+
+### 9.4 Privacidad del Chat para las ECA
+Las empresas conservadoras también usan el **Chat Operativo**, pero con reglas estrictas de confidencialidad:
+- **No ven el Grupo General:** sólo tienen **conversaciones privadas** con Secretaría, Administrador y el personal asignado a sus propios edificios.
+- **Nunca ven a otras conservadoras** ni a edificios que no les pertenecen.
+- Reciben automáticamente los avisos críticos aprobados de sus ascensores y pueden coordinar la respuesta de la cuadrilla en el mismo hilo con Secretaría.
+
+![Chat de la ECA mostrando sólo conversaciones privadas sin grupo general](imagenes/23-chat-portal-eca.png)
+
+---
+
+## 10. Mapa sin conexión (para trabajar sin señal)
+
+La sección **Mapa sin conexión** permite guardar el mapa completo de calles de CABA una sola vez en el celular o la computadora:
+
+1. Con **Wi-Fi**, entrá a **Mapa sin conexión** (en el celular también está el botón debajo del Mapa del RT).
+2. Tocá **Descargar mapa para usar sin señal** (ocupa unos **10,7 MB**).
+3. Cuando termina, queda confirmado con el tamaño y la fecha.
+4. Desde ese momento, **todos los mapas de la aplicación** funcionan al instante **sin gastar datos móviles y aunque no tengas señal**.
+
+![Pantalla Mapa sin conexión con el botón de descarga resaltado](imagenes/16-mapa-sin-conexion.png)
+
+---
+
+## 11. Administración de usuarios y permisos
+
+Sólo el **Administrador** ve la pantalla **Usuarios y permisos**.
+
+### Dar de alta una persona
 1. Entrá a **Usuarios y permisos**.
-2. En **Nueva cuenta**, completá:
-   - **Usuario**: el nombre con el que va a entrar.
-   - **Nombre y apellido**.
-   - **Email**: ahí llega el enlace para elegir la contraseña.
-   - **Rol (permisos)**: **RT de Calle**, **Secretaría**, **Firmante AGC**, **ECA** o **Administrador**. Debajo del rol hay una frase que explica qué puede hacer.
-   - **Contraseña (opcional)**.
-3. Tocá **Crear usuario**.
+2. En **Nueva cuenta**, completá **Usuario**, **Nombre y apellido**, **Email** y elegí el **Rol** (*RT de Calle*, *Secretaría*, *Firmante AGC*, *ECA* o *Administrador*). Si es una **ECA**, indicá a qué empresa conservadora pertenece.
+3. **Contraseña (opcional):** **lo más seguro es dejarla vacía**. Así la persona genera su propia clave desde *Olvidé mi contraseña* y nadie más la conoce. Si preferís escribirla, debe tener al menos **10 caracteres**.
+4. Tocá **Crear usuario**.
 
-**Sobre la contraseña:**
+### Cerrar sesiones ante pérdida o robo de un celular
+En la lista **Cuentas del sistema** figura cada persona con su perfil, correo y sesiones activas. Si un técnico **pierde o le roban el celular**, tocá **Cerrar sesiones** en su fila: el sistema lo desconecta al instante de todos los dispositivos.
 
-- **La mejor opción es dejarla vacía.** El sistema genera una clave al azar que **nadie ve**, y la persona elige la suya con «Olvidé mi contraseña»: le llega el enlace por correo. Así nadie más conoce su clave.
-- Si la escribís vos, tiene que tener **al menos 10 caracteres**.
-
-![Pantalla Usuarios y permisos con el formulario de Nueva cuenta y la lista de cuentas](imagenes/17-usuarios-y-permisos.png)
-
-### La lista «Cuentas del sistema»
-
-Muestra el **usuario**, el **nombre**, el **rol**, el **email** y las **sesiones**. Si una cuenta dice «sin email (no puede recuperar la contraseña)», cargale un email. El botón **Cerrar sesiones** saca a esa persona de todos los aparatos donde esté conectada: usalo si se perdió un celular.
+![Pantalla Usuarios y permisos del Administrador](imagenes/17-usuarios-y-permisos.png)
 
 ---
 
-## 11. Puesta en marcha de los avisos por WhatsApp
+## 12. Canales de aviso (Chat interno, correo electrónico y WhatsApp)
 
-> Esta parte **no la hace el usuario común**. La hace quien administra el servidor, **una sola vez**. Se incluye para que se sepa qué falta si el cartel dice «WhatsApp no configurado».
-
-Para que el sistema mande WhatsApp se necesita **una cuenta con un proveedor** (Meta o Twilio) y un **número de teléfono**. Mientras eso no esté, la aplicación funciona igual, pero los avisos solo salen por correo.
-
-### Lista de verificación
-
-| # | Qué hacer | Quién |
-|---|---|---|
-| 1 | Crear la cuenta con el proveedor (Meta WhatsApp Cloud API **o** Twilio) | El dueño de la empresa |
-| 2 | Registrar y verificar el número de teléfono de la empresa | El dueño de la empresa |
-| 3 | Registrar la **plantilla** del mensaje en el panel del proveedor y esperar su aprobación (puede llevar **días**) | El dueño de la empresa |
-| 4 | Cargar las credenciales en las **variables de entorno del servidor** (nunca en el código ni en el repositorio) | Quien administra el servidor |
-| 5 | Configurar el **webhook** para que el proveedor avise el estado de cada mensaje | Quien administra el servidor |
-| 6 | Probar con un número propio y mirar el cartel de la bandeja de avisos | Secretaría |
-
-- **El texto exacto de la plantilla** (qué copiar, las 5 variables y sus ejemplos) está en [RF-08-plantilla-whatsapp.md](../pruebas/hu-11-hu-11-notificaciones-automatic/RF-08-plantilla-whatsapp.md).
-- **Las variables de entorno** están listadas, sin valores, en el archivo `.env.example` del repositorio.
-- **El webhook** tiene dos direcciones: `/api/whatsapp/webhook/meta` y `/api/whatsapp/webhook/twilio`. Ver [RF-09-entrega.md](../pruebas/hu-11-hu-11-notificaciones-automatic/RF-09-entrega.md).
-
-**Cómo saber que quedó bien:** en **Avisos a la ECA** el cartel pasa a **«WhatsApp activo: Meta»** (o Twilio), y al aprobar un aviso el envío avanza de «Aceptado» a «Entregado» y «Leído».
-
-> **Aviso de seguridad.** Las credenciales **no se pegan en chats, mails ni documentos**. Si alguna se expuso, hay que cambiarla.
+- **Chat Operativo (canal principal activo):** apenas Secretaría aprueba un aviso de falla crítica, el mensaje llega en el acto al **Firmante** y a la **ECA** por chat privado, con el enlace al informe válido por 7 días y registro de envío.
+- **Correo electrónico oficial:** se utiliza para enviar el enlace de *Olvidé mi contraseña* y para mandar el **PDF Legal MAICON S.R.L.** adjunto a la ECA. *(Si todavía no se conectó el correo de la empresa, los avisos salen igual por el Chat Operativo y el PDF Legal se puede descargar con un clic desde Secretaría para reenviarlo manualmente).*
+- **WhatsApp externo (en pausa):** actualmente el envío externo por WhatsApp se encuentra pausado por decisión operativa, ya que todos los avisos urgentes llegan en vivo y sin costos extra por el **Chat Operativo** dentro de la aplicación.
 
 ---
 
-## 12. Problemas comunes
+## 13. Problemas comunes
 
-| Qué pasa | Qué hacer |
+<details>
+<summary>🔑 <strong>No puedo ingresar o no me llega el correo de recuperación</strong></summary>
+
+- Revisá mayúsculas y minúsculas de tu usuario y clave (usá el botón **Ver**).
+- Si pediste recuperar tu clave, revisá la carpeta de **Spam / Correo no deseado**.
+- Si tu cuenta no tiene correo cargado, pedile al Administrador que lo agregue en *Usuarios y permisos*.
+
+</details>
+
+<details>
+<summary>🧭 <strong>No veo alguna de las pantallas del manual en mi menú</strong></summary>
+
+Es normal: cada perfil ve únicamente las pantallas que usa en su tarea diaria. Por ejemplo, *Usuarios y permisos* es exclusiva del Administrador, y el RT de Calle sólo ve *Mapa del RT*, *Inspección Técnica* y *Chat Operativo*.
+
+</details>
+
+<details>
+<summary>🗺️ <strong>Un edificio no aparece en el mapa o el mapa no se ve sin señal</strong></summary>
+
+- Si falta un edificio en el mapa: abrí su ficha en *Secretaría › Edificios y Máquinas*, tocá **Editar** y ubicá el pin sobre la dirección correcta. (Igualmente aparece en todas las listas).
+- Si no se ve sin señal: con Wi-Fi, entrá a **Mapa sin conexión** y tocá **Descargar mapa para usar sin señal** una sola vez.
+
+</details>
+
+<details>
+<summary>📷 <strong>El sistema no me deja cerrar o autorizar una inspección</strong></summary>
+
+- Revisá que hayas respondido **¿El equipo está en uso?** en **todos** los ascensores del edificio.
+- Verificá que estén cargadas las **Fotos obligatorias**: *Frente de cabina y botonera* (en todos) y *Cables de tracción* (en equipos de tracción).
+- Si entraste directo a *Inspección Técnica* sin elegir edificio, volvé primero al **Mapa del RT**, tocá el edificio y apretá **Iniciar inspección** estando en el lugar.
+
+</details>
+
+<details>
+<summary>💬 <strong>No me suenan los avisos del Chat o la ECA no ve el Grupo General</strong></summary>
+
+- Para recibir avisos cuando mirás otra pestaña, entrá a **Chat Operativo** y tocá **Activar avisos del chat** (y aceptá el permiso que pide el navegador).
+- Que una **ECA** no vea el Grupo General es intencional por privacidad: las conservadoras sólo tienen conversaciones privadas con la oficina y el personal de sus propios edificios.
+
+</details>
+
+<details>
+<summary>📱 <strong>Un técnico perdió el celular con la sesión abierta</strong></summary>
+
+Avisale de inmediato al Administrador para que entre a **Usuarios y permisos** y toque **Cerrar sesiones** en esa cuenta. El acceso queda bloqueado al instante en todos los equipos.
+
+</details>
+
+---
+
+## 14. Glosario simple
+
+| Palabra | Qué significa |
 |---|---|
-| **No me deja entrar** | Revisá mayúsculas y minúsculas del usuario y la clave. Si no te acordás, usá «Olvidé mi contraseña». |
-| **No me llega el correo de recuperación** | Mirá en «No deseado» o «Spam». Si tu cuenta no tiene email cargado, pedile al Administrador que lo cargue. |
-| **Me falta una pantalla del menú** | Tu rol no la usa. No es un error. El Administrador puede cambiarte el rol. |
-| **El mapa no se dibuja** | Si dice «El mapa no está disponible», falta el archivo del mapa en el servidor: avisale a quien administra (el archivo viene con la app; ver README). Si dice «Mapa sin descargar», conectate a una red para bajarlo. Si no dice nada, probá con otro wifi. |
-| **Un edificio no aparece en el mapa** | No tiene ubicación cargada. Abrí su ficha y fijá el punto en el mapa. Igualmente aparece en las listas. |
-| **No hay mapa sin señal en el celular** | Con wifi, entrá a **Estado del Sistema** y tocá **Descargar mapa para usar sin señal**. |
-| **Cartel «WhatsApp no configurado»** | Falta la puesta en marcha de la [sección 11](#11-puesta-en-marcha-de-los-avisos-por-whatsapp). Los avisos salen solo por correo. |
-| **Un envío figura «Falló»** | Leé el motivo que se muestra. Corregí el dato (por ejemplo, el teléfono) y tocá **Reintentar envío**. |
-| **Sin señal no puedo empezar la inspección** | Es así: necesita comunicarse con el sistema. Buscá señal o wifi. |
-| **Perdí un celular con la aplicación abierta** | Avisale al Administrador: en **Usuarios y permisos** puede tocar **Cerrar sesiones**. |
-
----
-
-## 13. Glosario
-
-| Palabra | Qué quiere decir |
-|---|---|
-| **AGC** | Agencia Gubernamental de Control: el organismo de CABA que controla los ascensores |
-| **ECA** | Empresa Conservadora Aliada: la empresa que mantiene los ascensores |
-| **RT** | Responsable Técnico |
-| **RT de Calle** | El técnico que visita el edificio con su celular |
-| **Firmante** | El responsable técnico que firma los informes ante la AGC |
+| **AGC** | Agencia Gubernamental de Control: organismo de CABA que controla los ascensores |
+| **ECA** | Empresa Conservadora Aliada: empresa encargada del mantenimiento mensual |
+| **RT de Calle** | Técnico que recorre el edificio con el celular y realiza la inspección |
+| **Firmante AGC** | Profesional responsable que audita y certifica ante la AGC |
 | **Consorcio** | El edificio y su administración |
-| **Máquina** | Un ascensor (se nombran M1, M2, M3…) |
-| **Ficha** | La hoja de datos oficial del edificio y sus máquinas |
-| **Checklist** | La lista de puntos que se revisan en cada ascensor |
-| **Semáforo** | El panel de colores que muestra qué edificios faltan inspeccionar |
-| **Terna** | El grupo de tres responsables de un edificio (RT de calle, Firmante y ECA) |
-| **Remito** | El comprobante de la visita que se manda a la ECA |
-| **Falla crítica** | Una falla grave, por ejemplo un ascensor fuera de servicio |
-| **Fuera de servicio** | El ascensor no funciona |
-| **Pin** | El marcador de un edificio en el mapa |
-| **Sin señal / offline** | Sin internet |
-| **Borrador** | Lo que escribiste y se guardó en el aparato, todavía sin enviar |
-| **Plantilla (WhatsApp)** | El texto del mensaje, aprobado de antemano por el proveedor |
-| **Webhook** | La forma en que WhatsApp le avisa al sistema si un mensaje llegó |
-| **PWA** | Una página web que se puede instalar como aplicación y funciona sin señal |
+| **Máquina** | Cada ascensor del edificio (`M1`, `M2`, `M3`…) |
+| **Terna** | El grupo de tres responsables de un edificio (RT de Calle, Firmante y ECA) |
+| **Semáforo** | Panel de colores (Verde / Amarillo / Rojo) que muestra el avance mensual de visitas |
+| **Advertencia** | Estado en el que quedan las máquinas de un edificio tras una visita fallida |
+| **Falla crítica** | Falla grave de seguridad que genera alerta inmediata y aviso formal |
+| **Remito y Acuse Legal** | Comprobante PDF que descarga la ECA dejando constancia legal de recepción |
+| **PDF Legal MAICON S.R.L.** | Documento oficial de deslinde con membrete y código de verificación de autenticidad |
+| **Fotos obligatorias** | Fotos de *Frente de cabina y botonera* y *Cables de tracción* exigidas en cada visita |
+| **Borrador local** | Guardado automático dentro del celular para no perder nada si se corta la señal |
 
 ---
 
-## 14. Lo que la aplicación todavía no hace
+## 15. Notas importantes de funcionamiento
 
-Para que no te lleves sorpresas, esto es lo que **hoy no está** o **no se pudo probar**:
-
-- **El envío real por WhatsApp no se probó con Meta ni Twilio.** Todo está construido y probado con simulaciones; falta la cuenta y el número reales (ver [sección 11](#11-puesta-en-marcha-de-los-avisos-por-whatsapp)).
-- **El historial de envíos de WhatsApp se guarda en memoria del servidor:** si el servidor se reinicia, se pierde.
-- **No hay seguimiento de técnicos en vivo.** El mapa muestra solo edificios.
-- **Sin señal no se puede iniciar una inspección.** Se ve el mapa y los últimos datos, nada más.
-- **Los datos del Mapa del RT quedan guardados sin cifrar en el celular** (nombres, direcciones y teléfonos de los encargados) hasta que cerrás sesión. Por eso hay que **cerrar sesión** en aparatos compartidos.
-- **La ficha del edificio no entra completa en un celular angosto** (360 px): hay que desplazarse hacia los costados. Está pensada para compu.
-- **La pantalla de Inspección Técnica usa un selector provisorio de edificio**, todavía sin «Inicio de visita».
-- **El zoom con dos dedos (pellizco) del mapa no se probó** en un celular físico.
-- **El estado general de un aviso puede seguir diciendo «Enviado»** aunque WhatsApp falle después; el detalle real está en la lista de envíos de ese aviso.
-
-Si encontrás otro problema, anotá **qué pantalla era, qué tocaste y qué mensaje apareció** (mejor con una captura) y pasáselo a quien administra el sistema.
+- **Toda la información queda resguardada de forma permanente:** edificios, ascensores, horarios, visitas, fotos obligatorias, visitas fallidas, paradas, avisos aprobados, remitos, acuses legales y mensajes del Chat Operativo se conservan siempre en el sistema.
+- **Privacidad de ubicación (Ley 25.326):** el sistema nunca rastrea al técnico durante el día; sólo verifica la ubicación puntual al confirmar la llegada al edificio o registrar una visita fallida.
+- **Trabajo sin señal:** con el mapa descargado, el técnico puede consultar sus edificios y completar/cerrar una inspección ya iniciada sin internet (se envía sola al recuperar señal). Para iniciar una visita nueva desde cero o aceptar el aviso legal del primer ingreso hace falta señal un momento.
+- **Celulares compartidos:** cerrá sesión al terminar la jornada si el teléfono se comparte con otra persona.
+- **Computadora vs. Celular:** las pantallas del RT (*Mapa*, *Inspección*, *Chat* y *Mapa sin conexión*) están optimizadas para el celular; las fichas administrativas extensas de *Secretaría* se trabajan mucho más cómodo desde computadora o tablet.

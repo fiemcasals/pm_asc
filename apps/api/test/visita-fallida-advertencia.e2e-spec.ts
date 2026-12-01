@@ -19,7 +19,8 @@ const PASSWORD = 'Clave-Segura-2026';
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgGAWjgAIAAAUAAXlFbpoAAAAASUVORK5CYII=';
 const TRAZO = Array.from({ length: 12 }, (_, i) => [10 + i * 5, 40 + (i % 3) * 8]);
 const CAUSA = 'Encargado o responsable ausente';
-const HORA = '2026-11-24T14:30:00.000Z';
+// La hora de la visita fallida es la de ahora: las máquinas toman el mes actual, y una fecha fija de otro mes no se aplicaría al reiniciar.
+const HORA = new Date().toISOString();
 const ECA = 'ECA Advertencia';
 
 const ficha: ConsorcioInput = {
@@ -171,10 +172,14 @@ describe('Una visita fallida deja las máquinas en «Advertencia» (HU-07 RF-08)
   });
 
   it('criterio 4: el Portal ECA de esa ECA cuenta las máquinas en advertencias', async () => {
+    // La cobertura se pide para el mes de las máquinas (sin ?mes la API usa un mes fijo: lo corrige HU-09 RF-03).
+    const authFir = await token('firmante1');
+    const mes = ((await http().get('/api/firmante/maquinas').set('Authorization', authFir).expect(200)).body as { consorcioId?: string; mes: string }[]).find((m) => m.consorcioId === consorcioId)!.mes;
     const authEca = await token('eca1');
-    const antes = (await http().get('/api/eca/cobertura').set('Authorization', authEca).expect(200)).body;
+    const antes = (await http().get(`/api/eca/cobertura?mes=${mes}`).set('Authorization', authEca).expect(200)).body;
     await visitaFallida();
-    const despues = (await http().get('/api/eca/cobertura').set('Authorization', authEca).expect(200)).body;
+    const despues = (await http().get(`/api/eca/cobertura?mes=${mes}`).set('Authorization', authEca).expect(200)).body;
+    expect(despues.totalMaquinas).toBe(2);
     expect(despues.advertencias).toBe(antes.advertencias + 2);
     expect(despues.totalMaquinas).toBe(antes.totalMaquinas);
   });

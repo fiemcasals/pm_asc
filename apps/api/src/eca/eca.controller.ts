@@ -12,6 +12,7 @@ import {
 import type { Request, Response } from 'express';
 import { UsuarioAutenticado } from '../auth/auth.types';
 import { Roles, UsuarioActual } from '../auth/roles.guard';
+import { mesEnZona } from '../semaforo/semaforo.logic';
 import { EcaService } from './eca.service';
 import { RemitoPdfService } from './remito-pdf.service';
 import {
@@ -51,8 +52,9 @@ export class EcaController {
     @Headers('x-eca-name') ecaHeaderName?: string,
     @Headers('x-eca-id') ecaHeaderId?: string,
     @Query('eca') ecaQuery?: string,
-    @Query('mes') mes: string = '2026-11',
+    @Query('mes') mesPedido?: string,
   ): Promise<CoberturaEcaResponse> {
+    const mes = mesPedido || mesEnZona();
     const propia = this.ecaPropia(usuario);
     return this.ecaService.getCobertura(propia ?? (ecaHeaderName || ecaHeaderId || ecaQuery), mes, propia !== null);
   }
@@ -64,8 +66,9 @@ export class EcaController {
     @Headers('x-eca-name') ecaHeaderName?: string,
     @Headers('x-eca-id') ecaHeaderId?: string,
     @Query('eca') ecaQuery?: string,
-    @Query('mes') mes: string = '2026-11',
+    @Query('mes') mesPedido?: string,
   ): Promise<MaquinaEca[]> {
+    const mes = mesPedido || mesEnZona();
     const propia = this.ecaPropia(usuario);
     return this.ecaService.getMaquinasFlota(propia ?? (ecaHeaderName || ecaHeaderId || ecaQuery), mes, propia !== null);
   }
@@ -77,8 +80,9 @@ export class EcaController {
     @Headers('x-eca-name') ecaHeaderName?: string,
     @Headers('x-eca-id') ecaHeaderId?: string,
     @Query('eca') ecaQuery?: string,
-    @Query('mes') mes: string = '2026-11',
+    @Query('mes') mesPedido?: string,
   ): Promise<AlertasEcaResponse> {
+    const mes = mesPedido || mesEnZona();
     const propia = this.ecaPropia(usuario);
     const ecaCanonica = propia ?? this.ecaService.resolverEca(ecaHeaderName || ecaHeaderId || ecaQuery);
     const alertas = await this.ecaService.getAlertasCriticas(ecaCanonica, mes, propia !== null);

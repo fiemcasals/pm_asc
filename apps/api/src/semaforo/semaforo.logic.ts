@@ -56,6 +56,14 @@ export function formatearMes(f: FechaCalendario): string {
   return `${f.anio}-${dos(f.mes)}`;
 }
 
+/**
+ * HU-09 RF-03: el mes (AAAA-MM) de un instante en hora de Buenos Aires, por defecto el de ahora. El mes de una máquina, de una visita y
+ * el que consulta el Portal ECA salen de acá, no de la fecha en UTC: entre las 21 y las 24 del último día del mes, en UTC ya es el mes siguiente.
+ */
+export function mesEnZona(instanteMs: number = Date.now()): string {
+  return formatearMes(fechaEnZona(instanteMs));
+}
+
 /** El color que le toca a un edificio pendiente según el día del mes: 1-10 verde, 11-20 amarillo, 21 al último día rojo. */
 export function colorDelTramo(dia: number): ColorSemaforo {
   if (dia <= ULTIMO_DIA_VERDE) return 'verde';

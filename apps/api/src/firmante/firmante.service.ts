@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { FirmaRepository, VisitaGuardada } from './firma.repository';
 import { diasHabilesTranscurridos, PLAZO_DIAS_HABILES } from './plazo-habil';
+import { mesEnZona } from '../semaforo/semaforo.logic';
 import {
   AutorizarFirmaDto,
   AutorizarFirmaResponse,
@@ -76,7 +77,8 @@ export class FirmanteService implements OnApplicationBootstrap {
   /** Guarda la visita de la máquina. Si no se puede, quien llama decide si la operación sigue o se deshace. */
   private async guardarVisita(m: MaquinaAsignada): Promise<void> {
     if (!m.visita) return;
-    const mes = m.visita.fecha ? m.visita.fecha.slice(0, 7) : m.mes;
+    const instante = m.visita.fecha ? Date.parse(m.visita.fecha) : NaN;
+    const mes = Number.isNaN(instante) ? m.mes : mesEnZona(instante);
     const g: VisitaGuardada = { maquinaId: m.id, mes: mes || m.mes, estado: m.estado, visita: structuredClone(m.visita) };
     if (this.repo) await this.repo.guardarVisita(g);
     this.guardadas.set(`${g.maquinaId}|${g.mes}`, g);
@@ -376,7 +378,7 @@ export class FirmanteService implements OnApplicationBootstrap {
     // HU-08 RF-06: al aplicar la terna de un edificio real, se retiran las máquinas de ejemplo de la vista de firma
     this.limpiarMaquinasDeEjemplo();
     const edificio = { id: consorcioId, direccion: vista.direccion, administracion: vista.administracion ?? '', consorcio: vista.nombre };
-    const mes = new Date().toISOString().slice(0, 7);
+    const mes = mesEnZona();
     const ids = new Set(vista.maquinas.map((q) => `MAQ-${consorcioId}-${q.id}`));
     // Las máquinas que se dieron de baja en el edificio salen de la vista de firma.
     this.maquinas = this.maquinas.filter((m) => m.consorcioId !== consorcioId || ids.has(m.id));

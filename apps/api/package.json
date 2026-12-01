@@ -20,6 +20,9 @@
       "ts",
       "js",
       "json"
+    ],
+    "setupFilesAfterEnv": [
+      "<rootDir>/test/reloj-fijo.setup.ts"
     ]
   },
   "dependencies": {

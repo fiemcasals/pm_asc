@@ -14,6 +14,7 @@ import {
   PayloadTooLargeException,
   Post,
   Put,
+  Query,
   Res,
   UploadedFile,
   UseFilters,
@@ -26,6 +27,7 @@ import { AsignacionesFirmanteService } from '../firmante/asignaciones-firmante.s
 import { validarConsorcio } from './consorcio.validation';
 import { Consorcio, ConsorcioMapaItem, ConsorcioResumen } from './consorcio.types';
 import { ConsorciosRepository, ReferenciaAgcDuplicadaError, TernaCambioError } from './consorcios.repository';
+import { GeocodificadorUsigService, ResultadoGeocodificacion } from './geocodificador-usig.service';
 import { ArchivoExcelSubido, ImportadorAgcService } from './importador-agc.service';
 import { MAX_BYTES_EXCEL_AGC, ResultadoImportacionAgc } from './importador-agc.types';
 import { RolesEdificio } from './roles.types';
@@ -72,6 +74,7 @@ export class ConsorciosController {
     private readonly consorcios: ConsorciosRepository,
     private readonly importadorAgc: ImportadorAgcService,
     private readonly asignacionesFirmante: AsignacionesFirmanteService,
+    private readonly geocodificador: GeocodificadorUsigService,
   ) {}
 
   /** Registra un consorcio con sus máquinas y referencias AGC. Devuelve la ficha creada. */
@@ -91,6 +94,23 @@ export class ConsorciosController {
   @Get('mapa')
   listarMapa(): Promise<ConsorcioMapaItem[]> {
     return this.consorcios.listarParaMapa();
+  }
+
+  /**
+   * Geocodifica una dirección de CABA vía el Normalizador oficial USIG (GCBA) para colocar el pin automáticamente
+   * al dar de alta o editar un consorcio (HU-01 RF-07). Va antes de `:id` para que "geocodificar" no se tome por un id.
+   */
+  @Get('geocodificar')
+  @Roles('secretaria', 'administrador')
+  async geocodificar(@Query('direccion') direccion?: string): Promise<ResultadoGeocodificacion> {
+    const texto = (direccion ?? '').trim();
+    if (texto.length < 3 || texto.length > 200) {
+      throw new BadRequestException({
+        message: 'Datos inválidos',
+        errores: ['Indicá una dirección de CABA entre 3 y 200 caracteres.'],
+      });
+    }
+    return this.geocodificador.geocodificar(texto);
   }
 
   /**

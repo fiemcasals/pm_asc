@@ -81,7 +81,7 @@ export function ImportadorExcelAgc({ onImportacionCompleta, onCerrar }: Importad
             Importar listado Excel de la AGC (.xlsx)
           </h3>
           <p className="text-muted" style={{ margin: '4px 0 0', fontSize: '13px' }}>
-            Columnas obligatorias: <strong>Dirección</strong>, <strong>Matrícula AGC</strong>, <strong>Tipo de equipo</strong> y <strong>Estado</strong>. Máximo 5 MB.
+            Columnas obligatorias: <strong>Dirección</strong>, <strong>Matrícula AGC</strong>, <strong>Tipo de equipo</strong> y <strong>Estado</strong>. Máximo 5 MB. Si no trae coordenadas, las direcciones de CABA se ubican automáticamente en el mapa.
           </p>
         </div>
         <div style={{ display: 'flex', gap: '8px' }}>
@@ -150,6 +150,12 @@ export function ImportadorExcelAgc({ onImportacionCompleta, onCerrar }: Importad
               <small className="text-muted">Edificios creados</small>
               <div style={{ fontSize: '22px', fontWeight: 700 }}>{resultado.consorciosCreados}</div>
             </div>
+            {typeof resultado.ubicacionesGeocodificadas === 'number' && (
+              <div className="admin-info-box" style={{ flex: '1 1 150px', borderLeft: '4px solid #7c3aed' }} data-testid="resumen-agc-geocodificadas">
+                <small className="text-muted">Ubicaciones en mapa (auto)</small>
+                <div style={{ fontSize: '22px', fontWeight: 700 }}>{resultado.ubicacionesGeocodificadas}</div>
+              </div>
+            )}
           </div>
 
           {resultado.errores.length > 0 && (

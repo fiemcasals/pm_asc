@@ -11,6 +11,7 @@ import {
   TipoMaquina,
 } from './consorcios';
 import { MapaEdificios } from '../mapa/MapaEdificios';
+import { BuscadorUbicacionUsig } from './BuscadorUbicacionUsig';
 
 interface FormularioConsorcioProps {
   onConsorcioCreado: (nuevo: Consorcio) => void;
@@ -27,6 +28,8 @@ export function FormularioConsorcio({ onConsorcioCreado, onCancelar }: Formulari
   const [encargadoTelefono, setEncargadoTelefono] = useState('');
   const [pisosTexto, setPisosTexto] = useState('SS, PB, 1, 2, 3');
   const [ubicacion, setUbicacion] = useState<PuntoGeografico | null>(null);
+  const [ubicacionManual, setUbicacionManual] = useState(false);
+  const [centrarVersion, setCentrarVersion] = useState(0);
 
   // Grilla dinámica de máquinas AGC iniciada con M1 y M2 por defecto
   const [maquinas, setMaquinas] = useState<MaquinaInput[]>([
@@ -191,7 +194,10 @@ export function FormularioConsorcio({ onConsorcioCreado, onCancelar }: Formulari
               className="field-input"
               placeholder="Ej. Av. Cabildo 1540, Belgrano, CABA"
               value={direccion}
-              onChange={(e) => setDireccion(e.target.value)}
+              onChange={(e) => {
+                setDireccion(e.target.value);
+                setUbicacionManual(false);
+              }}
               required
               data-testid="input-direccion"
             />
@@ -304,10 +310,24 @@ export function FormularioConsorcio({ onConsorcioCreado, onCancelar }: Formulari
 
         <div className="form-field" style={{ marginTop: '12px' }}>
           <span className="field-label">Ubicación Geográfica en Mapa (PostGIS)</span>
+          <BuscadorUbicacionUsig
+            direccion={direccion}
+            automatico
+            ubicacionManual={ubicacionManual}
+            onUbicacionEncontrada={(punto) => {
+              setUbicacion(punto);
+              setUbicacionManual(false);
+              setCentrarVersion((v) => v + 1);
+            }}
+          />
           <MapaEdificios
             ubicacion={ubicacion}
             editable
-            onCambiarUbicacion={setUbicacion}
+            centrarVersion={centrarVersion}
+            onCambiarUbicacion={(punto) => {
+              setUbicacion(punto);
+              setUbicacionManual(punto !== null);
+            }}
             testId="mapa-alta-consorcio"
           />
         </div>

@@ -24,6 +24,8 @@ export interface MapaEdificiosProps {
   alto?: number | string;
   /** Muestra debajo del mapa el botón para bajarlo y usarlo sin señal. Por defecto, no: lo ofrece la pantalla que lo necesita. */
   descarga?: boolean;
+  /** Incrementar cuando la ubicación se fijó por geocodificación automática para recentrar el mapa sin interferir con arrastres manuales. */
+  centrarVersion?: number;
 }
 
 const FUENTE = 'edificios';
@@ -82,6 +84,7 @@ export function MapaEdificios({
   marcadorSeleccionadoId = null,
   alto,
   descarga = false,
+  centrarVersion = 0,
 }: MapaEdificiosProps): React.JSX.Element {
   const [mapa, setMapa] = useState<MapaMapLibre | null>(null);
   const pinesRef = useRef<Map<string, Marker>>(new Map());
@@ -242,10 +245,10 @@ export function MapaEdificios({
     };
   }, [mapa, ubicacion, editable]);
 
-  // Al abrirse (y cuando cambia el conjunto de edificios) el mapa encuadra a todos con margen; no se mueve cada vez que se fija un punto.
+  // Al abrirse (y cuando cambia el conjunto de edificios o se geocodifica) el mapa encuadra con margen; no se mueve cada vez que se arrastra a mano.
   useEffect(() => {
     if (!mapa) return;
-    const clave = `${claveDeMarcadores(marcadores)}#${marcadores.length === 0 && ubicacion ? 'unico' : ''}`;
+    const clave = `${claveDeMarcadores(marcadores)}#${marcadores.length === 0 && ubicacion ? `unico:${centrarVersion}` : ''}`;
     if (claveEncuadre.current === clave) return;
     claveEncuadre.current = clave;
     const puntos = marcadores.length > 0 ? marcadores.map((m) => m.ubicacion) : ubicacion ? [ubicacion] : [];
@@ -258,7 +261,7 @@ export function MapaEdificios({
       const derecha = Math.min(170, Math.round(mapa.getContainer().clientWidth * 0.4));
       mapa.fitBounds(limites, { padding: { top: 48, bottom: 48, left: 40, right: derecha }, maxZoom: 16, animate: false });
     }
-  }, [mapa, marcadores, ubicacion]);
+  }, [mapa, marcadores, ubicacion, centrarVersion]);
 
   // Al cambiar el estilo (el tema claro u oscuro) MapLibre reemplaza las fuentes y las capas: la de las etiquetas se vuelve a poner.
   useEffect(() => {

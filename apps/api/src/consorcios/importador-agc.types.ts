@@ -62,6 +62,7 @@ export interface ResultadoImportacionAgc {
   actualizadas: number;
   rechazadas: number;
   consorciosCreados: number;
+  ubicacionesGeocodificadas?: number;
   errores: ErrorFilaAgc[];
   detalle: DetalleImportacionAgc[];
 }

@@ -74,13 +74,34 @@ export interface ResultadoImportacionAgc {
     actualizadas: number;
     rechazadas: number;
     consorciosCreados: number;
+    ubicacionesGeocodificadas?: number;
   };
   creadas: number;
   actualizadas: number;
   rechazadas: number;
   consorciosCreados: number;
+  ubicacionesGeocodificadas?: number;
   errores: ErrorFilaAgc[];
   detalle: DetalleImportacionAgc[];
+}
+
+export interface CoincidenciaGeocodificacion {
+  direccionNormalizada: string;
+  calle: string;
+  altura: number | null;
+  ubicacion: PuntoGeografico;
+}
+
+export interface ResultadoGeocodificacion {
+  estado: 'ok' | 'sin_resultados' | 'no_disponible';
+  resultados: CoincidenciaGeocodificacion[];
+  mensaje?: string;
+}
+
+/** Devuelve true cuando el texto parece tener calle y altura suficiente para consultar USIG sin disparar pedidos inútiles. */
+export function esDireccionGeocodificable(direccion: string): boolean {
+  const limpia = direccion.trim();
+  return limpia.length >= 5 && /[a-záéíóúñ]/i.test(limpia) && /\d/.test(limpia);
 }
 
 export function validarArchivoExcelAgc(archivo: { name: string; size: number } | null): string | null {
@@ -484,6 +505,28 @@ export async function fetchLiquidacionConsorcio(
     return { ok: true, data };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'Error de conexión' };
+  }
+}
+
+/** Consulta la API para ubicar una dirección de CABA vía USIG (HU-01 RF-07). Nunca lanza excepciones. */
+export async function geocodificarDireccion(direccion: string): Promise<ResultadoGeocodificacion> {
+  try {
+    const qs = new URLSearchParams({ direccion: direccion.trim() }).toString();
+    const res = await fetchConSesion(`/api/consorcios/geocodificar?${qs}`);
+    if (!res.ok) {
+      return {
+        estado: 'no_disponible',
+        resultados: [],
+        mensaje: 'No se pudo consultar la ubicación automática. Podés marcar el pin manualmente en el mapa.',
+      };
+    }
+    return (await res.json()) as ResultadoGeocodificacion;
+  } catch {
+    return {
+      estado: 'no_disponible',
+      resultados: [],
+      mensaje: 'Sin conexión para ubicar la dirección automáticamente. Podés marcar el pin manualmente en el mapa.',
+    };
   }
 }
 

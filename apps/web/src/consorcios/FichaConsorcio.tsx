@@ -17,6 +17,7 @@ import {
 import { fechaHora } from '../fechas/formato';
 import { MapaEdificios } from '../mapa/MapaEdificios';
 import { HorariosEdificioEditor } from '../horarios/HorariosEdificioEditor';
+import { BuscadorUbicacionUsig } from './BuscadorUbicacionUsig';
 
 interface FichaConsorcioProps {
   consorcio: Consorcio;
@@ -36,6 +37,8 @@ export function FichaConsorcio({ consorcio, onCerrar, onConsorcioActualizado }: 
   const [encargadoTelefono, setEncargadoTelefono] = useState(encargadoActual.telefono ?? '');
   const [pisosTexto, setPisosTexto] = useState(pisosActuales.join(', '));
   const [ubicacionEdit, setUbicacionEdit] = useState<PuntoGeografico | null>(ubicacionActual);
+  const [ubicacionManualEdit, setUbicacionManualEdit] = useState(false);
+  const [centrarVersionEdit, setCentrarVersionEdit] = useState(0);
   const [maquinasEdit, setMaquinasEdit] = useState<MaquinaInput[]>([]);
   const [guardandoOperativo, setGuardandoOperativo] = useState(false);
   const [mensajeOperativo, setMensajeOperativo] = useState<string | null>(null);
@@ -59,6 +62,7 @@ export function FichaConsorcio({ consorcio, onCerrar, onConsorcioActualizado }: 
     setEncargadoTelefono(c.encargado?.telefono ?? '');
     setPisosTexto((c.pisos ?? []).join(', '));
     setUbicacionEdit(c.ubicacion ?? null);
+    setUbicacionManualEdit(false);
     setMaquinasEdit(
       c.maquinas.map((m) => ({
         referenciaAgc: m.referenciaAgc,
@@ -334,10 +338,24 @@ export function FichaConsorcio({ consorcio, onCerrar, onConsorcioActualizado }: 
 
               <div>
                 <span className="field-label">Punto Geográfico PostGIS (clic en mapa para fijar o mover)</span>
+                <BuscadorUbicacionUsig
+                  direccion={direccion}
+                  automatico={!ubicacionActual}
+                  ubicacionManual={ubicacionManualEdit}
+                  onUbicacionEncontrada={(punto) => {
+                    setUbicacionEdit(punto);
+                    setUbicacionManualEdit(false);
+                    setCentrarVersionEdit((v) => v + 1);
+                  }}
+                />
                 <MapaEdificios
                   ubicacion={ubicacionEdit}
                   editable
-                  onCambiarUbicacion={setUbicacionEdit}
+                  centrarVersion={centrarVersionEdit}
+                  onCambiarUbicacion={(punto) => {
+                    setUbicacionEdit(punto);
+                    setUbicacionManualEdit(punto !== null);
+                  }}
                   testId="mapa-editar-ficha"
                 />
               </div>

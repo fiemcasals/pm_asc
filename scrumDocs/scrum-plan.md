@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-14T14:20:32.470Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-14T14:22:18.422Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -43,11 +43,11 @@ Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indi
 | 35 | RF-08 | [FIX] Una visita fallida deja las máquinas del edificio en «Advertencia» en el backoffice, la vista de firma y el Portal ECA | HU-07 | — | — | tested ✓ | dev-ma-2 | — | — |
 | 36 | RF-03 | [FIX] El Portal ECA y la vista de firma usan el mes actual en hora de Buenos Aires, no noviembre fijo ni el mes en UTC | HU-09 | — | — | tested ✓ | dev-ma-2 | — | — |
 | 37 | RF-01 | Elegir usuarios reales del sistema en Asignación de Roles de Trabajo | HU-20 | — | — | tested ✓ | gonza | — | — |
-| 38 | RF-08 | Ampliar los mapas de la Capital Federal a toda la provincia de Buenos Aires | HU-20 | — | — | Hacer | Sin asignar | — | — |
-| 39 | RF-01 | API y Modelo de Datos de Consorcios y Máquinas | HU-01 | — | — | tested ✓ | germanG | RF-01 | — |
-| 40 | RF-01 | API de autenticación y roles | HU-14 | — | — | tested ✓ | germanG | RF-01 | — |
-| 41 | RF-02 | FIX: Corregir contraste de textos y contenedores en Modo Oscuro | HU-12 | M1: Administración y Asignaciones (Secretaría) | — | tested ✓ | gonza | RF-01 | — |
-| 42 | RF-04 | Componente de mapa con pines por estado, zoom y nombres que no se pisan | HU-16 | — | — | tested ✓ | germanG | RF-03 | — |
+| 38 | RF-01 | API y Modelo de Datos de Consorcios y Máquinas | HU-01 | — | — | tested ✓ | germanG | RF-01 | — |
+| 39 | RF-01 | API de autenticación y roles | HU-14 | — | — | tested ✓ | germanG | RF-01 | — |
+| 40 | RF-02 | FIX: Corregir contraste de textos y contenedores en Modo Oscuro | HU-12 | M1: Administración y Asignaciones (Secretaría) | — | tested ✓ | gonza | RF-01 | — |
+| 41 | RF-04 | Componente de mapa con pines por estado, zoom y nombres que no se pisan | HU-16 | — | — | tested ✓ | germanG | RF-03 | — |
+| 42 | RF-08 | Ampliar los mapas de la Capital Federal a toda la provincia de Buenos Aires | HU-20 | — | — | Hacer | Sin asignar | RF-03 | — |
 | 43 | RF-02 | El informe cerrado exige y sella las fotos obligatorias de cada equipo en uso | HU-18 | — | — | tested ✓ | germanG | RF-11 | — |
 | 44 | RF-04 | La API del chat rechaza con un mensaje claro lo que no corresponde en vez de fallar o guardarlo | HU-19 | — | — | tested ✓ | dev-ma-2 | RF-03 | — |
 | 45 | RF-09 | El chat marca lo que no leíste: contador por conversación, en el menú y en el título de la pestaña | HU-19 | — | — | tested ✓ | dev-ma-2 | RF-02, RF-03 | — |
@@ -282,9 +282,6 @@ Inicio de desarrollo del requerimiento
 14/12/2026 (Gonzalo · 08:15–08:45 hs, 30m reales). PR #150. Implementado GET /api/consorcios/responsables (solo secretaría/admin) y componente CamposTerna conectado a usuarios reales en Asignación de Roles de Trabajo. npm run verify 2.899/2.899 en verde, Playwright 26/26 en verde.
 - Estimado: 2h
 
-### RF-08 — Ampliar los mapas de la Capital Federal a toda la provincia de Buenos Aires
-- Estimado: 0h
-
 ### RF-01 — API y Modelo de Datos de Consorcios y Máquinas
 Modelo de datos y CRUD de consorcios: tablas consorcios y maquinas (referencia AGC única por edificio, borrado en cascada) y endpoints POST, GET, GET :id, PUT y DELETE en /api/consorcios. Mínimo necesario agregado: sistema de migraciones (SQL plano, aplicado al arrancar la API, tabla schema_migrations), porque RO-01 lo dejó asignado a esta tarea; GET (listado) y PUT/DELETE porque la descripción pide CRUD. Pruebas: npm run verify 36/36 en API (21 nuevos) y 4/4 en web; test:int 7/7 contra PostGIS real; script de entrega 5/5; carga 200 recorridos, 0 fallidos, p95 320 ms. 2 tests de desarrollo aprobados con evidencia; 2 de integración preparados para QA. Afuera: la ECA (HU-02), autenticación, paginación del listado y ubicación geográfica. Consorcio y edificio se modelaron como una sola entidad. PR: https://github.com/fiemcasals/pm_asc/pull/3
 - Estimado: 4h
@@ -299,6 +296,9 @@ PR #23 abierto contra dev (https://github.com/fiemcasals/pm_asc/pull/23). Commit
 ### RF-04 — Componente de mapa con pines por estado, zoom y nombres que no se pisan
 PR #93 contra dev. MapaEdificios (MapLibre) sobre el mapa base propio, con el mismo contrato de datos que el dibujo anterior: pines por latitud y longitud reales (error de 0,11 % a 0,52 % en el navegador), zoom y desplazamiento, encuadre de todos los edificios, nombres que no se pisan (rojos primero, y a la izquierda del pin si a la derecha no entran), pines accesibles con teclado, tema claro y oscuro, modo editable con 6 decimales y pin arrastrable, y celular de 360 px sin conexión. marcadores.test.ts 26/26, verify API 1143 y web 565, test:int 188, build OK, RF-04-entrega.sh 7/7. Guía visual con 6 capturas de Playwright. Mínimo necesario fuera de lo pedido: el tipo MarcadorMapa pasó a mapa/marcadores.ts y el componente viejo lo reexporta. Al probar en el navegador aparecieron y se corrigieron 3 defectos: nombres sin dibujar en tema claro, edificios sin reencuadrar al bajar el mapa, y nombres cortados en el borde derecho. No se probó el pellizco con dos dedos ni un celular físico. Nada usa el componente hasta HU-16/RF-05: mergear antes.
 - Estimado: 12h
+
+### RF-08 — Ampliar los mapas de la Capital Federal a toda la provincia de Buenos Aires
+- Estimado: 0h
 
 ### RF-02 — El informe cerrado exige y sella las fotos obligatorias de cada equipo en uso
 PR #110 contra dev. POST /api/informes-visita exige las fotos obligatorias de cada equipo en uso: el frente de cabina y botonera (obligatoria:frente) y, si es de tracción o montavehículos, los cables (obligatoria:cables); el hidráulico lleva sólo la del frente y un equipo fuera de servicio no las necesita. Si falta alguna, o no es una imagen en data URL (jpeg, png o webp) de hasta 2 MB, responde 400 «Datos inválidos» con un mensaje por foto que nombra el equipo y la foto, y no guarda nada. Las fotos viajan en `fotos` del equipo, así que ya quedan dentro del contenido sellado (SHA-256): no cambió el cálculo del hash y alterar una por fuera de la API se detecta en la verificación. La regla se aplica sólo al cerrar: los informes anteriores se siguen leyendo, listando y verificando. Se actualizaron los datos de prueba de la API y los scripts de entrega de HU-18 (RF-01, RNF-01, RNF-02), que armaban informes sin fotos. Pruebas: npm run verify con tipos bien, API 1278/1278 (28 nuevas) y web 621/621; test:int de informes contra PostgreSQL real 23/23 (3 nuevas); RF-02-entrega.sh 23 ok y con --carga 50, 50 informes válidos y 50 rechazados sin respuestas inesperadas (válidos p95 62 ms, rechazados p95 14 ms); los scripts viejos de HU-18 siguen en verde (RF-01 24, RNF-01 18, RNF-02 15). Límites: se mergea después de HU-17 RF-11 (PR #109); con sólo este cambio en dev la pantalla actual del RT no hace sacar las fotos y no podría cerrar informes; la decisión es de German (23/11/2026) y falta confirmarla con MAICON; la API controla que haya una imagen, no que sea del frente o de los cables. Es una tarea de API: no cambia ninguna pantalla, así que la guía es un recorrido por la API sin capturas. Detalle en docs/pruebas/hu-18-hu-18-cierre-firma-y-envio-del/RF-02-entrega.md y RF-02-fotos-obligatorias-del-informe.md.

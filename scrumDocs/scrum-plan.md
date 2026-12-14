@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-14T13:18:15.917Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-14T13:18:53.628Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -387,7 +387,7 @@ PR #153 contra dev, commit f1be4e95. Firmante y ECA ven 3 secciones (su portal, 
 - Estimado: 2h
 
 ### RF-05 — Mostrar alertas de parada con Confirmar/Rechazar en Portal Firmante y corregir visualización de firma y textos
-Inicio desarrollo RF-05 (Gonzalo).
+14/12/2026 (Gonzalo · 10:08–10:18 hs, 10m reales). PR #154. Alertas de parada con Confirmar/Rechazar en Portal Firmante, fondo blanco para firma y sin prefijo duplicado en ModalAuditoria, y singular/plural en AlertasCriticas. Vitest 1.092/1.092 + Playwright en verde.
 - Estimado: 2h
 
 ### RF-04 — Horarios de atención por edificio editables por la Secretaría

@@ -1,6 +1,6 @@
 # Grafo de Dependencias -- mant_asc
 
-_Generado automaticamente el 2026-12-01T01:56:54.468Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-14T12:25:37.843Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ```mermaid
 graph TD
@@ -167,6 +167,12 @@ graph TD
     REQ_1795876195557["RF-11: [FIX] chat-hilo.e2e-spec carga los 205 mensajes directo en el repositorio y no se pasa del tope con la máquina ocupada"]
     REQ_1795892264215["RF-12: La ECA entra al chat: sólo conversaciones privadas con la Secretaría, el Administrador y la gente de sus edificios, nunca el grupo general ni otra ECA"]
     REQ_1795892264438["RF-13: La ECA ve el Chat en su Portal: sus conversaciones privadas, sin grupo general"]
+  end
+  subgraph US_1797251132350["HU-20: HU-20: OBSERVACIONES Y CORRECCIONES"]
+    REQ_1797251132555["RF-01: Elegir usuarios reales del sistema en Asignación de Roles de Trabajo"]
+    REQ_1797251132740["RF-02: Asignar la terna al crear un consorcio y mostrar el mes actual y ECAs reales en Portal ECA"]
+    REQ_1797251132824["RF-03: Permitir cargar y editar el teléfono en Usuarios y permisos"]
+    REQ_1797251133007["RF-04: Ocultar en el menú lateral los portales de otros roles y reubicar el aviso flotante de alertas críticas"]
   end
   REQ_1791560828605 --> REQ_1791909582859
   REQ_1791909582859 --> REQ_1791910394885

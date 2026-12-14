@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-14T23:48:19.250Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-14T23:48:27.791Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -286,7 +286,7 @@ Inicio de desarrollo del requerimiento
 - Estimado: 2h
 
 ### RF-04 — [FIX] Cerrar la sesión y volver al ingreso cuando la sesión vence con la app abierta
-Inicio: se trae al circuito el arreglo del PR #157 (commit 58616d19, aplicado a mano en el servidor desde el 08/12).
+Hecho: se trajo al circuito el arreglo del PR #157 (commit 58616d19, autor original): un rechazo < 500 del refresco cierra la sesi�n con el motivo del servidor; sin se�al o 5xx no cierra. RF-04-entrega.sh --carga 50: 6 OK (Playwright 5/5); sesion.test.ts 25/25; web 1119/1119.
 - Estimado: 2h
 
 ### RF-01 — API y Modelo de Datos de Consorcios y Máquinas

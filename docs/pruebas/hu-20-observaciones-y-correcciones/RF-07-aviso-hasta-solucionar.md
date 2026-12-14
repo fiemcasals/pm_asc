@@ -62,7 +62,7 @@ curl -s -X POST $BASE/fallas-criticas/informes -H "Authorization: Bearer $(token
 
 ![Paso 8: el círculo con una menos](imagenes/RF-07-paso-8.png)
 
-**Paso 9.** Recargá la pestaña del informe que dejaste abierta en el paso 6: dice `Solucionada por` (el usuario) y `Solucionada el` (fecha y hora en formato UTC).
+**Paso 9.** Recargá la pestaña del informe que dejaste abierta en el paso 6: dice `Solucionada por` (el usuario) y `Solucionada el` (día/mes/año hora:minutos de Buenos Aires en 24 horas, como la tarjeta; así se muestra desde HU-20 RF-09, antes salía en formato técnico y en hora UTC).
 
 ![Paso 9: el informe](imagenes/RF-07-paso-9.png)
 

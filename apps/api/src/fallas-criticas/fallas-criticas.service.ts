@@ -217,6 +217,15 @@ export class FallasCriticasService {
   }
 
   /**
+   * HU-20 RF-10: quién solucionó la falla y cuándo, o `null` si todavía no está solucionada o el id no es de un informe (los avisos de la
+   * alerta de una máquina tampoco tienen solución). No copia el informe, que lleva las fotos: la bandeja de avisos lo pide por cada aviso.
+   */
+  solucionDe(id: string): { solucionadaPor: string; solucionadaEn: string } | null {
+    const informe = this.informes.get(id);
+    return informe?.solucionadaPor && informe.solucionadaEn ? { solucionadaPor: informe.solucionadaPor, solucionadaEn: informe.solucionadaEn } : null;
+  }
+
+  /**
    * `inspectorSesion` (HU-06 RF-06): el usuario de la sesión. Es el inspector del informe; el `inspector` que venga en el cuerpo se ignora
    * (cualquiera podía mandar otro nombre). Sin él (uso interno y pruebas del servicio) se sigue tomando del cuerpo.
    */

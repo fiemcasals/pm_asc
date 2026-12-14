@@ -7,6 +7,7 @@ import { configureApp } from '../src/app.setup';
 import { AvisosService } from '../src/avisos/avisos.service';
 import { loadConfig } from '../src/config';
 import { loadEnvFileInto } from '../src/env-file';
+import { fechaHora } from '../src/fechas/formato';
 import { FallasCriticasService } from '../src/fallas-criticas/fallas-criticas.service';
 import { ParadasService } from '../src/paradas/paradas.service';
 import { borrarEdificioPrueba, crearEdificioPrueba, EdificioPrueba } from './edificio-prueba';
@@ -98,7 +99,9 @@ describe('Alertas entendidas y solucionadas contra PostgreSQL real (HU-20 RF-07)
     expect(await panel(tokens.secretaria)).not.toContain(id);
     expect(await panel(tokens.firmante)).not.toContain(id);
     const informe = await http().get(`/api/fallas-criticas/informes/${id}`).expect(200);
-    expect(informe.text).toContain(`<dt>Solucionada el</dt><dd>${solucion.solucionadaEn}</dd>`);
+    // HU-20 RF-09: el informe lee la fecha guardada en PostgreSQL y la muestra como día/mes/año hora:minutos de Buenos Aires.
+    expect(informe.text).toContain(`<dt>Solucionada el</dt><dd>${fechaHora(solucion.solucionadaEn)}</dd>`);
+    expect(informe.text).not.toContain(solucion.solucionadaEn);
     await pool.query('SELECT set_config($1, $2, false)', ['app.rol_actual', 'administrador']);
     const fila = (await pool.query('SELECT informe FROM informes_falla WHERE id = $1', [id])).rows[0].informe;
     expect(fila).toMatchObject({ solucionadaPor: `${PREFIJO}-secretaria`, solucionadaEn: solucion.solucionadaEn, entendidaPor: [`${PREFIJO}-secretaria`] });

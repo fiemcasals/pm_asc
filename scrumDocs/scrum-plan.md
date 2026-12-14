@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-14T21:17:39.216Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-14T21:51:33.794Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -93,7 +93,7 @@ Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indi
 | 85 | RNF-03 | Tomar la ECA y el rol del RLS desde la sesión del usuario | HU-15 | — | — | tested ✓ | dev-ma-2 | RF-01, RNF-02 | — |
 | 86 | RF-18 | [FIX] Retirar WhatsApp de las pantallas | HU-11 | — | — | Bloqueada | germanG | RF-17 | — |
 | 87 | RF-09 | Mostrar en formato de 24 horas y hora de Buenos Aires las fechas del informe de falla crítica | HU-20 | — | — | Hecho | germanG | RF-07 | — |
-| 88 | RF-10 | Señalar en «Avisos a la ECA» las fallas ya solucionadas y permitir cerrar su aviso sin enviarlo | HU-20 | — | — | Haciendo | germanG | RF-07 | — |
+| 88 | RF-10 | Señalar en «Avisos a la ECA» las fallas ya solucionadas y permitir cerrar su aviso sin enviarlo | HU-20 | — | — | Hecho | germanG | RF-07 | — |
 | 89 | RF-05 | Guardar el teléfono y el email del RT de Calle en su usuario y usarlos al reasignar | HU-02 | — | — | tested ✓ | germanG | RF-02 | — |
 | 90 | RNF-01 | Índice por fecha para el semáforo y medición con volumen | HU-04 | — | — | tested ✓ | germanG | RF-02 | — |
 | 91 | RF-03 | Refrescar el panel de reasignación cuando el RT del edificio cambió | HU-04 | — | — | tested ✓ | germanG | RF-02 | — |

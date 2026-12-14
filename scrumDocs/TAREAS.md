@@ -1,6 +1,6 @@
 # Tareas -- mant_asc
 
-_Generado automaticamente el 2026-12-14T14:18:38.508Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-14T14:20:37.071Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -1566,6 +1566,24 @@ Actualizar las guías y scripts de entrega de HU-06 y de HU-20 RF-04 que dicen q
 5. En Secretaría y para el Administrador la alarma sonora se repite en cualquier sección hasta que alguien abre la alerta con «Entendido» o «Ver informe técnico»; al abrirla deja de sonar en todas las pantallas y el círculo no suena.
 6. Secretaría o Administrador pueden apretar «Marcar como solucionada» y confirmar: quién y cuándo quedan registrados en el informe de la falla y sobreviven a un reinicio, y la falla desaparece en todas las pantallas abiertas sin recargar. El Firmante no puede marcarla (403).
 7. Ni la tarjeta ni el círculo impiden usar los botones ni la barra inferior del celular en ninguna sección.
+
+### RF-08: Ampliar los mapas de la Capital Federal a toda la provincia de Buenos Aires (Funcional)
+
+Surge de las pruebas de HU-20. Hoy todos los mapas muestran únicamente la Capital Federal y no dejan desplazarse más allá: el archivo del mapa (caba.pmtiles, 11 MB) sólo trae esas calles y la app limita el arrastre a ese recuadro. Se quiere poder recorrer toda la provincia de Buenos Aires.
+
+Peso estimado sobre la compilación actual de Protomaps: CABA y conurbano con todo el detalle, unos 51 MB; toda la provincia con todo el detalle, unos 280 MB; toda la provincia hasta zoom 10, unos 7 MB. El mapa completo no entra en el repositorio (GitHub admite hasta 100 MB por archivo), así que hay que servirlo de otra forma (ver HU-16 RF-06). Actualizar también los textos de pantalla y las guías que dicen «CABA».
+
+En la documentación del cliente que está en el repositorio no hay ninguna definición que limite el mapa a la Capital ni que pida la provincia.
+
+Fuera de alcance: el buscador de direcciones sigue encontrando sólo direcciones de CABA (HU-01 RF-07); fuera de la Capital el pin se marca a mano.
+
+**Condiciones de aprobación**
+
+1. En el Mapa del RT, el Semáforo de la Secretaría, el alta y la ficha del edificio y «Mapa sin conexión», el mapa se puede arrastrar y alejar hasta recorrer toda la provincia de Buenos Aires.
+2. Con conexión, al acercarse en cualquier punto de la provincia (por ejemplo La Plata, Mar del Plata y Bahía Blanca) se ven las calles con sus nombres, sin zonas en blanco.
+3. Los mapas siguen abriendo donde abren hoy (la Capital o los edificios a mostrar), sin arrancar alejados a toda la provincia.
+4. En el alta de un consorcio se puede fijar a mano el pin en un punto de la provincia fuera de la Capital, y el edificio aparece en ese lugar en los demás mapas.
+5. La descarga para usar sin señal pesa 60 MB o menos, y en modo avión se ven CABA y el conurbano con calles, y el resto de la provincia con rutas y localidades.
 
 ## RO-01: RO-01: Setup del proyecto y entorno de desarrollo verificable
 

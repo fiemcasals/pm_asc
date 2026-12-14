@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-14T12:27:32.810Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-14T12:28:12.101Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -275,11 +275,11 @@ Inicio de desarrollo del requerimiento
 - Estimado: 4h
 
 ### RF-01 — Elegir usuarios reales del sistema en Asignación de Roles de Trabajo
-Desarrollo ejecutado por Gonzalo (HU-20).
+14/12/2026 (Gonzalo · 08:15–08:45 hs, 30m reales). PR #150. Implementado GET /api/consorcios/responsables (solo secretaría/admin) y componente CamposTerna conectado a usuarios reales en Asignación de Roles de Trabajo. npm run verify 2.899/2.899 en verde, Playwright 26/26 en verde.
 - Estimado: 2h
 
 ### RF-02 — Asignar la terna al crear un consorcio y mostrar el mes actual y ECAs reales en Portal ECA
-Desarrollo ejecutado por Gonzalo (HU-20).
+14/12/2026 (Gonzalo · 08:45–09:15 hs, 30m reales). PR #151. Agregada sección opcional 4. Terna de Responsables en + Alta de Nuevo Consorcio (validación anti-huérfanos) y corregido Portal ECA (mes vigente de Buenos Aires y selector dinámico de ECAs reales). npm run verify 2.899/2.899 en verde, Playwright 26/26 en verde.
 - Estimado: 2h
 
 ### RF-03 — Permitir cargar y editar el teléfono en Usuarios y permisos

@@ -341,6 +341,7 @@ function Escritorio({ usuario, sinSenal, onCerrarSesion }: EscritorioProps) {
           <div className="neo-topbar-actions">
             {!esRt && (
               <GlobalSearch
+                vistas={navItems.map((item) => item.id)}
                 onNavigate={irA}
                 onSelectConsorcio={handleSelectConsorcio}
                 onSelectMaquina={handleSelectMaquina}

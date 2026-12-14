@@ -10,12 +10,15 @@ import { IconArrowRight, IconSearch } from './Icons';
 import { comandosDeNavegacion } from './navegacion';
 
 interface GlobalSearchProps {
+  /** Las secciones del menú de quien ingresó: el buscador no ofrece llevar a ninguna otra (HU-20 RF-04). */
+  vistas: readonly Vista[];
   onNavigate: (vista: Vista) => void;
   onSelectConsorcio: (consorcioId: string) => void;
   onSelectMaquina: (maquinaId: string) => void;
 }
 
 export function GlobalSearch({
+  vistas,
   onNavigate,
   onSelectConsorcio,
   onSelectMaquina,
@@ -28,13 +31,20 @@ export function GlobalSearch({
   const [datosCargados, setDatosCargados] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  // Los edificios se abren en Secretaría y las máquinas en el Portal Firmante: sin esa sección, no se piden ni se muestran.
+  const veSecretaria = vistas.includes('secretaria');
+  const veFirmante = vistas.includes('firmante');
 
   useEffect(() => {
     if (!open || datosCargados) return;
     let cancelled = false;
     void Promise.all([
-      fetchConsorcios().catch(() => ({ ok: false as const, data: undefined })),
-      fetchMaquinasFirmante().catch(() => ({ ok: false as const, data: [] as MaquinaAsignada[] })),
+      veSecretaria
+        ? fetchConsorcios().catch(() => ({ ok: false as const, data: undefined }))
+        : { ok: false as const, data: undefined },
+      veFirmante
+        ? fetchMaquinasFirmante().catch(() => ({ ok: false as const, data: [] as MaquinaAsignada[] }))
+        : { ok: false as const, data: [] as MaquinaAsignada[] },
     ]).then(([resConsorcios, resMaquinas]) => {
       if (cancelled) return;
       if (resConsorcios.ok && resConsorcios.data) {
@@ -48,7 +58,7 @@ export function GlobalSearch({
     return () => {
       cancelled = true;
     };
-  }, [open, datosCargados]);
+  }, [open, datosCargados, veSecretaria, veFirmante]);
 
   useEffect(() => {
     const onPointerDown = (e: MouseEvent) => {
@@ -61,7 +71,7 @@ export function GlobalSearch({
   }, []);
 
   const items = useMemo<CommandItem[]>(() => {
-    const base: CommandItem[] = comandosDeNavegacion(onNavigate);
+    const base: CommandItem[] = comandosDeNavegacion(onNavigate, vistas);
 
     const consorcioItems: CommandItem[] = consorcios.slice(0, 8).map((c) => ({
       id: `cons-${c.id}`,
@@ -84,7 +94,7 @@ export function GlobalSearch({
     }));
 
     return [...base, ...consorcioItems, ...maquinaItems];
-  }, [consorcios, maquinas, onNavigate, onSelectConsorcio, onSelectMaquina]);
+  }, [vistas, consorcios, maquinas, onNavigate, onSelectConsorcio, onSelectMaquina]);
 
   const filtered = useMemo(() => filterCommandItems(items, query), [items, query]);
 
@@ -143,7 +153,9 @@ export function GlobalSearch({
           ref={inputRef}
           type="text"
           className="neo-search-input"
-          placeholder="Buscar consorcio, máquina (M1, M2) o portal…"
+          placeholder={
+            veSecretaria ? 'Buscar consorcio, máquina (M1, M2) o portal…' : veFirmante ? 'Buscar máquina (M1, M2) o portal…' : 'Buscar portal…'
+          }
           value={query}
           onFocus={() => setOpen(true)}
           onChange={(e) => {

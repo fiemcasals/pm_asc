@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-14T13:10:15.608Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-14T13:12:06.215Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -69,7 +69,7 @@ Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indi
 | 61 | RF-10 | Avisos del navegador cuando llega un mensaje nuevo del chat | HU-19 | — | — | tested ✓ | dev-ma-2 | RF-09 | — |
 | 62 | RF-13 | La ECA ve el Chat en su Portal: sus conversaciones privadas, sin grupo general | HU-19 | — | — | tested ✓ | germanG | RF-12 | — |
 | 63 | RF-20 | El aviso aprobado también le llega a la ECA por un mensaje privado del chat | HU-11 | — | — | tested ✓ | germanG | RF-16, RF-12 | — |
-| 64 | RF-04 | Ocultar en el menú lateral los portales de otros roles y reubicar el aviso flotante de alertas críticas | HU-20 | — | — | Haciendo | germanG | RF-02 | — |
+| 64 | RF-04 | Ocultar en el menú lateral los portales de otros roles y reubicar el aviso flotante de alertas críticas | HU-20 | — | — | Hecho | germanG | RF-02 | — |
 | 65 | RF-05 | Mostrar alertas de parada con Confirmar/Rechazar en Portal Firmante y corregir visualización de firma y textos | HU-20 | — | — | Haciendo | dev-ma-2 | RF-02 | — |
 | 66 | RF-04 | Horarios de atención por edificio editables por la Secretaría | HU-01 | — | — | tested ✓ | germanG | RF-02 | — |
 | 67 | RF-05 | Datos operativos del edificio y del equipo para la calle | HU-01 | — | — | tested ✓ | gonza | RF-02 | — |

@@ -1,6 +1,6 @@
 # Historias de Usuario -- mant_asc
 
-_Generado automaticamente el 2026-12-14T21:51:36.373Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-14T21:51:48.559Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 

@@ -1,6 +1,6 @@
 # Grafo de Dependencias -- mant_asc
 
-_Generado automaticamente el 2026-12-14T12:27:07.001Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-14T12:27:38.465Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ```mermaid
 graph TD

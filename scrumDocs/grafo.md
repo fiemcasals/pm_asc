@@ -1,6 +1,6 @@
 # Grafo de Dependencias -- mant_asc
 
-_Generado automaticamente el 2026-12-14T14:18:40.480Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-14T14:20:39.688Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ```mermaid
 graph TD
@@ -176,6 +176,7 @@ graph TD
     REQ_1797253773265["RF-05: Mostrar alertas de parada con Confirmar/Rechazar en Portal Firmante y corregir visualización de firma y textos"]
     REQ_1797253773547["RF-06: Registrar aviso en Secretaría > Avisos a la ECA cuando un RT reporta un equipo Fuera de Servicio o en Reparación Urgente"]
     REQ_1797256287152["RF-07: Convertir el aviso de falla crítica en un círculo al apretar «Entendido» y mantenerlo hasta marcar la falla como solucionada"]
+    REQ_1797258032370["RF-08: Ampliar los mapas de la Capital Federal a toda la provincia de Buenos Aires"]
   end
   REQ_1791560828605 --> REQ_1791909582859
   REQ_1791909582859 --> REQ_1791910394885
@@ -317,4 +318,5 @@ graph TD
   REQ_1797251132740 --> REQ_1797253773265
   REQ_1797253773265 --> REQ_1797253773547
   REQ_1797251133007 --> REQ_1797256287152
+  REQ_1795097971049 --> REQ_1797258032370
 ```

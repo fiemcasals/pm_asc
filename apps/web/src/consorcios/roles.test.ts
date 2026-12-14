@@ -6,18 +6,23 @@ vi.mock('../auth/sesion', () => ({
     init === undefined ? (globalThis.fetch as typeof fetch)(url) : (globalThis.fetch as typeof fetch)(url, init),
 }));
 import {
+  CatalogoResponsables,
   FormularioRoles,
   ROLES_DE_TRABAJO,
   RolesEdificio,
+  combinarDirectorioConUsuarios,
   directorioPorRol,
+  fetchCatalogoResponsables,
   fetchRoles,
   fetchTodasLasTernas,
   formularioDesdeRoles,
+  formularioRolesVacio,
   guardarRoles,
   marcarCambiosSinGuardar,
   mismoNombre,
   puedeSalir,
   ternaAsignada,
+  validarTernaOpcional,
 } from './roles';
 
 const ID = '11111111-1111-1111-1111-111111111111';
@@ -229,6 +234,145 @@ describe('roles de trabajo', () => {
       global.fetch = vi.fn().mockRejectedValue(new Error('Sin red'));
       const res = await guardarRoles(ID, formulario, null);
       expect(res).toEqual({ ok: false, error: 'Sin red' });
+    });
+  });
+
+  describe('combinarDirectorioConUsuarios (HU-20 RF-02)', () => {
+    const catalogo: CatalogoResponsables = {
+      rtCalle: [
+        {
+          id: 'u-1',
+          usuario: 'rt.nuevo',
+          nombre: 'rt.nuevo',
+          nombreMostrar: 'Carlos Nuevo',
+          telefono: '11 5555-9999',
+          email: 'carlos@maicon.test',
+        },
+        {
+          id: 'u-2',
+          usuario: 'rt.beto',
+          nombre: 'rt.beto',
+          nombreMostrar: 'Roberto Pérez',
+          telefono: null,
+          email: null,
+        },
+      ],
+      firmante: [
+        {
+          id: 'u-3',
+          usuario: 'demo.firmante',
+          nombre: 'demo.firmante',
+          nombreMostrar: 'Ing. Demo Firmante',
+          telefono: null,
+          email: 'firmante@maicon.test',
+        },
+      ],
+      eca: [
+        {
+          id: 'u-4',
+          usuario: 'demo.eca',
+          nombre: 'Conservación Porteña',
+          nombreMostrar: 'Conservación Porteña',
+          telefono: '11 4000-2222',
+          email: null,
+        },
+      ],
+    };
+
+    it('prioriza usuarios reales, hereda contacto previo si les falta y conserva nombres históricos sin cuenta', () => {
+      const historicoBeto: RolesEdificio = {
+        ...conTerna,
+        consorcioId: 'edif-beto',
+        rtCalle: { nombre: 'rt.beto', telefono: '11 3333-4444', email: 'beto@maicon.test', porcentaje: 60 },
+      };
+      const combinado = combinarDirectorioConUsuarios(catalogo, [conTerna, historicoBeto]);
+
+      expect(combinado.rtCalle).toEqual([
+        {
+          nombre: 'rt.nuevo',
+          telefono: '11 5555-9999',
+          email: 'carlos@maicon.test',
+          etiqueta: 'Carlos Nuevo (rt.nuevo)',
+          esUsuarioDelSistema: true,
+        },
+        {
+          nombre: 'rt.beto',
+          telefono: '11 3333-4444',
+          email: 'beto@maicon.test',
+          etiqueta: 'Roberto Pérez (rt.beto)',
+          esUsuarioDelSistema: true,
+        },
+        {
+          nombre: 'Laura Gómez',
+          telefono: '11 4000-1000',
+          email: '',
+          etiqueta: 'Laura Gómez (sin cuenta vinculada)',
+          esUsuarioDelSistema: false,
+        },
+      ]);
+
+      expect(combinado.eca).toEqual([
+        {
+          nombre: 'Conservación Porteña',
+          telefono: '11 4000-2222',
+          email: 'eca@maicon.test',
+          etiqueta: 'Conservación Porteña',
+          esUsuarioDelSistema: true,
+        },
+      ]);
+    });
+
+    it('si el catálogo es null mantiene las opciones históricas sin romper', () => {
+      const combinado = combinarDirectorioConUsuarios(null, [conTerna]);
+      expect(combinado.rtCalle).toEqual([
+        {
+          nombre: 'Laura Gómez',
+          telefono: '11 4000-1000',
+          email: '',
+          etiqueta: 'Laura Gómez',
+          esUsuarioDelSistema: false,
+        },
+      ]);
+    });
+  });
+
+  describe('validarTernaOpcional (HU-20 RF-03)', () => {
+    it('permite dejar la terna completamente vacía', () => {
+      expect(validarTernaOpcional(formularioRolesVacio())).toEqual({ estado: 'vacia', errores: [] });
+    });
+
+    it('valida como completa cuando los tres roles tienen nombre y contacto', () => {
+      expect(validarTernaOpcional(formulario)).toEqual({ estado: 'completa', errores: [] });
+    });
+
+    it('bloquea con mensajes claros cuando se cargó parcialmente o falta contacto', () => {
+      const parcial: FormularioRoles = {
+        ...formularioRolesVacio(),
+        rtCalle: { nombre: 'rt.beto', telefono: '', email: '' },
+      };
+      const res = validarTernaOpcional(parcial);
+      expect(res.estado).toBe('incompleta');
+      expect(res.errores).toEqual([
+        'RT Calle (60%) necesita al menos un teléfono o un email de contacto.',
+        'Falta elegir o indicar el responsable de Firmante AGC (25%).',
+        'Falta elegir o indicar el responsable de ECA Responsable.',
+      ]);
+    });
+  });
+
+  describe('fetchCatalogoResponsables (HU-20 RF-02)', () => {
+    it('consulta GET /api/consorcios/responsables', async () => {
+      const data: CatalogoResponsables = { rtCalle: [], firmante: [], eca: [] };
+      global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => data } as Response);
+      const res = await fetchCatalogoResponsables();
+      expect(res).toEqual({ ok: true, data });
+      expect(global.fetch).toHaveBeenCalledWith('/api/consorcios/responsables');
+    });
+
+    it('informa error HTTP sin romper', async () => {
+      global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 403 } as Response);
+      const res = await fetchCatalogoResponsables();
+      expect(res.ok).toBe(false);
     });
   });
 });

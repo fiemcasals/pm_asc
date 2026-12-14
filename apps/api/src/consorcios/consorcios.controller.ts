@@ -23,6 +23,8 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
 import { Roles } from '../auth/roles.guard';
+import { UsuarioGuardado } from '../auth/auth.types';
+import { UsuariosRepository } from '../auth/usuarios.repository';
 import { AsignacionesFirmanteService } from '../firmante/asignaciones-firmante.service';
 import { validarConsorcio } from './consorcio.validation';
 import { Consorcio, ConsorcioMapaItem, ConsorcioResumen } from './consorcio.types';
@@ -30,7 +32,7 @@ import { ConsorciosRepository, ReferenciaAgcDuplicadaError, TernaCambioError } f
 import { GeocodificadorUsigService, ResultadoGeocodificacion } from './geocodificador-usig.service';
 import { ArchivoExcelSubido, ImportadorAgcService } from './importador-agc.service';
 import { MAX_BYTES_EXCEL_AGC, ResultadoImportacionAgc } from './importador-agc.types';
-import { RolesEdificio } from './roles.types';
+import { CatalogoResponsables, ResponsableCatalogo, RolesEdificio } from './roles.types';
 import { validarRoles } from './roles.validation';
 
 /**
@@ -67,6 +69,61 @@ function exigirId(id: string): void {
   if (!UUID.test(id)) throw new NotFoundException('Consorcio no encontrado');
 }
 
+export function construirCatalogoResponsables(usuarios: UsuarioGuardado[]): CatalogoResponsables {
+  const activos = usuarios.filter((u) => u.activo);
+  const ordenar = (a: ResponsableCatalogo, b: ResponsableCatalogo) =>
+    a.nombreMostrar.localeCompare(b.nombreMostrar, 'es') || a.nombre.localeCompare(b.nombre, 'es');
+
+  const rtCalle: ResponsableCatalogo[] = activos
+    .filter((u) => u.rol === 'rt_calle')
+    .map((u) => ({
+      id: u.id,
+      usuario: u.usuario,
+      nombre: u.usuario,
+      nombreMostrar: u.nombre?.trim() || u.usuario,
+      telefono: u.telefono ?? null,
+      email: u.email ?? null,
+    }))
+    .sort(ordenar);
+
+  const firmante: ResponsableCatalogo[] = activos
+    .filter((u) => u.rol === 'firmante')
+    .map((u) => ({
+      id: u.id,
+      usuario: u.usuario,
+      nombre: u.usuario,
+      nombreMostrar: u.nombre?.trim() || u.usuario,
+      telefono: u.telefono ?? null,
+      email: u.email ?? null,
+    }))
+    .sort(ordenar);
+
+  const ecasPorNombre = new Map<string, ResponsableCatalogo>();
+  for (const u of activos) {
+    if (u.rol !== 'eca') continue;
+    const empresa = u.eca?.trim() ?? '';
+    if (!empresa) continue;
+    const clave = empresa.toLowerCase();
+    const existente = ecasPorNombre.get(clave);
+    if (!existente) {
+      ecasPorNombre.set(clave, {
+        id: u.id,
+        usuario: u.usuario,
+        nombre: empresa,
+        nombreMostrar: empresa,
+        telefono: u.telefono ?? null,
+        email: u.email ?? null,
+      });
+    } else {
+      if (!existente.telefono && u.telefono) existente.telefono = u.telefono;
+      if (!existente.email && u.email) existente.email = u.email;
+    }
+  }
+  const eca = [...ecasPorNombre.values()].sort(ordenar);
+
+  return { rtCalle, firmante, eca };
+}
+
 @Controller('consorcios')
 @Roles()
 export class ConsorciosController {
@@ -75,6 +132,7 @@ export class ConsorciosController {
     private readonly importadorAgc: ImportadorAgcService,
     private readonly asignacionesFirmante: AsignacionesFirmanteService,
     private readonly geocodificador: GeocodificadorUsigService,
+    private readonly usuarios: UsuariosRepository,
   ) {}
 
   /** Registra un consorcio con sus máquinas y referencias AGC. Devuelve la ficha creada. */
@@ -120,6 +178,17 @@ export class ConsorciosController {
   @Get('roles')
   listarRoles(): Promise<RolesEdificio[]> {
     return this.consorcios.listarRoles();
+  }
+
+  /**
+   * Catálogo de usuarios reales del sistema (RT de Calle, Firmantes AGC y ECAs) disponibles para asignar
+   * en la terna desde Secretaría sin tipearlos a mano (HU-20). Va antes de `:id`.
+   */
+  @Get('responsables')
+  @Roles('secretaria', 'administrador')
+  async listarResponsables(): Promise<CatalogoResponsables> {
+    const usuarios = await this.usuarios.listar();
+    return construirCatalogoResponsables(usuarios);
   }
 
   /**

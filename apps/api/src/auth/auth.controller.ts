@@ -4,7 +4,7 @@ import { AuthService, DURACION_REFRESCO_MS, LoginBloqueadoException, ResultadoSe
 import {
   UsuarioAutenticado,
   UsuarioConContacto,
-  UsuarioPublico,
+  UsuarioListado,
   UsuarioSesion,
 } from './auth.types';
 import {
@@ -14,6 +14,7 @@ import {
   validarNuevoUsuario,
   validarPedidoRecupero,
   validarRestablecimiento,
+  validarTelefono,
 } from './auth.validation';
 import { Roles, UsuarioActual } from './roles.guard';
 
@@ -113,13 +114,13 @@ export class UsuariosController {
 
   @Get()
   @Roles('administrador')
-  listar(): Promise<UsuarioPublico[]> {
+  listar(): Promise<UsuarioListado[]> {
     return this.auth.listarUsuarios();
   }
 
   @Post()
   @Roles('administrador')
-  crear(@Body() body: unknown): Promise<UsuarioPublico> {
+  crear(@Body() body: unknown): Promise<UsuarioListado> {
     return this.auth.crearUsuario(validarNuevoUsuario(body));
   }
 
@@ -135,6 +136,13 @@ export class UsuariosController {
   @Roles('administrador')
   contacto(@Param('id') id: string, @Body() body: unknown): Promise<UsuarioConContacto> {
     return this.auth.guardarContacto(id, validarContacto(body));
+  }
+
+  /** Carga, edita o borra el teléfono de un usuario de cualquier rol, sin tocar su email (HU-20 RF-03). */
+  @Put(':id/telefono')
+  @Roles('administrador')
+  telefono(@Param('id') id: string, @Body() body: unknown): Promise<UsuarioListado> {
+    return this.auth.guardarTelefono(id, validarTelefono(body));
   }
 
   /** Carga o borra la zona de un RT de Calle (HU-16 RF-01). */

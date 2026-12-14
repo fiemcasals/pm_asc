@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -38,13 +40,13 @@ describe('la pestaña «Mapa sin conexión» (criterio 2)', () => {
 });
 
 describe('quién ve cada pestaña', () => {
-  it.each(['secretaria', 'firmante'])('%s ve los portales, el chat y el mapa sin conexión, sin usuarios', (rol) => {
-    expect(ids(itemsDeNavegacion(rol))).toEqual(['firmante', 'inspeccion', 'eca', 'secretaria', 'chat', 'mapa-sin-conexion']);
+  it('la Secretaría ve los portales, el chat y el mapa sin conexión, sin usuarios', () => {
+    expect(ids(itemsDeNavegacion('secretaria'))).toEqual(['firmante', 'inspeccion', 'eca', 'secretaria', 'chat', 'mapa-sin-conexion']);
   });
 
-  // HU-19 RF-13 (decisión del 28/11/2026): la ECA también tiene «Chat» (solo con conversaciones privadas); usuarios sigue siendo del Administrador
-  it('la ECA ve los portales, el chat y el mapa sin conexión, sin usuarios', () => {
-    expect(ids(itemsDeNavegacion('eca'))).toEqual(['firmante', 'inspeccion', 'eca', 'secretaria', 'chat', 'mapa-sin-conexion']);
+  // HU-20 RF-04: los portales de otros roles les daban 403. La ECA conserva el «Chat» de HU-19 RF-13 (solo conversaciones privadas).
+  it.each(['firmante', 'eca'])('%s ve sólo su portal, el chat y el mapa sin conexión (HU-20 RF-04)', (rol) => {
+    expect(ids(itemsDeNavegacion(rol))).toEqual([rol, 'chat', 'mapa-sin-conexion']);
   });
 
   it('el Administrador ve además Usuarios y permisos', () => {
@@ -91,6 +93,43 @@ describe('el buscador global (criterio 2)', () => {
 
   it('ningún comando habla de telemetría', () => {
     for (const c of comandos) expect(`${c.title} ${c.subtitle} ${c.keywords}`).not.toMatch(TEXTOS_DE_LA_TELEMETRIA);
+  });
+});
+
+describe('el buscador sólo ofrece las secciones del menú (HU-20 RF-04)', () => {
+  const titulos = (rol: string) => comandosDeNavegacion(vi.fn(), ids(itemsDeNavegacion(rol)) as Vista[]).map((c) => c.title);
+
+  it.each([
+    ['firmante', ['Portal Firmante (RT Legal)', 'Mapa sin conexión']],
+    ['eca', ['Portal ECA (Conservadoras)', 'Mapa sin conexión']],
+  ])('a %s le ofrece %j', (rol, esperados) => {
+    expect(titulos(rol)).toEqual(esperados);
+  });
+
+  it.each(['secretaria', 'administrador'])('a %s le sigue ofreciendo los cinco portales', (rol) => {
+    expect(titulos(rol)).toHaveLength(5);
+  });
+});
+
+describe('el cartel de falla crítica no tapa el encabezado (HU-20 RF-04)', () => {
+  const leer = (ruta: string) => readFileSync(fileURLToPath(new URL(ruta, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
+  const estilos = leer('../styles.css');
+  const neo = leer('../neo.css');
+  const regla = (css: string) => /(?:^|\n)\.falla-toast \{([^}]*)\}/.exec(css)?.[1] ?? '';
+
+  it('está anclado abajo, no arriba, y con alto acotado', () => {
+    expect(regla(estilos)).toMatch(/bottom: 16px;/);
+    expect(regla(estilos)).not.toMatch(/(^|\s)top:/);
+    expect(regla(estilos)).toContain('max-height: min(45vh, 420px);');
+  });
+
+  it('en el celular queda por encima de la barra de pestañas', () => {
+    expect(neo).toContain('bottom: calc(128px + env(safe-area-inset-bottom));');
+  });
+
+  it('deja lugar al final de la página, con la especificidad que le gana al relleno de .neo-main.page', () => {
+    expect(estilos).toContain('.neo-main.page:has(.falla-toast) {');
+    expect(neo).toContain('.neo-main.page:has(.falla-toast) {');
   });
 });
 

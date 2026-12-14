@@ -56,6 +56,7 @@ export function validarNuevoUsuario(body: unknown): {
   password: string;
   eca: string | null;
   email: string | null;
+  telefono: string | null;
 } {
   const b = (body ?? {}) as Record<string, unknown>;
   const errores: string[] = [];
@@ -76,6 +77,9 @@ export function validarNuevoUsuario(body: unknown): {
     errores.push(`email tiene que ser una dirección válida de hasta ${MAX_EMAIL} caracteres`);
   }
 
+  // El teléfono es opcional para cualquier rol (HU-20 RF-03).
+  const telefono = telefonoOpcional(b.telefono, errores);
+
   // La ECA identifica a la Empresa Conservadora del usuario: obligatoria para el rol "eca" y
   // prohibida para los demás (el RLS la toma de la sesión, así que no puede quedar ambigua).
   let eca: string | null = null;
@@ -88,7 +92,29 @@ export function validarNuevoUsuario(body: unknown): {
   }
 
   if (errores.length > 0) throw new BadRequestException(errores);
-  return { usuario, nombre, rol: b.rol as Rol, password, eca, email: email || null };
+  return { usuario, nombre, rol: b.rol as Rol, password, eca, email: email || null, telefono };
+}
+
+/** Un teléfono opcional: texto de hasta MAX_TELEFONO; ausente, null o vacío es "sin teléfono". */
+function telefonoOpcional(valor: unknown, errores: string[]): string | null {
+  if (valor === undefined || valor === null) return null;
+  if (typeof valor !== 'string') {
+    errores.push('telefono tiene que ser un texto');
+    return null;
+  }
+  const t = valor.trim();
+  if (t.length > MAX_TELEFONO) errores.push(`telefono no puede superar los ${MAX_TELEFONO} caracteres`);
+  return t === '' ? null : t;
+}
+
+/** Cambio de teléfono de un usuario de cualquier rol. El cuerpo tiene que traer el campo; null o vacío lo borra. */
+export function validarTelefono(body: unknown): string | null {
+  const b = (body ?? {}) as Record<string, unknown>;
+  if (b.telefono === undefined) throw new BadRequestException(['mandá telefono (null lo borra)']);
+  const errores: string[] = [];
+  const telefono = telefonoOpcional(b.telefono, errores);
+  if (errores.length > 0) throw new BadRequestException(errores);
+  return telefono;
 }
 
 const MAX_TELEFONO = 50;

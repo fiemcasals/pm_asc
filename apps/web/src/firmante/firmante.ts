@@ -35,6 +35,34 @@ export interface EdificioConsorcio {
   consorcio: string;
 }
 
+export type EstadoOperativoMaquina = 'Normal' | 'Fuera de Servicio' | 'Reparación Urgente';
+export type ConfirmacionParada = 'Pendiente de confirmación' | 'Confirmado' | 'Rechazado';
+
+export interface AlertaCriticaMaquina {
+  id: string;
+  tipo: string;
+  titulo: string;
+  motivo: string;
+  fechaDeteccion?: string;
+}
+
+export interface ReporteParadaFirmante {
+  id: string;
+  maquinaId: string;
+  codigoAGC: string;
+  edificio: string;
+  eca: string;
+  estadoMarcado: 'Fuera de Servicio' | 'Reparación Urgente';
+  causa: string;
+  confirmacion: ConfirmacionParada;
+  reportadoPor: string;
+  fecha: string;
+  confirmadoPor?: string;
+  confirmadoEn?: string;
+  motivoRechazo?: string;
+  normalizadoEn?: string;
+}
+
 export interface MaquinaAsignada {
   id: string;
   codigoAGC: string;
@@ -49,6 +77,21 @@ export interface MaquinaAsignada {
   mes: string;
   estado: EstadoVisita;
   visita: VisitaInspeccion | null;
+  estadoOperativo?: EstadoOperativoMaquina;
+  confirmacionEstado?: ConfirmacionParada;
+  alertaCritica?: AlertaCriticaMaquina | null;
+}
+
+/** Evita repetir el prefijo "M1: M1: Ascensor..." cuando el nombre ya trae el código AGC adelante (HU-20 RF-05). */
+export function formatearTituloMaquina(codigoAGC: string, nombre: string): string {
+  const cod = codigoAGC.trim();
+  const nom = nombre.trim();
+  if (!cod) return nom;
+  if (!nom) return cod;
+  if (nom.toLowerCase() === cod.toLowerCase() || nom.toLowerCase().startsWith(`${cod.toLowerCase()}:`)) {
+    return nom;
+  }
+  return `${cod}: ${nom}`;
 }
 
 export interface AutorizarFirmaResponse {
@@ -221,6 +264,69 @@ export async function rechazarInformeMaquina(
       return { ok: false, error: json.message || 'No se pudo rechazar el informe' };
     }
     return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : 'Error al conectar con la API' };
+  }
+}
+
+/** Reportes de parada (Fuera de Servicio / Reparación Urgente) visibles para el Firmante o Secretaría (HU-20 RF-05). */
+export async function fetchParadasFirmante(
+  fetchFn: Enviar = fetchConSesion,
+): Promise<{ ok: boolean; data: ReporteParadaFirmante[]; error?: string }> {
+  try {
+    const res = await fetchFn('/api/paradas');
+    if (!res.ok) {
+      return { ok: false, data: [], error: mensajeDeErrorFirmante(res.status, 'no se pudieron cargar las paradas') };
+    }
+    const data = (await res.json()) as ReporteParadaFirmante[];
+    return { ok: true, data: Array.isArray(data) ? data : [] };
+  } catch (err) {
+    return { ok: false, data: [], error: err instanceof Error ? err.message : 'Error al conectar con la API' };
+  }
+}
+
+/** Confirma un reporte de parada pendiente como Firmante asignado (HU-20 RF-05). */
+export async function confirmarParadaFirmante(
+  paradaId: string,
+  fetchFn: Enviar = fetchConSesion,
+): Promise<{ ok: boolean; data?: ReporteParadaFirmante; error?: string }> {
+  try {
+    const res = await fetchFn(`/api/paradas/${encodeURIComponent(paradaId)}/confirmar`, {
+      method: 'POST',
+    });
+    if (res.status === 401 || res.status === 403) {
+      return { ok: false, error: mensajeDeErrorFirmante(res.status, 'no se pudo confirmar la parada', true) };
+    }
+    const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!res.ok) {
+      return { ok: false, error: String(json.message || 'No se pudo confirmar la parada') };
+    }
+    return { ok: true, data: json as unknown as ReporteParadaFirmante };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : 'Error al conectar con la API' };
+  }
+}
+
+/** Rechaza un reporte de parada pendiente indicando el motivo obligatorio (HU-20 RF-05). */
+export async function rechazarParadaFirmante(
+  paradaId: string,
+  motivo: string,
+  fetchFn: Enviar = fetchConSesion,
+): Promise<{ ok: boolean; data?: ReporteParadaFirmante; error?: string }> {
+  try {
+    const res = await fetchFn(`/api/paradas/${encodeURIComponent(paradaId)}/rechazar`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ motivo }),
+    });
+    if (res.status === 401 || res.status === 403) {
+      return { ok: false, error: mensajeDeErrorFirmante(res.status, 'no se pudo rechazar la parada', true) };
+    }
+    const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!res.ok) {
+      return { ok: false, error: String(json.message || 'No se pudo rechazar la parada') };
+    }
+    return { ok: true, data: json as unknown as ReporteParadaFirmante };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'Error al conectar con la API' };
   }

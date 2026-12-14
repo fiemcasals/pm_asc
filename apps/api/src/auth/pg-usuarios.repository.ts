@@ -95,8 +95,8 @@ export class PgUsuariosRepository extends UsuariosRepository {
 
   async crear(datos: NuevoUsuario): Promise<UsuarioGuardado | null> {
     const rows = await this.db.query<UsuarioRow>(
-      `INSERT INTO usuarios (usuario, nombre, rol, password_hash, eca, email)
-       VALUES ($1, $2, $3, $4, $5, $6)
+      `INSERT INTO usuarios (usuario, nombre, rol, password_hash, eca, email, telefono)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        ON CONFLICT (lower(usuario)) DO NOTHING
        RETURNING ${COLUMNAS_USUARIO}`,
       [
@@ -106,6 +106,7 @@ export class PgUsuariosRepository extends UsuariosRepository {
         datos.passwordHash,
         datos.eca ?? null,
         datos.email?.trim() || null,
+        datos.telefono?.trim() || null,
       ],
     );
     return rows[0] ? aUsuario(rows[0]) : null;

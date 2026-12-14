@@ -1879,12 +1879,15 @@ dd {
 }
 
 /* ── HU-06 RF-01: notificación emergente de falla crítica (Secretaría) ── */
+/* Abajo a la derecha y con alto acotado, para no tapar las pestañas ni las acciones del encabezado (HU-20 RF-04). */
 .falla-toast {
   position: fixed;
-  top: 16px;
   right: 16px;
+  bottom: 16px;
   z-index: 1000;
   width: min(420px, calc(100vw - 32px));
+  max-height: min(45vh, 420px);
+  overflow-y: auto;
   background: var(--card);
   border: 2px solid var(--danger);
   border-left-width: 8px;
@@ -1930,7 +1933,13 @@ dd {
   color: var(--muted);
 }
 
+/* «Ver informe técnico» y «Entendido» quedan a la vista aunque la lista de fallas tenga que desplazarse. */
 .falla-toast-acciones {
+  position: sticky;
+  bottom: -16px;
+  margin: 0 -16px -16px;
+  padding: 8px 16px 16px;
+  background: var(--card);
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
@@ -1946,8 +1955,13 @@ dd {
   background: #991b1b;
 }
 
+/* Con el cartel abierto queda lugar al final de la página para subir por encima de él lo que haya abajo. */
+.neo-main.page:has(.falla-toast) {
+  padding-bottom: calc(min(45vh, 420px) + 32px);
+}
+
 @keyframes falla-toast-entrada {
-  from { transform: translateY(-12px); opacity: 0; }
+  from { transform: translateY(12px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
 

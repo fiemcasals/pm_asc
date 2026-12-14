@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-14T13:12:06.215Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-14T13:12:35.258Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -383,7 +383,7 @@ Hecho: la foto se reduce en el dispositivo (1.600 px, JPEG, menos de 500 KB; med
 - Estimado: 6h
 
 ### RF-04 — Ocultar en el menú lateral los portales de otros roles y reubicar el aviso flotante de alertas críticas
-Inicio de desarrollo de la tarea
+PR #153 contra dev, commit f1be4e95. Firmante y ECA ven 3 secciones (su portal, Chat Operativo, Mapa sin conexión); el buscador global tampoco les ofrece las otras. El cartel de falla crítica pasó abajo a la derecha: medido en 1440x900, 1366x768, 1280x600 y 390x844, 0 de 12 controles cruzados. Se cambiaron 2 tests existentes de navegacion.test.ts que esperaban el menú anterior. npm run verify: API 1813 y web 1093 en verde; test:int: 337 en verde. La rama sale de dev, sin RF-03 (PR #152).
 - Estimado: 2h
 
 ### RF-05 — Mostrar alertas de parada con Confirmar/Rechazar en Portal Firmante y corregir visualización de firma y textos

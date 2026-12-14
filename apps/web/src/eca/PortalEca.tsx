@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { fetchCatalogoResponsables } from '../consorcios/roles';
 import { AlertasCriticas } from './AlertasCriticas';
 import {
   alcanceEca,
@@ -11,11 +12,55 @@ import {
 } from './eca';
 import { MedidorCobertura } from './MedidorCobertura';
 
-const EMPRESAS_DISPONIBLES = [
+const EMPRESAS_INICIALES = [
   'Conservación Porteña S.R.L.',
   'Elevadores San Martín',
   'MAICON Mantenimiento',
 ];
+
+const NOMBRES_MESES = [
+  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+];
+
+function mesActualBuenosAires(): string {
+  try {
+    const partes = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Argentina/Buenos_Aires',
+      year: 'numeric',
+      month: '2-digit',
+    }).formatToParts(new Date());
+    const anio = partes.find((p) => p.type === 'year')?.value;
+    const mes = partes.find((p) => p.type === 'month')?.value;
+    if (anio && mes) return `${anio}-${mes}`;
+  } catch {
+    // Fallback si Intl no soporta timeZone
+  }
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function etiquetaMes(ym: string): string {
+  const [anioStr, mesStr] = ym.split('-');
+  const idx = Number(mesStr) - 1;
+  if (!anioStr || Number.isNaN(idx) || idx < 0 || idx > 11) return ym;
+  return `${NOMBRES_MESES[idx]} ${anioStr}`;
+}
+
+function opcionesDeMes(mesActual: string): { valor: string; etiqueta: string }[] {
+  const [anioStr, mesStr] = mesActual.split('-');
+  const anio = Number(anioStr) || 2026;
+  const mes = Number(mesStr) || 12;
+  const valores = new Set<string>();
+  // Últimos 3 meses hasta el mes actual (más el siguiente para planificación)
+  for (let offset = -2; offset <= 1; offset++) {
+    const d = new Date(Date.UTC(anio, mes - 1 + offset, 1));
+    valores.add(`${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`);
+  }
+  return [...valores]
+    .sort()
+    .map((valor) => ({ valor, etiqueta: etiquetaMes(valor) }));
+}
 
 interface PortalEcaProps {
   /** Quién ingresó: un usuario ECA ve siempre su ECA; la Secretaría y el Administrador eligen cuál mirar (HU-15 RF-02). */
@@ -24,14 +69,40 @@ interface PortalEcaProps {
 
 export function PortalEca({ usuario }: PortalEcaProps) {
   const alcance = alcanceEca(usuario);
-  const [ecaElegida, setEcaSeleccionada] = useState<string>('Conservación Porteña S.R.L.');
+  const [empresasDisponibles, setEmpresasDisponibles] = useState<string[]>(EMPRESAS_INICIALES);
+  const [ecaElegida, setEcaSeleccionada] = useState<string>(EMPRESAS_INICIALES[0]);
   // Un usuario ECA no elige: la ECA es la de su sesión (el servidor además ignora cualquier otra).
   const ecaSeleccionada = alcance.modo === 'propia' ? alcance.eca : ecaElegida;
-  const [mesSeleccionado, setMesSeleccionado] = useState<string>('2026-11');
+  const [mesInicial] = useState<string>(() => mesActualBuenosAires());
+  const [mesSeleccionado, setMesSeleccionado] = useState<string>(mesInicial);
+  const meses = opcionesDeMes(mesInicial);
   const [cobertura, setCobertura] = useState<CoberturaEca | null>(null);
   const [maquinas, setMaquinas] = useState<MaquinaEca[]>([]);
   const [cargando, setCargando] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Cuando Secretaría o Admin abren Portal ECA, incorporamos también todas las ECAs reales creadas en «Usuarios y permisos».
+  useEffect(() => {
+    if (alcance.modo !== 'elegir') return;
+    let activo = true;
+    void fetchCatalogoResponsables().then((res) => {
+      if (!activo || !res.ok || !res.data) return;
+      const reales = res.data.eca.map((e) => e.nombre).filter(Boolean);
+      if (reales.length === 0) return;
+      const vistas = new Set<string>();
+      const combinadas: string[] = [];
+      for (const nombre of [...reales, ...EMPRESAS_INICIALES]) {
+        const clave = nombre.trim().toLowerCase();
+        if (!clave || vistas.has(clave)) continue;
+        vistas.add(clave);
+        combinadas.push(nombre.trim());
+      }
+      setEmpresasDisponibles(combinadas);
+    });
+    return () => {
+      activo = false;
+    };
+  }, [alcance.modo]);
 
   const cargarDatos = async () => {
     if (alcance.modo === 'sin-eca') return;
@@ -114,7 +185,7 @@ export function PortalEca({ usuario }: PortalEcaProps) {
               onChange={(e) => setEcaSeleccionada(e.target.value)}
               data-testid="select-eca"
             >
-              {EMPRESAS_DISPONIBLES.map((eca) => (
+              {empresasDisponibles.map((eca) => (
                 <option key={eca} value={eca}>
                   {eca}
                 </option>
@@ -134,8 +205,11 @@ export function PortalEca({ usuario }: PortalEcaProps) {
             onChange={(e) => setMesSeleccionado(e.target.value)}
             data-testid="select-mes"
           >
-            <option value="2026-11">Noviembre 2026</option>
-            <option value="2026-12">Diciembre 2026</option>
+            {meses.map((m) => (
+              <option key={m.valor} value={m.valor}>
+                {m.etiqueta}
+              </option>
+            ))}
           </select>
         </div>
       </div>

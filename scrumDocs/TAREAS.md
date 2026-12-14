@@ -1,6 +1,6 @@
 # Tareas -- mant_asc
 
-_Generado automaticamente el 2026-12-14T22:43:59.761Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-14T23:42:28.816Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -957,6 +957,18 @@ Los datos de demostración tienen Secretaría, Administrador y cuatro RT, pero n
 - 2. Dado el Firmante de demo, cuando abre el Portal Firmante, entonces ve las máquinas de los edificios cuya terna lo nombra, y no las de otros.
 - 3. Dado el usuario de ECA de demo, cuando abre el Portal ECA, entonces ve solo los edificios de su ECA.
 - 4. Dado que el script se corre dos veces, entonces no duplica ni falla.
+
+### RF-04: [FIX] Cerrar la sesión y volver al ingreso cuando la sesión vence con la app abierta (Funcional)
+
+Si la sesión vencía con la pestaña abierta, el refresco de la sesión devolvía 401 y la app no hacía nada: los pedidos automáticos (chat, fallas críticas) seguían golpeando contra un 401 para siempre y nadie volvía a la pantalla de ingreso. Solo se cerraba la sesión cuando un Administrador la revocaba. El arreglo estaba aplicado a mano en el servidor desde el 08/12/2026 sin estar en ningún commit, y eso además frenaba el autodeploy (PR #157). Esta Tarea lo trae al circuito: cualquier rechazo del refresco con un código menor a 500 cierra la sesión y muestra el motivo; sin señal o con un error 5xx no se cierra nada.
+
+**Condiciones de aprobación**
+
+1. Si la sesión vence con la app abierta y el servidor rechaza el refresco (por ejemplo con 401), la app vuelve a la pantalla de ingreso y muestra el motivo que da el servidor.
+2. Si el servidor rechaza el refresco sin decir el motivo, la pantalla de ingreso muestra «Tu sesión terminó. Volvé a ingresar.».
+3. Una sesión revocada por un Administrador sigue volviendo al ingreso con «Tu sesión fue cerrada por un Administrador. Volvé a ingresar.».
+4. Sin señal o con un error del servidor (5xx) en el refresco, la sesión no se cierra y lo que el RT tenga pendiente de enviar queda guardado.
+5. Después de cerrarse la sesión, los pedidos automáticos (chat, fallas críticas) dejan de repetirse contra el servidor con la sesión vencida.
 
 ### RNF-01: Consentimiento de ubicación y revocación de sesiones (No funcional)
 

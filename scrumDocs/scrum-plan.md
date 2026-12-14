@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-14T21:06:39.184Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-14T21:17:31.100Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -487,7 +487,7 @@ PR #159 contra dev (commit 56f6c775). 4 criterios probados: npm run verify (API 
 - Estimado: 2h
 
 ### RF-10 — Señalar en «Avisos a la ECA» las fallas ya solucionadas y permitir cerrar su aviso sin enviarlo
-- Estimado: 0h
+- Estimado: 3h
 
 ### RF-05 — Guardar el teléfono y el email del RT de Calle en su usuario y usarlos al reasignar
 - Estimado: 4h

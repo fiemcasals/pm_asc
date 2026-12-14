@@ -1,6 +1,6 @@
 # Manual de uso de mant_asc — Guía práctica para el Ingeniero en Jefe y su equipo
 
-> **Última actualización:** 01/12/2026
+> **Última actualización:** 14/12/2026
 
 Este manual explica, en palabras simples y sin tecnicismos, **cómo usar todas las funciones de `mant_asc`** para organizar y controlar el trabajo diario de mantenimiento e inspecciones de ascensores en CABA: desde la coordinación de los **RT de Calle** hasta el control de **fallas críticas**, la **auditoría de fotos** y la **certificación ante la AGC**.
 
@@ -118,14 +118,12 @@ En el entorno de prueba podés recorrer todos los perfiles usando la clave de pr
 > Si tu cuenta todavía no tiene un correo electrónico cargado, pedile al Administrador que lo agregue desde *Usuarios y permisos*.
 
 ### Paso 3 · Conocer la pantalla principal y el menú lateral
-A la **izquierda** encontrás todas las secciones habilitadas para tu perfil:
-- **Portal Firmante (RT Legal)**
-- **Inspección Técnica (Checklist)**
-- **Portal ECA (Conservadoras)**
-- **Secretaría (Edificios y Máquinas)**
-- **Chat Operativo** *(muestra un globo azul cuando tenés mensajes sin leer)*
-- **Mapa sin conexión**
-- **Usuarios y permisos** *(visible sólo para el Administrador)*
+A la **izquierda** encontrás únicamente las secciones habilitadas para tu perfil (cada puesto ve sólo las herramientas que necesita en su trabajo diario, evitando confusiones):
+- **Secretaría y Administrador:** ven todas las pantallas de gestión y seguimiento (*Secretaría*, *Portal Firmante*, *Inspección Técnica*, *Portal ECA*, *Chat Operativo*, *Mapa sin conexión*, y *Usuarios y permisos* sólo para el Administrador).
+- **Firmante AGC:** ve *Portal Firmante (RT Legal)*, *Chat Operativo* y *Mapa sin conexión*.
+- **ECA (Conservadora):** ve *Portal ECA (Conservadoras)*, *Chat Operativo* y *Mapa sin conexión*.
+- **RT de Calle:** ve *Mapa del RT*, *Inspección Técnica* y *Chat Operativo*.
+- **Chat Operativo** muestra un globo azul cuando tenés mensajes sin leer.
 
 ![Pantalla principal con el menú lateral resaltado](imagenes/03-pantalla-principal.png)
 
@@ -171,9 +169,12 @@ Esta es la pantalla central para coordinar edificios y monitorear a los RT de Ca
    - **Datos operativos para la calle:** nombre y teléfono del encargado, pisos del edificio y **horarios de atención** por día (esto le indica al RT en su mapa si el edificio está abierto o cerrado).
    - **Ubicación automática en el mapa:** apenas escribís la calle y altura en CABA (o tocás **Ubicar dirección en el mapa**), el sistema **coloca solo el pin rojo en la cuadra exacta** y centra el mapa. Si hay varias calles posibles te muestra opciones para elegir con un clic, y siempre podés arrastrar el pin a mano si querés ajustar la esquina (lo mismo funciona al editar un consorcio existente).
    - **Máquinas AGC:** agregá cada ascensor con su referencia (`M1`, `M2`…), tipo (**Tracción**, **Hidráulico** o **Montavehículos**) e indicá si comparten sala de máquinas.
+   - **4. Terna de Responsables (Opcional):** podés elegir desde el mismo formulario al **RT de Calle**, al **Firmante AGC** y a la **ECA** directamente de la lista de **Usuarios del sistema** ya creados. El teléfono y el correo se completan solos y aparece una confirmación verde (**✓ Vinculado a la cuenta del sistema**). Así, apenas guardás el edificio, ya aparece de inmediato en el mapa del técnico, en el portal del Firmante y en el portal de la conservadora. *(Si preferís, podés dejar los tres campos vacíos y asignar la terna después; si la empezás a cargar a medias, el sistema te avisa qué falta antes de guardar).*
 3. Tocá el botón final para guardar.
 
 ![Alta de consorcio ubicando automáticamente el pin en el mapa de CABA](imagenes/06-alta-consorcio.png)
+
+![Sección 4 Terna de Responsables en el Alta de Consorcio con cuentas vinculadas](imagenes/06b-alta-consorcio-terna.png)
 
 ---
 
@@ -192,9 +193,12 @@ Cada edificio lleva asignada su **terna de tres responsables**:
 2. **Firmante AGC** (profesional que revisa y firma)
 3. **ECA** (empresa conservadora aliada)
 
-Desde esta pestaña elegís o cambiás a los responsables y sus datos de contacto. Cuando los tres están cargados figura como **ASIGNADO**, y la asignación se actualiza al instante en el Semáforo, el Mapa del RT, el Portal Firmante y el Portal ECA.
+Desde esta pestaña elegís a cada responsable directamente desde el listado de **Usuarios del sistema** (sin tener que escribir usuarios a mano):
+- Al elegir a una persona o conservadora, su **teléfono** y **correo electrónico** se completan automáticamente desde *Usuarios y permisos* y aparece el aviso verde **✓ Vinculado a la cuenta del sistema**.
+- Si alguien escribe un nombre suelto que no corresponde a una cuenta activa, el sistema muestra una advertencia en amarillo para evitar errores de vinculación.
+- Cuando los tres responsables están guardados, el edificio figura como **ASIGNADO** y aparece al instante en el Semáforo, el Mapa del RT, el Portal Firmante, el Portal ECA y el Chat Operativo. Si cambiás un técnico por otro, el anterior deja de ver el edificio y el nuevo lo ve de inmediato.
 
-![Pestaña Asignación de Roles de Trabajo](imagenes/08-asignacion-de-roles.png)
+![Pestaña Asignación de Roles de Trabajo eligiendo usuarios reales del sistema](imagenes/08-asignacion-de-roles.png)
 
 ---
 
@@ -224,13 +228,13 @@ Si un RT se atrasa, se enferma o está sobrecargado:
 ---
 
 ### 4.6 Alertas críticas en tiempo real y Bandeja «Avisos a la ECA»
-Cuando un RT de Calle detecta una **falla crítica** o deja un ascensor **Fuera de Servicio**:
+Cuando un RT de Calle detecta una **falla crítica** en el checklist o deja un ascensor **Fuera de Servicio / Reparación Urgente** desde el reporte de parada:
 
-1. **Aviso inmediato en pantalla:** aparece una alerta urgente en vivo tanto en Secretaría como en el portal del Firmante del edificio. Quien la abre primero queda registrado y silencia el aviso en las demás pantallas.
+1. **Aviso inmediato en pantalla:** aparece una alerta urgente abajo a la derecha (sin tapar los botones ni pestañas de trabajo) tanto en Secretaría como en el portal del Firmante del edificio. Quien la abre primero queda registrado y silencia el aviso en las demás pantallas.
 
 ![Alerta de falla crítica en tiempo real en Secretaría](imagenes/11b-alerta-falla-tiempo-real.png)
 
-2. **Revisión y aprobación en «Avisos a la ECA»:** ningún aviso formal sale sin tu aprobación. En esta pestaña encontrás cada falla pendiente o ya enviada:
+2. **Revisión y aprobación en «Avisos a la ECA»:** tanto las fallas críticas del checklist como las **paradas Fuera de Servicio** ingresan automáticamente en esta bandeja como *Pendiente de revisión* (ningún aviso formal sale sin tu aprobación):
    - Podés abrir el detalle con **Ver informe** y bajar el documento formal con **Descargar PDF Legal** (con membrete oficial **MAICON S.R.L.** y código de verificación de autenticidad).
    - Al tocar **Aprobar y enviar**, el sistema realiza todo automáticamente:
      1. Envía un **mensaje privado por Chat Operativo al Firmante** asignado (con etiqueta del edificio y un enlace al informe válido por 7 días sin contraseña).
@@ -354,20 +358,23 @@ El sistema no deja cerrar el informe sin las fotos obligatorias, **incluso si el
 Es el panel donde el profesional responsable audita las visitas del mes y certifica las firmas ante la AGC.
 
 ### Vista general
+- **Menú limpio por puesto:** el Firmante ve en la barra izquierda únicamente sus secciones (*Portal Firmante*, *Chat Operativo* y *Mapa sin conexión*).
 - **5 indicadores superiores:** Total de máquinas, Recorridas, Pendientes, Advertencias y Autorizadas AGC.
 - **Tarjetas por ascensor:** muestran edificio, conservadora (ECA), técnico que realizó la visita, mes en curso y estado (**Recorrida**, **Pendiente de visita** o **Advertencia**).
+- **Alertas de parada crítica en la tarjeta:** si un técnico reportó un ascensor **Fuera de Servicio** o para **Reparación Urgente**, la tarjeta muestra un recuadro destacado con el motivo, el estado (*Pendiente de confirmación* / *Confirmado*) y los botones **✓ Confirmar parada** y **✕ Rechazar parada** para que el Firmante resuelva al instante.
 
-![Portal Firmante con resumen mensual y tarjetas de ascensores](imagenes/13-portal-firmante.png)
+![Portal Firmante con alerta de equipo Fuera de Servicio y botones Confirmar o Rechazar parada](imagenes/13c-firmante-alerta-parada.png)
+
+![Portal Firmante mostrando el menú lateral exclusivo del rol y aviso de falla crítica abajo a la derecha](imagenes/13d-firmante-menu-rol.png)
 
 ### Auditoría Técnica y autorización de firma
 Al tocar **Auditar Informe y Fotos** se abre la ventana de **Auditoría Técnica**:
 1. **Estado de la inspección:** técnico, fecha/hora exacta y empresa conservadora.
 2. **Fotos obligatorias (Normativa AGC):** muestra las fotos reales de **Cables de Tracción** y **Frente de Cabina y Botonera** con el sello **✓ PRESENTE**.
-3. **Conformidad del consorcio:** muestra la firma digital del encargado/administrador (**✓ FIRMADO**).
+3. **Conformidad del consorcio:** muestra la firma digital del encargado/administrador sobre fondo blanco de alto contraste (**✓ FIRMADO**), fácil de leer tanto en modo oscuro como claro.
 4. **Decisión del Firmante:**
    - **Autorizar Firma AGC:** aprueba la inspección y actualiza en el acto el porcentaje certificado del mes en el Portal ECA.
    - **Rechazar:** devuelve el informe a Secretaría con el motivo para su corrección dentro de un plazo de **5 días hábiles**.
-   - Si un RT informó una parada (*Fuera de Servicio* o *Reparación Urgente*), el Firmante también puede **confirmar** o **rechazar** ese estado.
 
 ![Ventana de Auditoría Técnica con fotos obligatorias y firma del encargado](imagenes/13b-firmante-auditoria.png)
 
@@ -379,7 +386,7 @@ Al tocar **Auditar Informe y Fotos** se abre la ventana de **Auditoría Técnica
 
 Es el portal de seguimiento exclusivo para cada empresa conservadora aliada. Es **de sólo lectura** sobre la flota y cada ECA **ve únicamente sus propios edificios y alertas**.
 
-1. Arriba figura el nombre de la conservadora y el selector **Período / Mes** (arranca automáticamente en el mes actual).
+1. Arriba figura el nombre de la conservadora y el selector **Período / Mes** (arranca automáticamente en el mes actual de Buenos Aires). Si entra Secretaría o el Administrador, el selector de empresa incluye automáticamente todas las conservadoras creadas en *Usuarios y permisos*.
 2. **Alertas Críticas de Flota** *(aparecen apenas un ascensor queda Fuera de Servicio o con Reparación Urgente)*:
    - Muestra el equipo, edificio, motivo, fecha/hora y la **foto de la cabina**.
    - Al tocar **Descargar Remito de Notificación**, la ECA obtiene el comprobante oficial en PDF y queda registrado su **Acuse de Recibo Legal**. Si pasan 24 horas sin registrar el acuse, el sistema recuerda a la ECA, y a las 48 horas alerta a Secretaría.
@@ -441,16 +448,18 @@ La sección **Mapa sin conexión** permite guardar el mapa completo de calles de
 
 Sólo el **Administrador** ve la pantalla **Usuarios y permisos**.
 
-### Dar de alta una persona
+### Dar de alta o editar una persona
 1. Entrá a **Usuarios y permisos**.
-2. En **Nueva cuenta**, completá **Usuario**, **Nombre y apellido**, **Email** y elegí el **Rol** (*RT de Calle*, *Secretaría*, *Firmante AGC*, *ECA* o *Administrador*). Si es una **ECA**, indicá a qué empresa conservadora pertenece.
+2. En **Nueva cuenta**, completá **Usuario**, **Nombre y apellido**, **Email**, **Teléfono (opcional)** y elegí el **Rol** (*RT de Calle*, *Secretaría*, *Firmante AGC*, *ECA* o *Administrador*). Si es una **ECA**, indicá a qué empresa conservadora pertenece.
+   - El **teléfono** y el **email** cargados acá se autocompletan solos cuando Secretaría elige a esa persona en la terna de un edificio.
+   - También podés actualizar el teléfono de cualquier cuenta ya creada usando el botón **Editar** en la tabla *Cuentas del sistema*.
 3. **Contraseña (opcional):** **lo más seguro es dejarla vacía**. Así la persona genera su propia clave desde *Olvidé mi contraseña* y nadie más la conoce. Si preferís escribirla, debe tener al menos **10 caracteres**.
 4. Tocá **Crear usuario**.
 
 ### Cerrar sesiones ante pérdida o robo de un celular
-En la lista **Cuentas del sistema** figura cada persona con su perfil, correo y sesiones activas. Si un técnico **pierde o le roban el celular**, tocá **Cerrar sesiones** en su fila: el sistema lo desconecta al instante de todos los dispositivos.
+En la lista **Cuentas del sistema** figura cada persona con su perfil, correo, teléfono y sesiones activas. Si un técnico **pierde o le roban el celular**, tocá **Cerrar sesiones** en su fila: el sistema lo desconecta al instante de todos los dispositivos.
 
-![Pantalla Usuarios y permisos del Administrador](imagenes/17-usuarios-y-permisos.png)
+![Pantalla Usuarios y permisos con campo Teléfono opcional y botón Editar](imagenes/17-usuarios-y-permisos.png)
 
 ---
 

@@ -16,9 +16,10 @@ import { UsuariosRepository } from '../auth/usuarios.repository';
 import { ChatService } from '../chat/chat.service';
 import { LIMITE_CONTENIDO, LIMITE_MAQUINA } from '../chat/chat.types';
 import { FOTO_DATA_URL, ParadasService } from '../paradas/paradas.service';
-import { AvisoFalla, CanalAviso, DESTINOS_PROVISORIOS, DestinosAviso, EnvioAviso, QuienAprueba, VENCIMIENTO_ENLACE_MS } from './avisos.types';
+import { AvisoDeBandeja, AvisoFalla, CanalAviso, DESTINOS_PROVISORIOS, DestinosAviso, EnvioAviso, QuienAprueba, VENCIMIENTO_ENLACE_MS } from './avisos.types';
 
 const TOKEN_VALIDO = /^[A-Za-z0-9_-]{43}$/;
+const MENSAJE_CERRADO = 'Este aviso fue cerrado sin enviar: ya no se puede aprobar ni reintentar su envío.';
 
 interface Interno {
   /** El informe que muestra el enlace: se toma al crear el aviso. */
@@ -50,6 +51,8 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(AvisosService.name);
   /** Escrituras al repositorio en orden: una versión vieja de un aviso nunca pisa a una nueva. */
   private cola: Promise<void> = Promise.resolve();
+  /** Cuántos envíos en curso tiene cada aviso: mientras tanto no se puede cerrar sin enviar (HU-20 RF-10). */
+  private readonly enviando = new Map<string, number>();
 
   constructor(
     private readonly fallas: FallasCriticasService,
@@ -82,6 +85,8 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
       for (const g of await this.repo.leer()) {
         const alertaId = g.aviso.alertaId;
         if (this.avisos.has(alertaId)) continue;
+        g.aviso.cerradoPor ??= null;
+        g.aviso.cerradoEn ??= null;
         this.avisos.set(alertaId, g.aviso);
         this.internos.set(alertaId, { vista: g.vista, ...(g.token ? { token: g.token } : {}), ...(g.emitidoEn !== undefined ? { emitidoEn: g.emitidoEn } : {}) });
         if (g.token) this.porToken.set(g.token, alertaId);
@@ -134,6 +139,8 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
       enlaceVenceEn: null,
       enlace: null,
       constanciaEmailLegal: null,
+      cerradoPor: null,
+      cerradoEn: null,
       envios: [],
     };
     this.avisos.set(e.informeId, aviso);
@@ -186,6 +193,8 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
       enlaceVenceEn: null,
       enlace: null,
       constanciaEmailLegal: null,
+      cerradoPor: null,
+      cerradoEn: null,
       envios: [],
     };
     this.avisos.set(alerta.id, aviso);
@@ -277,14 +286,41 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
     return aviso?.estado ?? null;
   }
 
-  listar(estado?: string): AvisoFalla[] {
+  listar(estado?: string): AvisoDeBandeja[] {
     const todos = [...this.avisos.values()].sort((a, b) => a.creadoEn.localeCompare(b.creadoEn));
     for (const aviso of todos) this.sincronizarConProveedor(aviso);
-    return structuredClone(estado ? todos.filter((a) => a.estado === estado) : todos);
+    return (estado ? todos.filter((a) => a.estado === estado) : todos).map((a) => this.deBandeja(a));
   }
 
-  obtener(id: string): AvisoFalla {
-    return structuredClone(this.buscar(id));
+  obtener(id: string): AvisoDeBandeja {
+    return this.deBandeja(this.buscar(id));
+  }
+
+  /** Copia del aviso para la API, con quién y cuándo solucionó su falla (HU-20 RF-10); `null` en los dos si la falla no está solucionada. */
+  private deBandeja(aviso: AvisoFalla): AvisoDeBandeja {
+    const solucion = this.fallas.solucionDe(aviso.alertaId);
+    return { ...structuredClone(aviso), solucionadaPor: solucion?.solucionadaPor ?? null, solucionadaEn: solucion?.solucionadaEn ?? null };
+  }
+
+  /**
+   * HU-20 RF-10: la Secretaría (o el Administrador) cierra sin enviar el aviso de una falla que ya se solucionó. Nada se manda a la ECA ni al
+   * Firmante: el aviso pasa a «Cerrado sin enviar» con quién y cuándo, y ya no se puede aprobar ni reintentar. Repetirlo no cambia nada y
+   * devuelve el primer cierre. Un aviso ya enviado, o de una falla que todavía no se solucionó, se rechaza (409).
+   */
+  async cerrarSinEnviar(id: string, quien: { usuario: string }): Promise<AvisoDeBandeja> {
+    const aviso = this.buscar(id);
+    if (aviso.estado === 'Cerrado sin enviar') return this.deBandeja(aviso);
+    if (aviso.estado === 'Enviado') throw new ConflictException('Este aviso ya fue enviado: no se puede cerrar sin enviar.');
+    if (!this.fallas.solucionDe(aviso.alertaId)) {
+      throw new ConflictException('La falla todavía no está solucionada: sólo se puede cerrar sin enviar el aviso de una falla solucionada.');
+    }
+    if (this.enviando.get(aviso.alertaId)) throw new ConflictException('Este aviso se está enviando en este momento: esperá a que termine.');
+    aviso.estado = 'Cerrado sin enviar';
+    aviso.cerradoPor = quien.usuario;
+    aviso.cerradoEn = new Date().toISOString();
+    this.guardar(aviso.alertaId);
+    await this.esperarGuardados();
+    return this.deBandeja(aviso);
   }
 
   /**
@@ -293,11 +329,29 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
    * informe a la ECA. Si los dos mensajes y el correo salen, el aviso pasa a «Enviado»; si alguno falla queda «Falló el envío» con el motivo
    * (la aprobación se conserva) y se puede reintentar: sólo se vuelve a mandar lo que no salió. Ya no sale ningún WhatsApp.
    */
-  async aprobar(id: string, quien: QuienAprueba, destinos: DestinosAviso = {}): Promise<AvisoFalla> {
+  async aprobar(id: string, quien: QuienAprueba, destinos: DestinosAviso = {}): Promise<AvisoDeBandeja> {
     const aviso = this.buscar(id);
     if (aviso.estado === 'Enviado') {
       throw new ConflictException('Este aviso ya fue aprobado y enviado.');
     }
+    if (aviso.estado === 'Cerrado sin enviar') throw new ConflictException(MENSAJE_CERRADO);
+    await this.mientrasSeEnvia(aviso, () => this.enviarAviso(aviso, quien, destinos));
+    return this.deBandeja(aviso);
+  }
+
+  /** Marca el aviso como «enviándose» mientras dura `trabajo` (HU-20 RF-10): un cierre sin enviar que llegue en el medio se rechaza. */
+  private async mientrasSeEnvia(aviso: AvisoFalla, trabajo: () => Promise<void>): Promise<void> {
+    this.enviando.set(aviso.alertaId, (this.enviando.get(aviso.alertaId) ?? 0) + 1);
+    try {
+      await trabajo();
+    } finally {
+      const quedan = (this.enviando.get(aviso.alertaId) ?? 1) - 1;
+      if (quedan > 0) this.enviando.set(aviso.alertaId, quedan);
+      else this.enviando.delete(aviso.alertaId);
+    }
+  }
+
+  private async enviarAviso(aviso: AvisoFalla, quien: QuienAprueba, destinos: DestinosAviso): Promise<void> {
     aviso.aprobadoPor ??= quien.usuario;
     aviso.aprobadoEn ??= new Date().toISOString();
 
@@ -329,7 +383,6 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
     aviso.estado = this.estadoTrasEnviar(aviso);
     this.guardar(aviso.alertaId);
     await this.esperarGuardados();
-    return structuredClone(aviso);
   }
 
   /**
@@ -488,8 +541,9 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
    * Reintenta el envío del email legal con PDF adjunto a la ECA para un aviso ya aprobado cuyo correo falló
    * (HU-06 RF-02, criterio 4). No permite enviar antes de la aprobación de la Secretaría.
    */
-  async reintentarEmail(id: string, destinos: DestinosAviso = {}): Promise<AvisoFalla> {
+  async reintentarEmail(id: string, destinos: DestinosAviso = {}): Promise<AvisoDeBandeja> {
     const aviso = this.buscar(id);
+    if (aviso.estado === 'Cerrado sin enviar') throw new ConflictException(MENSAJE_CERRADO);
     if (!aviso.aprobadoPor || !aviso.aprobadoEn) {
       throw new ConflictException(
         'El aviso todavía está pendiente de revisión: la Secretaría debe aprobarlo antes de enviar el correo legal a la ECA.',
@@ -500,13 +554,15 @@ export class AvisosService implements OnModuleInit, OnModuleDestroy {
     }
 
     const enlace = aviso.enlace ?? `${this.appUrl}${aviso.enlaceInforme}`;
-    const emailDestino = await this.resolverEmailEca(aviso, destinos.emailEca);
-    aviso.envios.push(await this.enviarCorreoConPdfLegal(aviso, emailDestino, enlace));
+    await this.mientrasSeEnvia(aviso, async () => {
+      const emailDestino = await this.resolverEmailEca(aviso, destinos.emailEca);
+      aviso.envios.push(await this.enviarCorreoConPdfLegal(aviso, emailDestino, enlace));
 
-    aviso.estado = this.estadoTrasEnviar(aviso);
-    this.guardar(aviso.alertaId);
-    await this.esperarGuardados();
-    return structuredClone(aviso);
+      aviso.estado = this.estadoTrasEnviar(aviso);
+      this.guardar(aviso.alertaId);
+      await this.esperarGuardados();
+    });
+    return this.deBandeja(aviso);
   }
 
   private async resolverEmailEca(aviso: AvisoFalla, emailExplicito?: string): Promise<string> {

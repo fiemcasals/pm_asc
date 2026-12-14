@@ -6,6 +6,7 @@ import {
   TEXTO_WHATSAPP_SIN_ESTADO,
   aprobarAviso,
   cargarAvisos,
+  cerrarAvisoSinEnviar,
   cargarEstadoWhatsApp,
   cargarHistorialWhatsApp,
   cartelWhatsApp,
@@ -14,7 +15,11 @@ import {
   etiquetaCanal,
   ordenarBandeja,
   puedeAprobar,
+  puedeCerrarSinEnviar,
+  puedeReintentarEmail,
   reintentarEmailAviso,
+  textoCierre,
+  textoSolucion,
 } from './avisos';
 
 const aviso = (estado: AvisoFalla['estado'], creadoEn: string, id = creadoEn): AvisoFalla => ({
@@ -246,5 +251,69 @@ describe('estadoRealDeEnvio con el id de mensaje (HU-11 RF-14)', () => {
 
   it('un id de mensaje que no está en el historial no muestra un estado ajeno', () => {
     expect(estadoRealDeEnvio({ canal: 'whatsapp_eca', destino: '+5491166667777', idMensaje: 'wamid.9' }, 'ALT-1', [fallido, reintento])).toBeNull();
+  });
+});
+
+describe('«Cerrar sin enviar» y falla solucionada (HU-20 RF-10)', () => {
+  const solucionada = (estado: AvisoFalla['estado']): AvisoFalla => ({ ...aviso(estado, '1'), solucionadaPor: 'secretaria', solucionadaEn: '2026-12-14T20:48:27.918Z' });
+
+  it('textoSolucion dice quién y cuándo en 24 horas y hora de Buenos Aires; sin solución no dice nada', () => {
+    expect(textoSolucion(solucionada('Pendiente de revisión'))).toBe('Falla solucionada por secretaria el 14/12/2026 17:48');
+    expect(textoSolucion({ ...solucionada('Pendiente de revisión'), solucionadaEn: '2026-12-14T03:05:00.000Z' })).toBe('Falla solucionada por secretaria el 14/12/2026 00:05');
+    expect(textoSolucion(aviso('Pendiente de revisión', '1'))).toBeNull();
+    expect(textoSolucion({ ...aviso('Pendiente de revisión', '1'), solucionadaPor: null, solucionadaEn: null })).toBeNull();
+  });
+
+  it('textoSolucion no inventa una fecha si la API no la manda', () => {
+    expect(textoSolucion({ ...solucionada('Pendiente de revisión'), solucionadaEn: null })).toBe('Falla solucionada por secretaria');
+  });
+
+  it('puedeCerrarSinEnviar: sólo si el aviso no salió y su falla está solucionada', () => {
+    expect(puedeCerrarSinEnviar(solucionada('Pendiente de revisión'))).toBe(true);
+    expect(puedeCerrarSinEnviar(solucionada('Falló el envío'))).toBe(true);
+    expect(puedeCerrarSinEnviar(solucionada('Enviado'))).toBe(false);
+    expect(puedeCerrarSinEnviar(solucionada('Cerrado sin enviar'))).toBe(false);
+    expect(puedeCerrarSinEnviar(aviso('Pendiente de revisión', '1'))).toBe(false);
+    expect(puedeCerrarSinEnviar(aviso('Falló el envío', '1'))).toBe(false);
+  });
+
+  it('un aviso cerrado no ofrece enviar ni reintentar', () => {
+    const cerrado = { ...solucionada('Cerrado sin enviar'), constanciaEmailLegal: { estado: 'Envío fallido' as const, destino: 'e@x', remitente: 'r', fecha: '2026-12-14T20:00:00Z', archivoPdf: 'a.pdf', pdfSha256: 'x', tamanoBytes: 1, intentos: 1 } };
+    expect(puedeAprobar(cerrado)).toBe(false);
+    expect(puedeReintentarEmail(cerrado)).toBe(false);
+    expect(puedeReintentarEmail({ ...cerrado, estado: 'Falló el envío' })).toBe(true);
+    expect(puedeReintentarEmail(aviso('Falló el envío', '1'))).toBe(false);
+  });
+
+  it('textoCierre dice quién cerró y cuándo; en un aviso abierto no dice nada', () => {
+    expect(textoCierre({ ...solucionada('Cerrado sin enviar'), cerradoPor: 'administrador', cerradoEn: '2026-12-14T21:30:00.000Z' })).toBe('Cerrado sin enviar por administrador el 14/12/2026 18:30');
+    expect(textoCierre(solucionada('Pendiente de revisión'))).toBeNull();
+  });
+
+  it('los cerrados van después de los pendientes, de los que fallaron y de los enviados', () => {
+    const orden = ordenarBandeja([
+      aviso('Cerrado sin enviar', '2026-11-01', 'c'),
+      aviso('Enviado', '2026-11-02', 'e'),
+      aviso('Falló el envío', '2026-11-03', 'f'),
+      aviso('Pendiente de revisión', '2026-11-04', 'p'),
+    ]);
+    expect(orden.map((a) => a.id)).toEqual(['p', 'f', 'e', 'c']);
+  });
+
+  it('cerrarAvisoSinEnviar hace POST a /cerrar y devuelve el aviso cerrado', async () => {
+    const cerrado = { ...solucionada('Cerrado sin enviar'), cerradoPor: 'secretaria', cerradoEn: '2026-12-14T21:30:00.000Z' };
+    const enviar = vi.fn().mockResolvedValue(respuesta(201, cerrado));
+    const r = await cerrarAvisoSinEnviar('AV-1', enviar);
+    expect(r).toEqual({ ok: true, aviso: cerrado });
+    expect(enviar).toHaveBeenCalledWith('/api/avisos/AV-1/cerrar', expect.objectContaining({ method: 'POST' }));
+  });
+
+  it('si la API rechaza devuelve el motivo; un corte de red también', async () => {
+    const rechazo = await cerrarAvisoSinEnviar('AV-1', vi.fn().mockResolvedValue(respuesta(409, { message: 'La falla todavía no está solucionada' })));
+    expect(rechazo).toEqual({ ok: false, error: 'La falla todavía no está solucionada' });
+    const sinMotivo = await cerrarAvisoSinEnviar('AV-1', vi.fn().mockResolvedValue(respuesta(403, {})));
+    expect(sinMotivo).toEqual({ ok: false, error: 'No se pudo cerrar el aviso (error 403)' });
+    const corte = await cerrarAvisoSinEnviar('AV-1', vi.fn().mockRejectedValue(new Error('sin red')));
+    expect(corte).toEqual({ ok: false, error: 'sin red' });
   });
 });

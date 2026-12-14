@@ -10,12 +10,17 @@ import {
   cargarEstadoWhatsApp,
   cargarHistorialWhatsApp,
   cartelWhatsApp,
+  cerrarAvisoSinEnviar,
   descargarPdfLegalAviso,
   estadoRealDeEnvio,
   etiquetaCanal,
   ordenarBandeja,
   puedeAprobar,
+  puedeCerrarSinEnviar,
+  puedeReintentarEmail,
   reintentarEmailAviso,
+  textoCierre,
+  textoSolucion,
 } from './avisos';
 
 /**
@@ -26,6 +31,9 @@ export function BandejaAvisos() {
   const [avisos, setAvisos] = useState<AvisoFalla[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [aprobando, setAprobando] = useState<string | null>(null);
+  // HU-20 RF-10: el aviso que está esperando la confirmación de «Cerrar sin enviar», y el que se está cerrando.
+  const [confirmandoCierre, setConfirmandoCierre] = useState<string | null>(null);
+  const [cerrando, setCerrando] = useState<string | null>(null);
   // `undefined` es que todavía se está consultando; `null`, que no se pudo.
   const [whatsapp, setWhatsapp] = useState<EstadoWhatsApp | null | undefined>(undefined);
   const [registros, setRegistros] = useState<RegistroEnvioWhatsApp[] | null>(null);
@@ -63,6 +71,16 @@ export function BandejaAvisos() {
     setError(null);
     const r = await reintentarEmailAviso(a.id, fetchConSesion);
     setAprobando(null);
+    if (!r.ok) setError(r.error);
+    await recargar();
+  };
+
+  const cerrarSinEnviar = async (a: AvisoFalla) => {
+    setCerrando(a.id);
+    setError(null);
+    const r = await cerrarAvisoSinEnviar(a.id, fetchConSesion);
+    setCerrando(null);
+    setConfirmandoCierre(null);
     if (!r.ok) setError(r.error);
     await recargar();
   };
@@ -118,6 +136,12 @@ export function BandejaAvisos() {
             <a href={a.enlaceInforme} target="_blank" rel="noopener noreferrer">
               Ver informe
             </a>
+            {textoSolucion(a) && (
+              <p data-testid="aviso-solucion">
+                <strong>{textoSolucion(a)}</strong>
+              </p>
+            )}
+            {textoCierre(a) && <p data-testid="aviso-cierre">{textoCierre(a)}</p>}
             {a.aprobadoPor && (
               <p data-testid="aviso-aprobacion">
                 Aprobado por {a.aprobadoPor} el {fechaHora(a.aprobadoEn)}
@@ -155,7 +179,7 @@ export function BandejaAvisos() {
               <button type="button" className="btn btn-secondary" onClick={() => void descargarPdf(a)} data-testid="aviso-descargar-pdf">
                 Descargar PDF Legal
               </button>
-              {a.constanciaEmailLegal?.estado === 'Envío fallido' && (
+              {puedeReintentarEmail(a) && (
                 <button type="button" className="btn btn-secondary" disabled={aprobando === a.id} onClick={() => void reintentarEmail(a)} data-testid="aviso-reintentar-email">
                   {aprobando === a.id ? 'Reintentando…' : 'Reintentar email PDF'}
                 </button>
@@ -165,7 +189,25 @@ export function BandejaAvisos() {
                   {aprobando === a.id ? 'Enviando…' : a.estado === 'Falló el envío' ? 'Reintentar envío' : 'Aprobar y enviar'}
                 </button>
               )}
+              {puedeCerrarSinEnviar(a) && confirmandoCierre !== a.id && (
+                <button type="button" className="btn btn-secondary" disabled={aprobando === a.id} onClick={() => setConfirmandoCierre(a.id)} data-testid="aviso-cerrar">
+                  Cerrar sin enviar
+                </button>
+              )}
             </div>
+            {puedeCerrarSinEnviar(a) && confirmandoCierre === a.id && (
+              <div role="alertdialog" aria-label="Confirmar el cierre del aviso" data-testid="aviso-cerrar-confirmacion" style={{ marginTop: '6px' }}>
+                <p>¿Cerrar este aviso sin enviarlo? No le va a llegar a la ECA ni al Firmante y no se puede deshacer.</p>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <button type="button" className="btn btn-danger" disabled={cerrando === a.id} onClick={() => void cerrarSinEnviar(a)} data-testid="aviso-cerrar-confirmar">
+                    {cerrando === a.id ? 'Cerrando…' : 'Sí, cerrar sin enviar'}
+                  </button>
+                  <button type="button" className="btn btn-secondary" disabled={cerrando === a.id} onClick={() => setConfirmandoCierre(null)} data-testid="aviso-cerrar-cancelar">
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            )}
           </li>
         ))}
       </ul>

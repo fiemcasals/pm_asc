@@ -1,7 +1,7 @@
 import type { Rol } from '../auth/auth.types';
 
 /** Aviso de una falla crítica a la ECA y al Firmante: nada sale hasta que la Secretaría lo aprueba (HU-11 RF-05). */
-export type EstadoAviso = 'Pendiente de revisión' | 'Enviado' | 'Falló el envío';
+export type EstadoAviso = 'Pendiente de revisión' | 'Enviado' | 'Falló el envío' | 'Cerrado sin enviar';
 
 /**
  * Por dónde sale un aviso. Desde HU-11 RF-16 el Firmante lo recibe por el chat interno (`chat_firmante`) y la ECA por correo (`email_eca`) y por su
@@ -65,8 +65,20 @@ export interface AvisoFalla {
   enlace: string | null;
   /** Constancia formal del envío del PDF legal MAICON S.R.L. por email a la ECA (HU-06 RF-02). */
   constanciaEmailLegal: ConstanciaEmailLegal | null;
+  /** Quién cerró el aviso sin enviarlo y cuándo (HU-20 RF-10); null mientras no se cerró. Los avisos guardados antes de esta tarea no lo traen. */
+  cerradoPor?: string | null;
+  cerradoEn?: string | null;
   /** Cada envío intentado al aprobar (el mensaje del chat al Firmante, el de cada usuario de la ECA y el correo a la ECA; los de WhatsApp son de antes de HU-11 RF-16). */
   envios: EnvioAviso[];
+}
+
+/**
+ * Lo que devuelve la API de la bandeja: el aviso y, si su falla ya se dio por solucionada, quién y cuándo (HU-20 RF-10). Esos dos datos no se
+ * guardan en el aviso: se leen de la falla cada vez, así la bandeja los muestra apenas se marca la solución, sin tocar el aviso.
+ */
+export interface AvisoDeBandeja extends AvisoFalla {
+  solucionadaPor: string | null;
+  solucionadaEn: string | null;
 }
 
 /** Destinos que se pueden indicar al aprobar; sin ellos se usan los provisorios (todavía no hay agenda de contactos por ECA). */

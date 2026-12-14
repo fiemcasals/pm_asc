@@ -1,6 +1,6 @@
 # Tareas -- mant_asc
 
-_Generado automaticamente el 2026-12-14T12:56:53.234Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-14T13:09:36.715Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -1525,6 +1525,27 @@ Durante las pruebas de HU-20 se detectaron dos mejoras de usabilidad: (1) al ent
 
 1. Al iniciar sesión como Firmante o ECA, el menú lateral muestra únicamente las secciones permitidas para su rol (sin enlaces que respondan 403).
 2. Cuando existen alertas críticas activas en Secretaría, el cartel flotante no superpone ni bloquea los clicks sobre el botón + Alta de Nuevo Consorcio ni sobre las pestañas principales.
+
+### RF-05: Mostrar alertas de parada con Confirmar/Rechazar en Portal Firmante y corregir visualización de firma y textos (Funcional)
+
+En Portal Firmante, las tarjetas de máquinas con reporte de parada (Fuera de Servicio o Reparación Urgente) deben mostrar un cartel visible con estado, causa y botones Confirmar / Rechazar para el Firmante asignado conectados a la API de paradas. Además, en ModalAuditoria.tsx mostrar la firma del encargado sobre fondo blanco legible en modo oscuro y evitar el prefijo duplicado M1: M1: en el título; y en AlertasCriticas.tsx corregir singular/plural cuando hay 1 equipo.
+
+**Condiciones de aprobación**
+
+1. Cuando un equipo tiene un reporte de parada Fuera de Servicio o Reparación Urgente, su tarjeta en Portal Firmante muestra el aviso con el estado operativo, la causa y el estado de confirmación.
+2. El Firmante asignado ve los botones Confirmar parada y Rechazar parada cuando la confirmación está pendiente, y al confirmar o rechazar se actualiza el estado en la API y en pantalla sin errores.
+3. En ModalAuditoria, la firma del encargado se muestra sobre fondo blanco legible en modo oscuro y el título no repite el código de máquina (M1: Ascensor..., nunca M1: M1:).
+4. En Portal ECA, el encabezado de Alertas Críticas usa singular cuando hay 1 equipo (1 equipo requiere intervención inmediata) y plural para 2 o más.
+
+### RF-06: Registrar aviso en Secretaría > Avisos a la ECA cuando un RT reporta un equipo Fuera de Servicio o en Reparación Urgente (Funcional)
+
+Cuando el RT de Calle registra un reporte de parada (POST /api/paradas) con estado Fuera de Servicio o Reparación Urgente, el sistema debe generar automáticamente el aviso correspondiente en AvisosService para que aparezca de inmediato en Secretaría > Avisos a la ECA, permitiendo descargar el PDF Legal y aprobar el envío a la ECA y al Firmante sin duplicar avisos en reintentos.
+
+**Condiciones de aprobación**
+
+1. Al registrar un reporte de parada con POST /api/paradas (Fuera de Servicio o Reparación Urgente), aparece inmediatamente un aviso Pendiente de revisión en GET /api/avisos y en Secretaría > Avisos a la ECA.
+2. Desde ese aviso generado por parada, Secretaría puede descargar el PDF Legal (HTTP 200 con %PDF-) y aprobar y enviar el aviso a la ECA y al Firmante.
+3. Reenviar el mismo reporte de parada con el mismo clientReportId es idempotente y no duplica el aviso en la bandeja.
 
 ## RO-01: RO-01: Setup del proyecto y entorno de desarrollo verificable
 

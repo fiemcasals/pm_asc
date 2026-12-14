@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-14T12:32:10.203Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-14T12:44:22.401Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -54,8 +54,8 @@ Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indi
 | 46 | RF-12 | La ECA entra al chat: sólo conversaciones privadas con la Secretaría, el Administrador y la gente de sus edificios, nunca el grupo general ni otra ECA | HU-19 | — | — | tested ✓ | germanG | RF-07 | — |
 | 47 | RF-09 | [FIX] Las alertas dejan de llevar la foto adentro: el remito, el aviso y el backoffice la piden por la ruta | HU-10 | — | — | tested ✓ | dev-ma-2 | RF-12 | — |
 | 48 | RF-11 | [FIX] Las pruebas de integración que todavía usan máquinas de ejemplo prueban con un edificio propio | HU-08 | — | — | tested ✓ | dev-ma-2 | RF-10, RF-08 | — |
-| 49 | RF-02 | Asignar la terna al crear un consorcio y mostrar el mes actual y ECAs reales en Portal ECA | HU-20 | — | — | Hecho | gonza | RF-01 | — |
-| 50 | RF-03 | Permitir cargar y editar el teléfono en Usuarios y permisos | HU-20 | — | — | Hacer | germanG | RF-01 | — |
+| 49 | RF-02 | Asignar la terna al crear un consorcio y mostrar el mes actual y ECAs reales en Portal ECA | HU-20 | — | — | Hecho ✓ dev | gonza | RF-01 | — |
+| 50 | RF-03 | Permitir cargar y editar el teléfono en Usuarios y permisos | HU-20 | — | — | Haciendo | germanG | RF-01 | — |
 | 51 | RF-02 | UI de Secretaría: Carga y Ficha de Edificios y Máquinas | HU-01 | — | — | tested ✓ | gonza | RF-01 | — |
 | 52 | RF-01 | API de Asignación Tripartita de Roles por Edificio | HU-02 | — | — | tested ✓ | germanG | RF-01 | — |
 | 53 | RNF-01 | Rechazar con 400 los textos que la base no puede guardar (carácter NUL) | HU-01 | — | — | tested ✓ | germanG | RF-01 | — |
@@ -323,6 +323,7 @@ PR #137 contra dev. Al aprobar un aviso de falla crítica, el Firmante del edifi
 - Estimado: 2h
 
 ### RF-03 — Permitir cargar y editar el teléfono en Usuarios y permisos
+Inicio de desarrollo de la tarea
 - Estimado: 2h
 
 ### RF-02 — UI de Secretaría: Carga y Ficha de Edificios y Máquinas

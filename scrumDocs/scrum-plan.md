@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-14T21:51:33.794Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-14T21:51:47.023Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -487,7 +487,7 @@ PR #159 contra dev (commit 56f6c775). 4 criterios probados: npm run verify (API 
 - Estimado: 2h
 
 ### RF-10 — Señalar en «Avisos a la ECA» las fallas ya solucionadas y permitir cerrar su aviso sin enviarlo
-Inicio de desarrollo de la tarea
+PR #160 contra dev (commit 172eadb3). 6 criterios probados: npm run verify (API 1842, web 1115) y test:int (343) en verde; avisos-cierre.e2e-spec (14 tests), avisos-cierre.int-spec (4, PostgreSQL) y 8 de la web; RF-10-entrega.sh en el navegador y --carga 200 sin errores (bandeja p95 22,8 ms, cerrar p95 19,3 ms, local). Los 6 tests de integración quedan pendientes para QA. OJO al publicar: hay una migración (042_avisos_cerrados) que se aplica sola al arrancar la API. A confirmar: también se puede cerrar un aviso que «Falló el envío» aunque algún canal haya salido; cerrar dos veces devuelve el primer cierre. Afuera, como pedía el criterio: el texto del mensaje, correo y PDF legal de una falla solucionada. Aparte, no tocado: el RF-05-entrega.sh de HU-11 está desactualizado (espera canales de WhatsApp) y tiene 2 verificaciones que fallan por eso.
 - Estimado: 3h
 
 ### RF-05 — Guardar el teléfono y el email del RT de Calle en su usuario y usarlos al reasignar

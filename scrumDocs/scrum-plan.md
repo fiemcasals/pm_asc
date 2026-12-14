@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-14T12:28:12.101Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-14T12:32:10.203Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -42,34 +42,34 @@ Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indi
 | 34 | RF-10 | [FIX] Los scripts de entrega que prueban la API en vivo con las máquinas de ejemplo (MAQ-CORRIENTES, MAQ-SANTAFE, MAQ-CALLAO) usan equipos que existen | HU-08 | — | — | tested ✓ | dev-ma-2 | — | — |
 | 35 | RF-08 | [FIX] Una visita fallida deja las máquinas del edificio en «Advertencia» en el backoffice, la vista de firma y el Portal ECA | HU-07 | — | — | tested ✓ | dev-ma-2 | — | — |
 | 36 | RF-03 | [FIX] El Portal ECA y la vista de firma usan el mes actual en hora de Buenos Aires, no noviembre fijo ni el mes en UTC | HU-09 | — | — | tested ✓ | dev-ma-2 | — | — |
-| 37 | RF-01 | Elegir usuarios reales del sistema en Asignación de Roles de Trabajo | HU-20 | — | — | Hecho | dev-ma-2 | — | — |
-| 38 | RF-02 | Asignar la terna al crear un consorcio y mostrar el mes actual y ECAs reales en Portal ECA | HU-20 | — | — | Hecho | dev-ma-2 | — | — |
-| 39 | RF-03 | Permitir cargar y editar el teléfono en Usuarios y permisos | HU-20 | — | — | Hacer | germanG | — | — |
-| 40 | RF-04 | Ocultar en el menú lateral los portales de otros roles y reubicar el aviso flotante de alertas críticas | HU-20 | — | — | Hacer | germanG | — | — |
-| 41 | RF-01 | API y Modelo de Datos de Consorcios y Máquinas | HU-01 | — | — | tested ✓ | germanG | RF-01 | — |
-| 42 | RF-01 | API de autenticación y roles | HU-14 | — | — | tested ✓ | germanG | RF-01 | — |
-| 43 | RF-02 | FIX: Corregir contraste de textos y contenedores en Modo Oscuro | HU-12 | M1: Administración y Asignaciones (Secretaría) | — | tested ✓ | gonza | RF-01 | — |
-| 44 | RF-04 | Componente de mapa con pines por estado, zoom y nombres que no se pisan | HU-16 | — | — | tested ✓ | germanG | RF-03 | — |
-| 45 | RF-02 | El informe cerrado exige y sella las fotos obligatorias de cada equipo en uso | HU-18 | — | — | tested ✓ | germanG | RF-11 | — |
-| 46 | RF-04 | La API del chat rechaza con un mensaje claro lo que no corresponde en vez de fallar o guardarlo | HU-19 | — | — | tested ✓ | dev-ma-2 | RF-03 | — |
-| 47 | RF-09 | El chat marca lo que no leíste: contador por conversación, en el menú y en el título de la pestaña | HU-19 | — | — | tested ✓ | dev-ma-2 | RF-02, RF-03 | — |
-| 48 | RF-16 | Los avisos aprobados por la Secretaría llegan al Firmante por el chat interno | HU-11 | — | — | tested ✓ | germanG | RF-07 | — |
-| 49 | RF-12 | La ECA entra al chat: sólo conversaciones privadas con la Secretaría, el Administrador y la gente de sus edificios, nunca el grupo general ni otra ECA | HU-19 | — | — | tested ✓ | germanG | RF-07 | — |
-| 50 | RF-09 | [FIX] Las alertas dejan de llevar la foto adentro: el remito, el aviso y el backoffice la piden por la ruta | HU-10 | — | — | tested ✓ | dev-ma-2 | RF-12 | — |
-| 51 | RF-11 | [FIX] Las pruebas de integración que todavía usan máquinas de ejemplo prueban con un edificio propio | HU-08 | — | — | tested ✓ | dev-ma-2 | RF-10, RF-08 | — |
-| 52 | RF-02 | UI de Secretaría: Carga y Ficha de Edificios y Máquinas | HU-01 | — | — | tested ✓ | gonza | RF-01 | — |
-| 53 | RF-01 | API de Asignación Tripartita de Roles por Edificio | HU-02 | — | — | tested ✓ | germanG | RF-01 | — |
-| 54 | RNF-01 | Rechazar con 400 los textos que la base no puede guardar (carácter NUL) | HU-01 | — | — | tested ✓ | germanG | RF-01 | — |
-| 55 | RF-03 | Importar el listado Excel de la AGC (máquinas, ubicaciones y estados) | HU-01 | — | — | tested ✓ | gonza | RF-01 | — |
-| 56 | RF-02 | Pantalla de ingreso | HU-14 | — | — | tested ✓ | germanG | RF-01 | — |
-| 57 | RNF-01 | Consentimiento de ubicación y revocación de sesiones | HU-14 | — | — | tested ✓ | germanG | RF-01 | — |
-| 58 | RNF-01 | Row Level Security por ECA | HU-15 | — | — | tested ✓ | gonza | RF-01, RF-01 | — |
-| 59 | RF-01 | Asociar la ECA al usuario y exponerla en la sesión | HU-15 | — | — | tested ✓ | germanG | RF-01 | — |
-| 60 | RF-05 | Usar el mapa nuevo en las pantallas y retirar el dibujo anterior | HU-16 | — | — | tested ✓ | germanG | RF-04 | — |
-| 61 | RF-05 | Las fotos del chat son livianas: se reducen antes de enviarlas y la actualización del hilo no las vuelve a bajar | HU-19 | — | — | tested ✓ | germanG | RF-04 | — |
-| 62 | RF-10 | Avisos del navegador cuando llega un mensaje nuevo del chat | HU-19 | — | — | tested ✓ | dev-ma-2 | RF-09 | — |
-| 63 | RF-13 | La ECA ve el Chat en su Portal: sus conversaciones privadas, sin grupo general | HU-19 | — | — | tested ✓ | germanG | RF-12 | — |
-| 64 | RF-20 | El aviso aprobado también le llega a la ECA por un mensaje privado del chat | HU-11 | — | — | tested ✓ | germanG | RF-16, RF-12 | — |
+| 37 | RF-01 | Elegir usuarios reales del sistema en Asignación de Roles de Trabajo | HU-20 | — | — | Hecho ✓ dev | gonza | — | — |
+| 38 | RF-01 | API y Modelo de Datos de Consorcios y Máquinas | HU-01 | — | — | tested ✓ | germanG | RF-01 | — |
+| 39 | RF-01 | API de autenticación y roles | HU-14 | — | — | tested ✓ | germanG | RF-01 | — |
+| 40 | RF-02 | FIX: Corregir contraste de textos y contenedores en Modo Oscuro | HU-12 | M1: Administración y Asignaciones (Secretaría) | — | tested ✓ | gonza | RF-01 | — |
+| 41 | RF-04 | Componente de mapa con pines por estado, zoom y nombres que no se pisan | HU-16 | — | — | tested ✓ | germanG | RF-03 | — |
+| 42 | RF-02 | El informe cerrado exige y sella las fotos obligatorias de cada equipo en uso | HU-18 | — | — | tested ✓ | germanG | RF-11 | — |
+| 43 | RF-04 | La API del chat rechaza con un mensaje claro lo que no corresponde en vez de fallar o guardarlo | HU-19 | — | — | tested ✓ | dev-ma-2 | RF-03 | — |
+| 44 | RF-09 | El chat marca lo que no leíste: contador por conversación, en el menú y en el título de la pestaña | HU-19 | — | — | tested ✓ | dev-ma-2 | RF-02, RF-03 | — |
+| 45 | RF-16 | Los avisos aprobados por la Secretaría llegan al Firmante por el chat interno | HU-11 | — | — | tested ✓ | germanG | RF-07 | — |
+| 46 | RF-12 | La ECA entra al chat: sólo conversaciones privadas con la Secretaría, el Administrador y la gente de sus edificios, nunca el grupo general ni otra ECA | HU-19 | — | — | tested ✓ | germanG | RF-07 | — |
+| 47 | RF-09 | [FIX] Las alertas dejan de llevar la foto adentro: el remito, el aviso y el backoffice la piden por la ruta | HU-10 | — | — | tested ✓ | dev-ma-2 | RF-12 | — |
+| 48 | RF-11 | [FIX] Las pruebas de integración que todavía usan máquinas de ejemplo prueban con un edificio propio | HU-08 | — | — | tested ✓ | dev-ma-2 | RF-10, RF-08 | — |
+| 49 | RF-02 | Asignar la terna al crear un consorcio y mostrar el mes actual y ECAs reales en Portal ECA | HU-20 | — | — | Hecho | gonza | RF-01 | — |
+| 50 | RF-03 | Permitir cargar y editar el teléfono en Usuarios y permisos | HU-20 | — | — | Hacer | germanG | RF-01 | — |
+| 51 | RF-02 | UI de Secretaría: Carga y Ficha de Edificios y Máquinas | HU-01 | — | — | tested ✓ | gonza | RF-01 | — |
+| 52 | RF-01 | API de Asignación Tripartita de Roles por Edificio | HU-02 | — | — | tested ✓ | germanG | RF-01 | — |
+| 53 | RNF-01 | Rechazar con 400 los textos que la base no puede guardar (carácter NUL) | HU-01 | — | — | tested ✓ | germanG | RF-01 | — |
+| 54 | RF-03 | Importar el listado Excel de la AGC (máquinas, ubicaciones y estados) | HU-01 | — | — | tested ✓ | gonza | RF-01 | — |
+| 55 | RF-02 | Pantalla de ingreso | HU-14 | — | — | tested ✓ | germanG | RF-01 | — |
+| 56 | RNF-01 | Consentimiento de ubicación y revocación de sesiones | HU-14 | — | — | tested ✓ | germanG | RF-01 | — |
+| 57 | RNF-01 | Row Level Security por ECA | HU-15 | — | — | tested ✓ | gonza | RF-01, RF-01 | — |
+| 58 | RF-01 | Asociar la ECA al usuario y exponerla en la sesión | HU-15 | — | — | tested ✓ | germanG | RF-01 | — |
+| 59 | RF-05 | Usar el mapa nuevo en las pantallas y retirar el dibujo anterior | HU-16 | — | — | tested ✓ | germanG | RF-04 | — |
+| 60 | RF-05 | Las fotos del chat son livianas: se reducen antes de enviarlas y la actualización del hilo no las vuelve a bajar | HU-19 | — | — | tested ✓ | germanG | RF-04 | — |
+| 61 | RF-10 | Avisos del navegador cuando llega un mensaje nuevo del chat | HU-19 | — | — | tested ✓ | dev-ma-2 | RF-09 | — |
+| 62 | RF-13 | La ECA ve el Chat en su Portal: sus conversaciones privadas, sin grupo general | HU-19 | — | — | tested ✓ | germanG | RF-12 | — |
+| 63 | RF-20 | El aviso aprobado también le llega a la ECA por un mensaje privado del chat | HU-11 | — | — | tested ✓ | germanG | RF-16, RF-12 | — |
+| 64 | RF-04 | Ocultar en el menú lateral los portales de otros roles y reubicar el aviso flotante de alertas críticas | HU-20 | — | — | Hacer | germanG | RF-02 | — |
 | 65 | RF-04 | Horarios de atención por edificio editables por la Secretaría | HU-01 | — | — | tested ✓ | germanG | RF-02 | — |
 | 66 | RF-05 | Datos operativos del edificio y del equipo para la calle | HU-01 | — | — | tested ✓ | gonza | RF-02 | — |
 | 67 | RF-06 | Que la ficha del edificio y el alta de consorcio entren en un celular de 360 px | HU-01 | — | — | tested ✓ | dev-ma-2 | RF-02 | — |
@@ -278,16 +278,6 @@ Inicio de desarrollo del requerimiento
 14/12/2026 (Gonzalo · 08:15–08:45 hs, 30m reales). PR #150. Implementado GET /api/consorcios/responsables (solo secretaría/admin) y componente CamposTerna conectado a usuarios reales en Asignación de Roles de Trabajo. npm run verify 2.899/2.899 en verde, Playwright 26/26 en verde.
 - Estimado: 2h
 
-### RF-02 — Asignar la terna al crear un consorcio y mostrar el mes actual y ECAs reales en Portal ECA
-14/12/2026 (Gonzalo · 08:45–09:15 hs, 30m reales). PR #151. Agregada sección opcional 4. Terna de Responsables en + Alta de Nuevo Consorcio (validación anti-huérfanos) y corregido Portal ECA (mes vigente de Buenos Aires y selector dinámico de ECAs reales). npm run verify 2.899/2.899 en verde, Playwright 26/26 en verde.
-- Estimado: 2h
-
-### RF-03 — Permitir cargar y editar el teléfono en Usuarios y permisos
-- Estimado: 2h
-
-### RF-04 — Ocultar en el menú lateral los portales de otros roles y reubicar el aviso flotante de alertas críticas
-- Estimado: 2h
-
 ### RF-01 — API y Modelo de Datos de Consorcios y Máquinas
 Modelo de datos y CRUD de consorcios: tablas consorcios y maquinas (referencia AGC única por edificio, borrado en cascada) y endpoints POST, GET, GET :id, PUT y DELETE en /api/consorcios. Mínimo necesario agregado: sistema de migraciones (SQL plano, aplicado al arrancar la API, tabla schema_migrations), porque RO-01 lo dejó asignado a esta tarea; GET (listado) y PUT/DELETE porque la descripción pide CRUD. Pruebas: npm run verify 36/36 en API (21 nuevos) y 4/4 en web; test:int 7/7 contra PostGIS real; script de entrega 5/5; carga 200 recorridos, 0 fallidos, p95 320 ms. 2 tests de desarrollo aprobados con evidencia; 2 de integración preparados para QA. Afuera: la ECA (HU-02), autenticación, paginación del listado y ubicación geográfica. Consorcio y edificio se modelaron como una sola entidad. PR: https://github.com/fiemcasals/pm_asc/pull/3
 - Estimado: 4h
@@ -327,6 +317,13 @@ PR #137 contra dev. Al aprobar un aviso de falla crítica, el Firmante del edifi
 ### RF-11 — [FIX] Las pruebas de integración que todavía usan máquinas de ejemplo prueban con un edificio propio
 1/12 (dev-ma-2). PR #147. Las 6 suites arman su equipo con test/edificio-prueba.ts (edificios, alertas por reportes de parada, visitas Recorrida y Advertencia) y lo borran. npm run test:int 337/337, dos veces seguidas, sin restos. firmante-persistencia ya no usa a gonza y fija el reloj de la prueba en el 25/11.
 - Estimado: 6h
+
+### RF-02 — Asignar la terna al crear un consorcio y mostrar el mes actual y ECAs reales en Portal ECA
+14/12/2026 (Gonzalo · 08:45–09:15 hs, 30m reales). PR #151. Agregada sección opcional 4. Terna de Responsables en + Alta de Nuevo Consorcio (validación anti-huérfanos) y corregido Portal ECA (mes vigente de Buenos Aires y selector dinámico de ECAs reales). npm run verify 2.899/2.899 en verde, Playwright 26/26 en verde.
+- Estimado: 2h
+
+### RF-03 — Permitir cargar y editar el teléfono en Usuarios y permisos
+- Estimado: 2h
 
 ### RF-02 — UI de Secretaría: Carga y Ficha de Edificios y Máquinas
 PR #7 abierto contra dev. Implementados FormularioConsorcio con grilla dinamica, FichaConsorcio, SecretariaView (layout Master-Detail) y 6 tests Vitest en verde.
@@ -381,6 +378,9 @@ Hecho: la foto se reduce en el dispositivo (1.600 px, JPEG, menos de 500 KB; med
 
 ### RF-20 — El aviso aprobado también le llega a la ECA por un mensaje privado del chat
 - Estimado: 6h
+
+### RF-04 — Ocultar en el menú lateral los portales de otros roles y reubicar el aviso flotante de alertas críticas
+- Estimado: 2h
 
 ### RF-04 — Horarios de atención por edificio editables por la Secretaría
 - Estimado: 3h

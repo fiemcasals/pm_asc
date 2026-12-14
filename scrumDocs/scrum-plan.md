@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-14T14:02:01.679Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-14T14:10:36.491Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -42,7 +42,7 @@ Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indi
 | 34 | RF-10 | [FIX] Los scripts de entrega que prueban la API en vivo con las máquinas de ejemplo (MAQ-CORRIENTES, MAQ-SANTAFE, MAQ-CALLAO) usan equipos que existen | HU-08 | — | — | tested ✓ | dev-ma-2 | — | — |
 | 35 | RF-08 | [FIX] Una visita fallida deja las máquinas del edificio en «Advertencia» en el backoffice, la vista de firma y el Portal ECA | HU-07 | — | — | tested ✓ | dev-ma-2 | — | — |
 | 36 | RF-03 | [FIX] El Portal ECA y la vista de firma usan el mes actual en hora de Buenos Aires, no noviembre fijo ni el mes en UTC | HU-09 | — | — | tested ✓ | dev-ma-2 | — | — |
-| 37 | RF-01 | Elegir usuarios reales del sistema en Asignación de Roles de Trabajo | HU-20 | — | — | testing | gonza | — | — |
+| 37 | RF-01 | Elegir usuarios reales del sistema en Asignación de Roles de Trabajo | HU-20 | — | — | tested ✓ | gonza | — | — |
 | 38 | RF-01 | API y Modelo de Datos de Consorcios y Máquinas | HU-01 | — | — | tested ✓ | germanG | RF-01 | — |
 | 39 | RF-01 | API de autenticación y roles | HU-14 | — | — | tested ✓ | germanG | RF-01 | — |
 | 40 | RF-02 | FIX: Corregir contraste de textos y contenedores en Modo Oscuro | HU-12 | M1: Administración y Asignaciones (Secretaría) | — | tested ✓ | gonza | RF-01 | — |
@@ -54,8 +54,8 @@ Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indi
 | 46 | RF-12 | La ECA entra al chat: sólo conversaciones privadas con la Secretaría, el Administrador y la gente de sus edificios, nunca el grupo general ni otra ECA | HU-19 | — | — | tested ✓ | germanG | RF-07 | — |
 | 47 | RF-09 | [FIX] Las alertas dejan de llevar la foto adentro: el remito, el aviso y el backoffice la piden por la ruta | HU-10 | — | — | tested ✓ | dev-ma-2 | RF-12 | — |
 | 48 | RF-11 | [FIX] Las pruebas de integración que todavía usan máquinas de ejemplo prueban con un edificio propio | HU-08 | — | — | tested ✓ | dev-ma-2 | RF-10, RF-08 | — |
-| 49 | RF-02 | Asignar la terna al crear un consorcio y mostrar el mes actual y ECAs reales en Portal ECA | HU-20 | — | — | testing | gonza | RF-01 | — |
-| 50 | RF-03 | Permitir cargar y editar el teléfono en Usuarios y permisos | HU-20 | — | — | testing | germanG | RF-01 | — |
+| 49 | RF-02 | Asignar la terna al crear un consorcio y mostrar el mes actual y ECAs reales en Portal ECA | HU-20 | — | — | tested ✓ | gonza | RF-01 | — |
+| 50 | RF-03 | Permitir cargar y editar el teléfono en Usuarios y permisos | HU-20 | — | — | tested ✓ | germanG | RF-01 | — |
 | 51 | RF-02 | UI de Secretaría: Carga y Ficha de Edificios y Máquinas | HU-01 | — | — | tested ✓ | gonza | RF-01 | — |
 | 52 | RF-01 | API de Asignación Tripartita de Roles por Edificio | HU-02 | — | — | tested ✓ | germanG | RF-01 | — |
 | 53 | RNF-01 | Rechazar con 400 los textos que la base no puede guardar (carácter NUL) | HU-01 | — | — | tested ✓ | germanG | RF-01 | — |
@@ -69,8 +69,8 @@ Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indi
 | 61 | RF-10 | Avisos del navegador cuando llega un mensaje nuevo del chat | HU-19 | — | — | tested ✓ | dev-ma-2 | RF-09 | — |
 | 62 | RF-13 | La ECA ve el Chat en su Portal: sus conversaciones privadas, sin grupo general | HU-19 | — | — | tested ✓ | germanG | RF-12 | — |
 | 63 | RF-20 | El aviso aprobado también le llega a la ECA por un mensaje privado del chat | HU-11 | — | — | tested ✓ | germanG | RF-16, RF-12 | — |
-| 64 | RF-04 | Ocultar en el menú lateral los portales de otros roles y reubicar el aviso flotante de alertas críticas | HU-20 | — | — | testing | germanG | RF-02 | — |
-| 65 | RF-05 | Mostrar alertas de parada con Confirmar/Rechazar en Portal Firmante y corregir visualización de firma y textos | HU-20 | — | — | testing | gonza | RF-02 | — |
+| 64 | RF-04 | Ocultar en el menú lateral los portales de otros roles y reubicar el aviso flotante de alertas críticas | HU-20 | — | — | tested ✓ | germanG | RF-02 | — |
+| 65 | RF-05 | Mostrar alertas de parada con Confirmar/Rechazar en Portal Firmante y corregir visualización de firma y textos | HU-20 | — | — | tested ✓ | gonza | RF-02 | — |
 | 66 | RF-04 | Horarios de atención por edificio editables por la Secretaría | HU-01 | — | — | tested ✓ | germanG | RF-02 | — |
 | 67 | RF-05 | Datos operativos del edificio y del equipo para la calle | HU-01 | — | — | tested ✓ | gonza | RF-02 | — |
 | 68 | RF-06 | Que la ficha del edificio y el alta de consorcio entren en un celular de 360 px | HU-01 | — | — | tested ✓ | dev-ma-2 | RF-02 | — |
@@ -79,8 +79,8 @@ Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indi
 | 71 | RF-01 | API de Máquinas Asignadas y Autorización de Firma AGC | HU-08 | — | — | tested ✓ | gonza | RF-01 | — |
 | 72 | RNF-02 | Acceso de RT y Firmante a edificios de varias ECA | HU-15 | — | — | tested ✓ | gonza | RNF-01, RF-01 | — |
 | 73 | RF-17 | [FIX] Retirar el envío por WhatsApp de la API | HU-11 | — | — | Bloqueada | germanG | RF-16, RF-20 | — |
-| 74 | RF-07 | Mostrar la alerta de falla crítica minimizada y mantenerla visible hasta marcarla como solucionada | HU-20 | — | — | Hacer | Sin asignar | RF-04 | — |
-| 75 | RF-06 | Registrar aviso en Secretaría > Avisos a la ECA cuando un RT reporta un equipo Fuera de Servicio o en Reparación Urgente | HU-20 | — | — | testing | gonza | RF-05 | — |
+| 74 | RF-07 | Convertir el aviso de falla crítica en un círculo al apretar «Entendido», sin sonido, hasta marcarla como solucionada | HU-20 | — | — | Hacer | Sin asignar | RF-04 | — |
+| 75 | RF-06 | Registrar aviso en Secretaría > Avisos a la ECA cuando un RT reporta un equipo Fuera de Servicio o en Reparación Urgente | HU-20 | — | — | tested ✓ | gonza | RF-05 | — |
 | 76 | RF-03 | Evitar que un guardado pise una asignación más nueva | HU-02 | — | — | tested ✓ | germanG | RF-02 | — |
 | 77 | RNF-01 | Leer todas las ternas en una sola consulta | HU-02 | — | — | tested ✓ | germanG | RF-02 | — |
 | 78 | RF-04 | Porcentajes de pago y abono configurables por máquina | HU-02 | — | — | tested ✓ | germanG | RF-02 | — |
@@ -434,7 +434,7 @@ Pruebas:
 ### RF-17 — [FIX] Retirar el envío por WhatsApp de la API
 - Estimado: 12h
 
-### RF-07 — Mostrar la alerta de falla crítica minimizada y mantenerla visible hasta marcarla como solucionada
+### RF-07 — Convertir el aviso de falla crítica en un círculo al apretar «Entendido», sin sonido, hasta marcarla como solucionada
 - Estimado: 0h
 
 ### RF-06 — Registrar aviso en Secretaría > Avisos a la ECA cuando un RT reporta un equipo Fuera de Servicio o en Reparación Urgente

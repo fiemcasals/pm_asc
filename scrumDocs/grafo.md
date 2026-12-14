@@ -1,6 +1,6 @@
 # Grafo de Dependencias -- mant_asc
 
-_Generado automaticamente el 2026-12-14T13:51:33.120Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-14T13:51:39.038Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ```mermaid
 graph TD
@@ -316,4 +316,5 @@ graph TD
   REQ_1797251132740 --> REQ_1797251133007
   REQ_1797251132740 --> REQ_1797253773265
   REQ_1797253773265 --> REQ_1797253773547
+  REQ_1797251133007 --> REQ_1797256287152
 ```

@@ -4,8 +4,9 @@ import {
   CLAVE_PERFIL,
   MENSAJE_REVOCADA,
   MENSAJE_SIN_CONEXION,
+  MENSAJE_SESION_TERMINADA,
   SesionRevocadaError,
-  alRevocarse,
+  alCerrarseLaSesion,
   cerrarSesion,
   fetchConSesion,
   getAccessToken,
@@ -173,7 +174,7 @@ describe('sesión del usuario (HU-14 RF-02)', () => {
       const fetch = vi.fn().mockResolvedValue(revocada());
       vi.stubGlobal('fetch', fetch);
       const oyente = vi.fn();
-      const desuscribir = alRevocarse(oyente);
+      const desuscribir = alCerrarseLaSesion(oyente);
 
       await expect(fetchConSesion('/api/visitas-fallidas', { method: 'POST', body: '{}' })).rejects.toBeInstanceOf(SesionRevocadaError);
 
@@ -212,6 +213,63 @@ describe('sesión del usuario (HU-14 RF-02)', () => {
       await expect(fetchConSesion('/api/algo', { method: 'POST' })).rejects.toBeInstanceOf(SesionRevocadaError);
       expect(fetch).toHaveBeenCalledTimes(2);
       expect(leerPerfil()).toBeNull();
+    });
+
+    // La sesión que vence con la pestaña abierta: antes el 401 se devolvía tal cual y cada poller
+    // (chat, fallas críticas) seguía latiendo contra un 401 para siempre, sin volver al ingreso.
+    it('si al renovar la sesión venció, la cierra con el motivo del servidor y no deja al pedido reintentando', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(respuesta(200, { accessToken: 'viejo', usuario: RT })));
+      await login('rt1', 'Clave-Segura-2026');
+      const fetch = vi.fn()
+        .mockResolvedValueOnce(respuesta(401, { statusCode: 401, message: 'Tenés que iniciar sesión.' }))
+        .mockResolvedValueOnce(respuesta(401, { statusCode: 401, message: 'La sesión venció. Volvé a ingresar.' }));
+      vi.stubGlobal('fetch', fetch);
+      const oyente = vi.fn();
+      const desuscribir = alCerrarseLaSesion(oyente);
+
+      await expect(fetchConSesion('/api/chat/no-leidos')).rejects.toThrow('La sesión venció. Volvé a ingresar.');
+
+      expect(fetch.mock.calls.map((c) => c[0])).toEqual(['/api/chat/no-leidos', '/api/auth/refresh']);
+      expect(oyente).toHaveBeenCalledWith('La sesión venció. Volvé a ingresar.');
+      expect(leerPerfil()).toBeNull();
+      expect(getAccessToken()).toBeNull();
+      desuscribir();
+    });
+
+    it('si el refresco falla sin cuerpo, avisa con el mensaje de respaldo', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(respuesta(200, { accessToken: 'viejo', usuario: RT })));
+      await login('rt1', 'Clave-Segura-2026');
+      vi.stubGlobal('fetch', vi.fn()
+        .mockResolvedValueOnce(new Response(null, { status: 401 }))
+        .mockResolvedValueOnce(new Response(null, { status: 401 })));
+      const oyente = vi.fn();
+      const desuscribir = alCerrarseLaSesion(oyente);
+
+      await expect(fetchConSesion('/api/algo')).rejects.toThrow(MENSAJE_SESION_TERMINADA);
+
+      expect(oyente).toHaveBeenCalledWith(MENSAJE_SESION_TERMINADA);
+      desuscribir();
+    });
+
+    // Lo que NO se puede romper: el RT sin señal sigue trabajando, y un servidor caído no lo echa.
+    it.each([
+      ['sin señal', () => Promise.reject(new TypeError('Failed to fetch'))],
+      ['con el servidor caído (503)', () => Promise.resolve(respuesta(503, { message: 'Service Unavailable' }))],
+    ])('si el refresco falla %s, NO cierra la sesión: devuelve el 401 y el perfil sigue guardado', async (_caso, falla) => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(respuesta(200, { accessToken: 'viejo', usuario: RT })));
+      await login('rt1', 'Clave-Segura-2026');
+      const fetch = vi.fn()
+        .mockResolvedValueOnce(respuesta(401, { statusCode: 401, message: 'Tenés que iniciar sesión.' }))
+        .mockImplementationOnce(falla);
+      vi.stubGlobal('fetch', fetch);
+      const oyente = vi.fn();
+      const desuscribir = alCerrarseLaSesion(oyente);
+
+      expect((await fetchConSesion('/api/algo')).status).toBe(401);
+
+      expect(oyente).not.toHaveBeenCalled();
+      expect(leerPerfil()).toEqual(RT);
+      desuscribir();
     });
   });
 

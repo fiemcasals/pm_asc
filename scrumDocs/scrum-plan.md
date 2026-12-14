@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-14T14:59:23.386Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-14T15:01:34.579Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -439,7 +439,7 @@ Pruebas:
 - Estimado: 12h
 
 ### RF-07 — Convertir el aviso de falla crítica en un círculo al apretar «Entendido» y mantenerlo hasta marcar la falla como solucionada
-Inicio de desarrollo de la tarea
+PR #158 contra dev (commit 13c8f6b3). 7 criterios probados: npm run verify (API 1828, web 1107) y test:int (339) en verde; RF-07-entrega.sh --carga 200 sin errores (solucionar p95 4,1 ms, local). Los 7 tests de integración quedan pendientes para QA. Ojo al publicar: las fallas que ya están en la base figuran sin solucionar hasta que Secretaría las marque. Aparte, no tocado: en el celular el campo del chat queda detrás de la barra inferior hasta desplazar.
 - Estimado: 0h
 
 ### RF-06 — Registrar aviso en Secretaría > Avisos a la ECA cuando un RT reporta un equipo Fuera de Servicio o en Reparación Urgente

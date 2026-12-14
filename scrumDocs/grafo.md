@@ -1,6 +1,6 @@
 # Grafo de Dependencias -- mant_asc
 
-_Generado automaticamente el 2026-12-14T16:52:52.971Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-14T16:54:57.176Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ```mermaid
 graph TD
@@ -178,6 +178,7 @@ graph TD
     REQ_1797256287152["RF-07: Convertir el aviso de falla crítica en un círculo al apretar «Entendido» y mantenerlo hasta marcar la falla como solucionada"]
     REQ_1797258032370["RF-08: Ampliar los mapas de la Capital Federal a toda la provincia de Buenos Aires"]
     REQ_1797267160714["RF-09: Mostrar en formato de 24 horas y hora de Buenos Aires las fechas del informe de falla crítica"]
+    REQ_1797267290872["RF-10: Señalar en «Avisos a la ECA» las fallas ya solucionadas y permitir cerrar su aviso sin enviarlo"]
   end
   REQ_1791560828605 --> REQ_1791909582859
   REQ_1791909582859 --> REQ_1791910394885
@@ -321,4 +322,5 @@ graph TD
   REQ_1797251133007 --> REQ_1797256287152
   REQ_1795097971049 --> REQ_1797258032370
   REQ_1797256287152 --> REQ_1797267160714
+  REQ_1797256287152 --> REQ_1797267290872
 ```

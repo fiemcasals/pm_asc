@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import request from 'supertest';
 import { Rol } from '../src/auth/auth.types';
 import { InMemoryUsuariosRepository } from '../src/auth/usuarios.repository';
+import { fechaHora } from '../src/fechas/formato';
 import { createTestApp } from './create-test-app';
 import { CanalAbierto, abrirCanal } from './sse-cliente';
 
@@ -76,7 +77,9 @@ describe('Alertas de falla crítica: entendida y solucionada (HU-20 RF-07)', () 
     for (const usuario of ['secretaria', 'administrador', 'gonza']) expect(await enLista(usuario, id)).toBeUndefined();
     const informe = await http().get(`/api/fallas-criticas/informes/${id}`).expect(200);
     expect(informe.text).toContain(`<dt>Solucionada por</dt><dd>${quien}</dd>`);
-    expect(informe.text).toContain(`<dt>Solucionada el</dt><dd>${primera.body.solucionadaEn}</dd>`);
+    // HU-20 RF-09: la fecha del informe sale como día/mes/año hora:minutos de Buenos Aires, no como el ISO guardado.
+    expect(informe.text).toContain(`<dt>Solucionada el</dt><dd>${fechaHora(primera.body.solucionadaEn)}</dd>`);
+    expect(informe.text).not.toContain(primera.body.solucionadaEn);
   });
 
   it('ni el Firmante, ni el RT, ni la ECA la pueden marcar (403); sin sesión 401; la falla sigue sin solucionar', async () => {

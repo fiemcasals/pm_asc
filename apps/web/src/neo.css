@@ -495,6 +495,16 @@ body {
     padding: 16px 14px 88px;
   }
 
+  /* El cartel de falla crítica va por encima de la barra de pestañas (hasta dos filas), sin taparla (HU-20 RF-04). */
+  .falla-toast {
+    bottom: calc(128px + env(safe-area-inset-bottom));
+    max-height: 35vh;
+  }
+
+  .neo-main.page:has(.falla-toast) {
+    padding-bottom: calc(35vh + 144px);
+  }
+
   .neo-mobile-nav {
     position: fixed;
     bottom: 0;

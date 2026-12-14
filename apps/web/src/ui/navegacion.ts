@@ -38,22 +38,31 @@ export const NAV_ITEMS: ItemNavegacion[] = [
   { id: 'usuarios', label: 'Usuarios y permisos', shortLabel: 'Usuarios', testId: 'tab-usuarios', icon: IconUsuarios },
 ];
 
+/** El Firmante y la ECA tienen un portal propio: además de él, sólo el chat y el mapa sin conexión (HU-20 RF-04). */
+const SECCIONES_POR_ROL: Partial<Record<string, readonly Vista[]>> = {
+  firmante: ['firmante', 'chat', 'mapa-sin-conexion'],
+  eca: ['eca', 'chat', 'mapa-sin-conexion'],
+};
+
 /**
  * Las pestañas del menú lateral y de la barra del celular según quién ingresó. El RT de Calle ve su mapa, la inspección técnica y el chat
- * operativo (HU-19); el resto, los portales del sistema. Las empresas conservadoras (ECA) también tienen «Chat» (HU-19 RF-13), pero sólo con
+ * operativo (HU-19). El Firmante y la ECA ven sólo su portal, sin los de otros roles, que la API les contesta con 403 (HU-20 RF-04).
+ * Secretaría y Administrador ven todos los portales. Las empresas conservadoras (ECA) también tienen «Chat» (HU-19 RF-13), pero sólo con
  * conversaciones privadas, sin el grupo general. Usuarios y permisos es sólo del Administrador (la API además lo exige).
  */
 export function itemsDeNavegacion(rol: string): ItemNavegacion[] {
   if (rol === 'rt_calle') return [NAV_RT, ...NAV_ITEMS.filter((item) => item.id === 'inspeccion'), NAV_CHAT];
+  const propias = SECCIONES_POR_ROL[rol];
+  if (propias) return NAV_ITEMS.filter((item) => propias.includes(item.id));
   return NAV_ITEMS.filter((item) => {
     if (item.id === 'usuarios' && rol !== 'administrador') return false;
     return true;
   });
 }
 
-/** Los comandos de «Navegación» del buscador global: llevan a cada portal. */
-export function comandosDeNavegacion(onNavigate: (vista: Vista) => void): CommandItem[] {
-  return [
+/** Los comandos de «Navegación» del buscador global: llevan a cada portal. Con `vistas`, sólo a las secciones del menú de quien busca. */
+export function comandosDeNavegacion(onNavigate: (vista: Vista) => void, vistas?: readonly Vista[]): CommandItem[] {
+  const comandos: CommandItem[] = [
     {
       id: 'nav-firmante',
       group: 'Navegación',
@@ -95,4 +104,6 @@ export function comandosDeNavegacion(onNavigate: (vista: Vista) => void): Comman
       action: () => onNavigate('mapa-sin-conexion'),
     },
   ];
+  // El id de cada comando es «nav-» seguido de la vista a la que lleva.
+  return vistas ? comandos.filter((c) => vistas.includes(c.id.slice('nav-'.length) as Vista)) : comandos;
 }

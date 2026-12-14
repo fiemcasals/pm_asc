@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-14T13:20:16.902Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-14T13:36:15.792Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -69,7 +69,7 @@ Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indi
 | 61 | RF-10 | Avisos del navegador cuando llega un mensaje nuevo del chat | HU-19 | — | — | tested ✓ | dev-ma-2 | RF-09 | — |
 | 62 | RF-13 | La ECA ve el Chat en su Portal: sus conversaciones privadas, sin grupo general | HU-19 | — | — | tested ✓ | germanG | RF-12 | — |
 | 63 | RF-20 | El aviso aprobado también le llega a la ECA por un mensaje privado del chat | HU-11 | — | — | tested ✓ | germanG | RF-16, RF-12 | — |
-| 64 | RF-04 | Ocultar en el menú lateral los portales de otros roles y reubicar el aviso flotante de alertas críticas | HU-20 | — | — | Hecho | germanG | RF-02 | — |
+| 64 | RF-04 | Ocultar en el menú lateral los portales de otros roles y reubicar el aviso flotante de alertas críticas | HU-20 | — | — | Hecho ✓ dev | germanG | RF-02 | — |
 | 65 | RF-05 | Mostrar alertas de parada con Confirmar/Rechazar en Portal Firmante y corregir visualización de firma y textos | HU-20 | — | — | Hecho ✓ dev | gonza | RF-02 | — |
 | 66 | RF-04 | Horarios de atención por edificio editables por la Secretaría | HU-01 | — | — | tested ✓ | germanG | RF-02 | — |
 | 67 | RF-05 | Datos operativos del edificio y del equipo para la calle | HU-01 | — | — | tested ✓ | gonza | RF-02 | — |
@@ -79,7 +79,7 @@ Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indi
 | 71 | RF-01 | API de Máquinas Asignadas y Autorización de Firma AGC | HU-08 | — | — | tested ✓ | gonza | RF-01 | — |
 | 72 | RNF-02 | Acceso de RT y Firmante a edificios de varias ECA | HU-15 | — | — | tested ✓ | gonza | RNF-01, RF-01 | — |
 | 73 | RF-17 | [FIX] Retirar el envío por WhatsApp de la API | HU-11 | — | — | Bloqueada | germanG | RF-16, RF-20 | — |
-| 74 | RF-06 | Registrar aviso en Secretaría > Avisos a la ECA cuando un RT reporta un equipo Fuera de Servicio o en Reparación Urgente | HU-20 | — | — | Haciendo | dev-ma-2 | RF-05 | — |
+| 74 | RF-06 | Registrar aviso en Secretaría > Avisos a la ECA cuando un RT reporta un equipo Fuera de Servicio o en Reparación Urgente | HU-20 | — | — | Hecho | dev-ma-2 | RF-05 | — |
 | 75 | RF-03 | Evitar que un guardado pise una asignación más nueva | HU-02 | — | — | tested ✓ | germanG | RF-02 | — |
 | 76 | RNF-01 | Leer todas las ternas en una sola consulta | HU-02 | — | — | tested ✓ | germanG | RF-02 | — |
 | 77 | RF-04 | Porcentajes de pago y abono configurables por máquina | HU-02 | — | — | tested ✓ | germanG | RF-02 | — |

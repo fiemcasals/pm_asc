@@ -62,6 +62,7 @@ describe('Listado de usuarios para el Administrador (GET /api/usuarios)', () => 
       rol: 'secretaria',
       eca: null,
       email: 'ana@ejemplo.test',
+      telefono: null,
     });
     expect(JSON.stringify(body)).not.toContain('$2');
   });

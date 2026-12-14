@@ -8,12 +8,15 @@ export interface UsuarioAdmin {
   rol: Rol;
   eca: string | null;
   email: string | null;
+  telefono: string | null;
 }
 
 export interface FormularioUsuario {
   usuario: string;
   nombre: string;
   email: string;
+  /** Opcional: con el email, es lo que se completa solo al elegir a la persona en la terna. */
+  telefono: string;
   rol: Rol;
   /** Sólo para el rol "eca": la Empresa Conservadora del usuario. */
   eca: string;
@@ -43,6 +46,9 @@ export const ETIQUETA_ROL: Record<Rol, string> = {
 /** Largo mínimo que exige la API. */
 export const MIN_PASSWORD = 10;
 
+/** Largo máximo del teléfono que acepta la API. */
+export const MAX_TELEFONO = 50;
+
 const ALFABETO = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 /**
@@ -66,6 +72,9 @@ export function erroresDelFormulario(form: FormularioUsuario): string[] {
   if (form.password && form.password.length < MIN_PASSWORD) {
     errores.push(`La contraseña tiene que tener al menos ${MIN_PASSWORD} caracteres.`);
   }
+  if (form.telefono.trim().length > MAX_TELEFONO) {
+    errores.push(`El teléfono no puede superar los ${MAX_TELEFONO} caracteres.`);
+  }
   // Sin email no hay forma de que la persona reciba el enlace para elegir su contraseña.
   if (!form.password.trim() && !form.email.trim()) {
     errores.push('Poné un email, o escribí una contraseña para entregarla a mano.');
@@ -86,6 +95,7 @@ export function cuerpoNuevoUsuario(form: FormularioUsuario): Record<string, stri
   };
   if (form.rol === 'eca') cuerpo.eca = form.eca.trim();
   if (form.email.trim()) cuerpo.email = form.email.trim();
+  if (form.telefono.trim()) cuerpo.telefono = form.telefono.trim();
   return cuerpo;
 }
 
@@ -116,6 +126,21 @@ export async function crearUsuario(form: FormularioUsuario): Promise<Resultado<U
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(cuerpoNuevoUsuario(form)),
+    });
+    if (!res.ok) return { kind: 'error', message: await mensajeDeError(res) };
+    return { kind: 'ok', dato: (await res.json()) as UsuarioAdmin };
+  } catch {
+    return { kind: 'error', message: 'No hay conexión con el servidor.' };
+  }
+}
+
+/** Cambia el teléfono de un usuario ya creado; vacío lo borra. El email no se toca. */
+export async function guardarTelefono(id: string, telefono: string): Promise<Resultado<UsuarioAdmin>> {
+  try {
+    const res = await fetchConSesion(`/api/usuarios/${id}/telefono`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ telefono: telefono.trim() || null }),
     });
     if (!res.ok) return { kind: 'error', message: await mensajeDeError(res) };
     return { kind: 'ok', dato: (await res.json()) as UsuarioAdmin };

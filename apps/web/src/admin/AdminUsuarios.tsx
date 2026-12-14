@@ -4,7 +4,9 @@ import {
   crearUsuario,
   erroresDelFormulario,
   ETIQUETA_ROL,
+  guardarTelefono,
   listarUsuarios,
+  MAX_TELEFONO,
   revocarSesiones,
   ROLES_DISPONIBLES,
   type FormularioUsuario,
@@ -15,6 +17,7 @@ const FORMULARIO_VACIO: FormularioUsuario = {
   usuario: '',
   nombre: '',
   email: '',
+  telefono: '',
   rol: 'rt_calle',
   eca: '',
   password: '',
@@ -27,6 +30,9 @@ export function AdminUsuarios() {
   const [error, setError] = useState<string | null>(null);
   const [exito, setExito] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  /** La fila cuyo teléfono se está editando, con lo escrito hasta ahora. */
+  const [edicion, setEdicion] = useState<{ id: string; telefono: string } | null>(null);
+  const [guardandoTelefono, setGuardandoTelefono] = useState(false);
 
   const recargar = useCallback(async () => {
     const r = await listarUsuarios();
@@ -66,6 +72,23 @@ export function AdminUsuarios() {
         : `Listo: ${r.dato.usuario} tiene que entrar con "Olvidé mi contraseña" y el enlace le llega a ${r.dato.email}.`,
     );
     setForm(FORMULARIO_VACIO);
+    await recargar();
+  }
+
+  async function confirmarTelefono(e: React.FormEvent, u: UsuarioAdmin) {
+    e.preventDefault();
+    if (!edicion || guardandoTelefono) return;
+    setError(null);
+    setExito(null);
+    setGuardandoTelefono(true);
+    const r = await guardarTelefono(u.id, edicion.telefono);
+    setGuardandoTelefono(false);
+    if (r.kind === 'error') {
+      setError(r.message);
+      return;
+    }
+    setExito(r.dato.telefono ? `Se guardó el teléfono de ${u.usuario}.` : `Se borró el teléfono de ${u.usuario}.`);
+    setEdicion(null);
     await recargar();
   }
 
@@ -161,6 +184,23 @@ export function AdminUsuarios() {
           </div>
 
           <div className="form-field">
+            <label className="field-label" htmlFor="admin-telefono">
+              Teléfono (opcional)
+            </label>
+            <input
+              id="admin-telefono"
+              className="field-input"
+              type="tel"
+              value={form.telefono}
+              onChange={campo('telefono')}
+              maxLength={MAX_TELEFONO}
+              placeholder="11 4444-5555"
+              data-testid="admin-telefono"
+            />
+            <span className="field-help">Con el email, se completa solo al elegir a la persona en la terna.</span>
+          </div>
+
+          <div className="form-field">
             <label className="field-label" htmlFor="admin-rol">
               Rol (permisos)
             </label>
@@ -242,6 +282,7 @@ export function AdminUsuarios() {
                   <th>Nombre</th>
                   <th>Rol</th>
                   <th>Email</th>
+                  <th>Teléfono</th>
                   <th>Sesiones</th>
                 </tr>
               </thead>
@@ -256,6 +297,40 @@ export function AdminUsuarios() {
                     </td>
                     <td className={u.email ? undefined : 'text-muted'}>
                       {u.email ?? 'sin email (no puede recuperar la contraseña)'}
+                    </td>
+                    <td>
+                      {edicion?.id === u.id ? (
+                        <form onSubmit={(e) => void confirmarTelefono(e, u)}>
+                          <input
+                            className="field-input"
+                            type="tel"
+                            value={edicion.telefono}
+                            onChange={(e) => setEdicion({ id: u.id, telefono: e.target.value })}
+                            maxLength={MAX_TELEFONO}
+                            aria-label={`Teléfono de ${u.usuario}`}
+                            data-testid={`admin-telefono-${u.usuario}`}
+                            autoFocus
+                          />{' '}
+                          <button type="submit" className="btn btn-primary btn-sm" disabled={guardandoTelefono}>
+                            Guardar
+                          </button>{' '}
+                          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEdicion(null)}>
+                            Cancelar
+                          </button>
+                        </form>
+                      ) : (
+                        <>
+                          <span className={u.telefono ? undefined : 'text-muted'}>{u.telefono ?? 'sin teléfono'}</span>{' '}
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => setEdicion({ id: u.id, telefono: u.telefono ?? '' })}
+                            data-testid={`admin-editar-telefono-${u.usuario}`}
+                          >
+                            Editar
+                          </button>
+                        </>
+                      )}
                     </td>
                     <td>
                       <button

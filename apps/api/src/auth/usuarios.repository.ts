@@ -10,6 +10,8 @@ export interface NuevoUsuario {
   eca?: string | null;
   /** Email para recuperar la contraseña. */
   email?: string | null;
+  /** Teléfono de contacto. */
+  telefono?: string | null;
 }
 
 /**
@@ -86,7 +88,7 @@ export class InMemoryUsuariosRepository extends UsuariosRepository {
       activo: true,
       sesionesRevocadasEn: null,
       ...datos,
-      telefono: null,
+      telefono: datos.telefono ?? null,
       zona: null,
       eca: datos.eca ?? null,
       email: datos.email ?? null,

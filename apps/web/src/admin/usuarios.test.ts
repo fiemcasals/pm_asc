@@ -3,6 +3,7 @@ import {
   cuerpoNuevoUsuario,
   erroresDelFormulario,
   ETIQUETA_ROL,
+  MAX_TELEFONO,
   MIN_PASSWORD,
   passwordAlAzar,
   ROLES_DISPONIBLES,
@@ -13,6 +14,7 @@ const base: FormularioUsuario = {
   usuario: 'jperez',
   nombre: 'Juan Pérez',
   email: 'jperez@ejemplo.com',
+  telefono: '',
   rol: 'rt_calle',
   eca: '',
   password: '',
@@ -51,6 +53,13 @@ describe('alta de usuarios del Administrador', () => {
   it('respeta la contraseña escrita a mano y recorta los campos', () => {
     const cuerpo = cuerpoNuevoUsuario({ ...base, usuario: ' jperez ', password: 'Clave-A-Mano-1' });
     expect(cuerpo).toMatchObject({ usuario: 'jperez', password: 'Clave-A-Mano-1' });
+  });
+
+  it('el teléfono es opcional: recortado si se carga, ausente si no (HU-20 RF-03)', () => {
+    expect(cuerpoNuevoUsuario({ ...base, telefono: '  11 4444-5555 ' }).telefono).toBe('11 4444-5555');
+    expect(cuerpoNuevoUsuario({ ...base, telefono: '   ' })).not.toHaveProperty('telefono');
+    expect(erroresDelFormulario({ ...base, telefono: '1'.repeat(MAX_TELEFONO) })).toEqual([]);
+    expect(erroresDelFormulario({ ...base, telefono: '1'.repeat(MAX_TELEFONO + 1) })).toHaveLength(1);
   });
 
   it('todos los roles de la pantalla tienen etiqueta', () => {

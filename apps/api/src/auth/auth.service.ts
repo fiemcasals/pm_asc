@@ -14,6 +14,7 @@ import bcrypt from 'bcryptjs';
 import { APP_CONFIG, AppConfig } from '../config';
 import {
   aConContacto,
+  aListado,
   aPublico,
   Reloj,
   RELOJ,
@@ -21,7 +22,7 @@ import {
   UsuarioAutenticado,
   UsuarioConContacto,
   UsuarioGuardado,
-  UsuarioPublico,
+  UsuarioListado,
   UsuarioSesion,
 } from './auth.types';
 import { TEXTO_CONSENTIMIENTO_UBICACION, VERSION_CONSENTIMIENTO_UBICACION } from './consentimiento';
@@ -225,6 +226,15 @@ export class AuthService implements OnApplicationBootstrap {
   }
 
   /** La zona de trabajo de un RT de Calle (HU-16 RF-01): se muestra en el encabezado de su pantalla. null la borra. */
+  async guardarTelefono(id: string, telefono: string | null): Promise<UsuarioListado> {
+    const usuario = await this.usuarios.buscarPorId(id);
+    if (!usuario) throw new NotFoundException('No existe ese usuario.');
+    // El email se reescribe con el que ya tenía: es el del recupero de la contraseña y acá no se toca.
+    const guardado = await this.usuarios.guardarContacto(id, telefono, usuario.email);
+    if (!guardado) throw new NotFoundException('No existe ese usuario.');
+    return aListado(guardado);
+  }
+
   async guardarZona(id: string, zona: string | null): Promise<UsuarioConContacto> {
     const usuario = await this.usuarios.buscarPorId(id);
     if (!usuario) throw new NotFoundException('No existe ese usuario.');
@@ -337,8 +347,8 @@ export class AuthService implements OnApplicationBootstrap {
   }
 
   /** Los usuarios del sistema, sin datos sensibles: la pantalla del Administrador. */
-  async listarUsuarios(): Promise<UsuarioPublico[]> {
-    return (await this.usuarios.listar()).map(aPublico);
+  async listarUsuarios(): Promise<UsuarioListado[]> {
+    return (await this.usuarios.listar()).map(aListado);
   }
 
   async crearUsuario(datos: {
@@ -348,7 +358,8 @@ export class AuthService implements OnApplicationBootstrap {
     password: string;
     eca: string | null;
     email: string | null;
-  }): Promise<UsuarioPublico> {
+    telefono?: string | null;
+  }): Promise<UsuarioListado> {
     const creado = await this.usuarios.crear({
       usuario: datos.usuario,
       nombre: datos.nombre,
@@ -356,9 +367,10 @@ export class AuthService implements OnApplicationBootstrap {
       passwordHash: await bcrypt.hash(datos.password, COSTO_BCRYPT),
       eca: datos.eca,
       email: datos.email,
+      telefono: datos.telefono ?? null,
     });
     if (!creado) throw new ConflictException(`El usuario "${datos.usuario}" ya existe.`);
-    return aPublico(creado);
+    return aListado(creado);
   }
 
   private async abrirSesion(usuarioId: string, ahora: number): Promise<ResultadoSesion> {

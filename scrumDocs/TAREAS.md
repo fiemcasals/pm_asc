@@ -1,6 +1,6 @@
 # Tareas -- mant_asc
 
-_Generado automaticamente el 2026-12-14T14:10:39.997Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-14T14:13:54.108Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -1547,13 +1547,15 @@ Cuando el RT de Calle registra un reporte de parada (POST /api/paradas) con esta
 2. Desde ese aviso generado por parada, Secretaría puede descargar el PDF Legal (HTTP 200 con %PDF-) y aprobar y enviar el aviso a la ECA y al Firmante.
 3. Reenviar el mismo reporte de parada con el mismo clientReportId es idempotente y no duplica el aviso en la bandeja.
 
-### RF-07: Convertir el aviso de falla crítica en un círculo al apretar «Entendido», sin sonido, hasta marcarla como solucionada (Funcional)
+### RF-07: Convertir el aviso de falla crítica en un círculo al apretar «Entendido» y mantenerlo hasta marcar la falla como solucionada (Funcional)
 
-Surge de las pruebas de HU-20. Hoy «Entendido» oculta el aviso de falla crítica hasta recargar la página, aunque la falla no se haya arreglado. No hay forma de marcarla como solucionada, la Secretaría sólo lo ve mientras está en la sección Secretaría y además suena una alarma.
+Surge de las pruebas de HU-20. Hoy «Entendido» oculta el aviso de falla crítica hasta recargar la página, aunque la falla no se haya arreglado. No hay forma de marcarla como solucionada y la Secretaría sólo lo ve mientras está en la sección Secretaría.
 
-El aviso sigue apareciendo como tarjeta, como hoy. Al apretar «Entendido», en vez de desaparecer se convierte en un círculo abajo a la derecha con el emoji 🚨, presente en todas las secciones hasta que la falla se marque como solucionada. Al tocar el círculo se vuelve a abrir la tarjeta. No emite ningún sonido. Lo ven quienes hoy reciben la alerta: Secretaría y Administrador (todas) y el Firmante (sólo las de sus edificios).
+El aviso sigue apareciendo como tarjeta, como hoy. Al apretar «Entendido», en vez de desaparecer se convierte en un círculo abajo a la derecha con el emoji 🚨, presente en todas las secciones hasta que la falla se marque como solucionada. Al tocar el círculo se vuelve a abrir la tarjeta. Lo ven quienes hoy reciben la alerta: Secretaría y Administrador (todas) y el Firmante (sólo las de sus edificios).
 
-Atención: quitar el sonido deja sin efecto un pedido de MAICON (cuestionario del 06/11: la alarma sigue sonando hasta que alguien la abra). Hay que corregir el criterio 1 de HU-06 («visual y sonora») y el criterio 2 de HU-06 RF-04, y actualizar las guías y scripts de entrega de HU-06 y de HU-20 RF-04.
+La alarma sonora se mantiene, como la pidió MAICON (HU-06 RF-04): suena hasta que alguien abre la alerta.
+
+Actualizar las guías y scripts de entrega de HU-06 y de HU-20 RF-04 que dicen que «Entendido» cierra el aviso.
 
 **Condiciones de aprobación**
 
@@ -1561,7 +1563,7 @@ Atención: quitar el sonido deja sin efecto un pedido de MAICON (cuestionario de
 2. Al apretar «Entendido» la tarjeta se convierte en un círculo con el emoji 🚨 abajo a la derecha, y al tocar el círculo se vuelve a abrir la tarjeta.
 3. Con varias fallas, «Entendido» pasa a la siguiente como hoy («1 de N») y al confirmar la última queda el círculo con la cantidad de fallas sin solucionar.
 4. Después de «Entendido», el círculo sigue visible al cambiar de sección, recargar la página o volver a entrar con esa cuenta mientras la falla no esté solucionada, y una falla nueva vuelve a mostrar la tarjeta.
-5. El aviso no emite ningún sonido en ningún perfil: ni cuando llega, ni mientras está sin abrir, ni al volver la conexión.
+5. En Secretaría y para el Administrador la alarma sonora se repite en cualquier sección hasta que alguien abre la alerta con «Entendido» o «Ver informe técnico»; al abrirla deja de sonar en todas las pantallas y el círculo no suena.
 6. Secretaría o Administrador pueden apretar «Marcar como solucionada» y confirmar: quién y cuándo quedan registrados en el informe de la falla y sobreviven a un reinicio, y la falla desaparece en todas las pantallas abiertas sin recargar. El Firmante no puede marcarla (403).
 7. Ni la tarjeta ni el círculo impiden usar los botones ni la barra inferior del celular en ninguna sección.
 

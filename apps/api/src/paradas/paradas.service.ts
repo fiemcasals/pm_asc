@@ -1,5 +1,6 @@
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, forwardRef, Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { AvisosService } from '../avisos/avisos.service';
 import { FirmanteService } from '../firmante/firmante.service';
 import { MaquinaAsignada, TipoAlertaCritica } from '../firmante/firmante.types';
 import { ParadasRepository } from './paradas.repository';
@@ -30,6 +31,7 @@ export class ParadasService {
   constructor(
     private readonly firmante: FirmanteService,
     @Optional() private readonly repo?: ParadasRepository,
+    @Optional() @Inject(forwardRef(() => AvisosService)) private readonly avisos?: AvisosService,
   ) {
     // Una máquina que aparece después (las de los edificios con terna) recibe el estado de sus reportes.
     this.firmante.cuandoSeAgregueMaquina((m) => this.aplicarEstado(m));
@@ -180,6 +182,16 @@ export class ParadasService {
       throw err;
     }
     this.reportes.push(reporte);
+    // HU-20 RF-06: registrar automáticamente el aviso pendiente en Secretaría > Avisos a la ECA (sin enviarlo solo).
+    if (this.avisos) {
+      try {
+        this.avisos.paraAlertaDeMaquina(maquina);
+      } catch (err) {
+        this.logger.warn(
+          `No se pudo crear el aviso pendiente en Secretaría para la parada ${reporte.id}: ${err instanceof Error ? err.message : String(err)}`,
+        );
+      }
+    }
     return this.vista(reporte);
   }
 

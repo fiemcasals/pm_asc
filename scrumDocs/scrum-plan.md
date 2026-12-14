@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-14T21:05:58.468Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-14T21:06:39.184Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -483,7 +483,7 @@ Implementaci�n finalizada y verificada. Contexto RLS extra�do de req.usuario
 - Estimado: 6h
 
 ### RF-09 — Mostrar en formato de 24 horas y hora de Buenos Aires las fechas del informe de falla crítica
-Inicio de desarrollo de la tarea
+PR #159 contra dev (commit 56f6c775). 4 criterios probados: npm run verify (API 1838, web 1107) y test:int (339) en verde; informe-fechas.spec.ts con 10 tests (sin el arreglo fallan 4); RF-09-entrega.sh en el navegador y --carga 200 sin errores (informe p95 8,3 ms, local). Los 4 tests de integración quedan pendientes para QA. Cambia sólo cómo se ve: lo guardado y lo que devuelve la API sigue en ISO UTC, sin migración. Aparte, no tocado: otras pantallas (acuse y PDF del remito, informe público de avisos) siguen con toLocaleString("es-AR"); si se quiere unificar, es otra tarea. Se corrigió el paso 9 de la guía de RF-07 y su captura.
 - Estimado: 2h
 
 ### RF-10 — Señalar en «Avisos a la ECA» las fallas ya solucionadas y permitir cerrar su aviso sin enviarlo

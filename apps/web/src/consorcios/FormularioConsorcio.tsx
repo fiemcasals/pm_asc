@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Consorcio,
   ConsorcioInput,
@@ -12,6 +12,20 @@ import {
 } from './consorcios';
 import { MapaEdificios } from '../mapa/MapaEdificios';
 import { BuscadorUbicacionUsig } from './BuscadorUbicacionUsig';
+import { CamposTerna } from './CamposTerna';
+import {
+  CatalogoResponsables,
+  ClaveRol,
+  DatosResponsable,
+  FormularioRoles,
+  RolesEdificio,
+  combinarDirectorioConUsuarios,
+  fetchCatalogoResponsables,
+  fetchTodasLasTernas,
+  formularioRolesVacio,
+  guardarRoles,
+  validarTernaOpcional,
+} from './roles';
 
 interface FormularioConsorcioProps {
   onConsorcioCreado: (nuevo: Consorcio) => void;
@@ -40,6 +54,30 @@ export function FormularioConsorcio({ onConsorcioCreado, onCancelar }: Formulari
   const [enviando, setEnviando] = useState(false);
   const [errores, setErrores] = useState<string[]>([]);
   const [exito, setExito] = useState(false);
+  const [terna, setTerna] = useState<FormularioRoles>(() => formularioRolesVacio());
+  const [catalogoResponsables, setCatalogoResponsables] = useState<CatalogoResponsables | null>(null);
+  const [ternasPrevias, setTernasPrevias] = useState<RolesEdificio[]>([]);
+
+  useEffect(() => {
+    let activo = true;
+    void Promise.all([fetchCatalogoResponsables(), fetchTodasLasTernas()]).then(([cat, ternas]) => {
+      if (!activo) return;
+      if (cat.ok && cat.data) setCatalogoResponsables(cat.data);
+      if (ternas.ok && ternas.data) setTernasPrevias(ternas.data);
+    });
+    return () => {
+      activo = false;
+    };
+  }, []);
+
+  const directorioTerna = useMemo(
+    () => combinarDirectorioConUsuarios(catalogoResponsables, ternasPrevias),
+    [catalogoResponsables, ternasPrevias],
+  );
+
+  const actualizarTerna = (clave: ClaveRol, cambios: Partial<DatosResponsable>) => {
+    setTerna((prev) => ({ ...prev, [clave]: { ...prev[clave], ...cambios } }));
+  };
 
   const agregarMaquina = () => {
     const siguienteNumero = maquinas.length + 1;
@@ -84,6 +122,11 @@ export function FormularioConsorcio({ onConsorcioCreado, onCancelar }: Formulari
       erroresLocales.push('Las referencias AGC no pueden repetirse en el mismo edificio.');
     }
 
+    const validacionTerna = validarTernaOpcional(terna);
+    if (validacionTerna.estado === 'incompleta') {
+      erroresLocales.push(...validacionTerna.errores);
+    }
+
     if (erroresLocales.length > 0) {
       setErrores(erroresLocales);
       return;
@@ -114,12 +157,25 @@ export function FormularioConsorcio({ onConsorcioCreado, onCancelar }: Formulari
     };
 
     const res = await crearConsorcio(payload);
-    setEnviando(false);
 
     if (res.ok && res.data) {
+      if (validacionTerna.estado === 'completa') {
+        const resTerna = await guardarRoles(res.data.id, terna, null);
+        setEnviando(false);
+        if (!resTerna.ok) {
+          setErrores([
+            `El edificio se registró, pero no se pudo guardar la terna: ${resTerna.errores?.join(' | ') || resTerna.error || 'Error desconocido'}. Podés completarla desde «Asignación de Roles de Trabajo».`,
+          ]);
+          onConsorcioCreado(res.data);
+          return;
+        }
+      } else {
+        setEnviando(false);
+      }
       setExito(true);
       onConsorcioCreado(res.data);
     } else {
+      setEnviando(false);
       if (res.errores && res.errores.length > 0) {
         setErrores(res.errores);
       } else {
@@ -424,6 +480,32 @@ export function FormularioConsorcio({ onConsorcioCreado, onCancelar }: Formulari
             </div>
           ))}
         </div>
+      </fieldset>
+
+      {/* 4. Terna de Responsables (Opcional — HU-20 RF-03) */}
+      <fieldset className="fieldset-section" data-testid="seccion-terna-alta">
+        <div className="section-header-row">
+          <legend className="fieldset-legend" style={{ margin: 0 }}>
+            4. Terna de Responsables (Opcional)
+          </legend>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => setTerna(formularioRolesVacio())}
+            data-testid="btn-limpiar-terna-alta"
+          >
+            Limpiar terna
+          </button>
+        </div>
+        <p className="field-help">
+          Elegí el RT de Calle, Firmante AGC y ECA desde los usuarios del sistema para que vean este edificio de inmediato. Si preferís, podés dejarla vacía y asignarla después en «Asignación de Roles de Trabajo».
+        </p>
+        <CamposTerna
+          formulario={terna}
+          directorio={directorioTerna}
+          onActualizar={actualizarTerna}
+          prefijoId="alta"
+        />
       </fieldset>
 
       {/* Botones de acción */}

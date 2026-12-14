@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-14T12:55:14.524Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-14T12:56:31.944Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -323,7 +323,7 @@ PR #137 contra dev. Al aprobar un aviso de falla crítica, el Firmante del edifi
 - Estimado: 2h
 
 ### RF-03 — Permitir cargar y editar el teléfono en Usuarios y permisos
-Inicio de desarrollo de la tarea
+PR #152 contra dev, commit eb3a8260. El alta acepta teléfono opcional (hasta 50 caracteres) y queda en usuarios.telefono; se edita o borra con PUT /api/usuarios/:id/telefono (nuevo, solo Administrador); la terna lo completa junto con el email. PUT /api/usuarios/:id/contacto no cambió. Se actualizó un test existente (usuarios-listado) porque el listado ahora trae telefono. npm run verify: API 1821 y web 1087 tests en verde; test:int: 338 en verde. RF-03-entrega.sh --carga 200: 0 errores, p95 10,1 ms. Fuera de esta Tarea y previo a ella: POST /api/usuarios responde 500 si el email ya existe.
 - Estimado: 2h
 
 ### RF-02 — UI de Secretaría: Carga y Ficha de Edificios y Máquinas

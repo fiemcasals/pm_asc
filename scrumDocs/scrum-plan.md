@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-14T12:27:01.977Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-14T12:27:32.810Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -43,7 +43,7 @@ Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indi
 | 35 | RF-08 | [FIX] Una visita fallida deja las máquinas del edificio en «Advertencia» en el backoffice, la vista de firma y el Portal ECA | HU-07 | — | — | tested ✓ | dev-ma-2 | — | — |
 | 36 | RF-03 | [FIX] El Portal ECA y la vista de firma usan el mes actual en hora de Buenos Aires, no noviembre fijo ni el mes en UTC | HU-09 | — | — | tested ✓ | dev-ma-2 | — | — |
 | 37 | RF-01 | Elegir usuarios reales del sistema en Asignación de Roles de Trabajo | HU-20 | — | — | Hecho | dev-ma-2 | — | — |
-| 38 | RF-02 | Asignar la terna al crear un consorcio y mostrar el mes actual y ECAs reales en Portal ECA | HU-20 | — | — | Haciendo | dev-ma-2 | — | — |
+| 38 | RF-02 | Asignar la terna al crear un consorcio y mostrar el mes actual y ECAs reales en Portal ECA | HU-20 | — | — | Hecho | dev-ma-2 | — | — |
 | 39 | RF-03 | Permitir cargar y editar el teléfono en Usuarios y permisos | HU-20 | — | — | Hacer | germanG | — | — |
 | 40 | RF-04 | Ocultar en el menú lateral los portales de otros roles y reubicar el aviso flotante de alertas críticas | HU-20 | — | — | Hacer | germanG | — | — |
 | 41 | RF-01 | API y Modelo de Datos de Consorcios y Máquinas | HU-01 | — | — | tested ✓ | germanG | RF-01 | — |

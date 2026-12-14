@@ -31,8 +31,38 @@ export interface DatosResponsable {
   email: string;
 }
 
+export interface ResponsableCatalogo {
+  id: string;
+  usuario: string;
+  nombre: string;
+  nombreMostrar: string;
+  telefono: string | null;
+  email: string | null;
+}
+
+export interface CatalogoResponsables {
+  rtCalle: ResponsableCatalogo[];
+  firmante: ResponsableCatalogo[];
+  eca: ResponsableCatalogo[];
+}
+
+export interface OpcionResponsable extends DatosResponsable {
+  /** Texto legible para mostrar en el desplegable (ej. "Roberto Pérez (rt.beto)"). */
+  etiqueta: string;
+  /** true cuando proviene de un usuario real activo en «Usuarios y permisos». */
+  esUsuarioDelSistema: boolean;
+}
+
 export type FormularioRoles = Record<ClaveRol, DatosResponsable>;
-export type DirectorioRoles = Record<ClaveRol, DatosResponsable[]>;
+export type DirectorioRoles = Record<ClaveRol, OpcionResponsable[]>;
+
+export function formularioRolesVacio(): FormularioRoles {
+  return {
+    rtCalle: { nombre: '', telefono: '', email: '' },
+    firmante: { nombre: '', telefono: '', email: '' },
+    eca: { nombre: '', telefono: '', email: '' },
+  };
+}
 
 function datosDe(responsable: Responsable | null): DatosResponsable {
   return {
@@ -74,11 +104,10 @@ export function puedeSalir(): boolean {
 }
 
 /**
- * Las opciones de cada selector: quienes ya ocupan ese rol en algún edificio. El sistema no tiene
- * un padrón de personas, así que sale de las ternas guardadas. Si un nombre se repite con contactos
+ * Las opciones de cada selector: quienes ya ocupan ese rol en algún edificio. Si un nombre se repite con contactos
  * distintos, gana la asignación más reciente.
  */
-export function directorioPorRol(roles: RolesEdificio[]): DirectorioRoles {
+export function directorioPorRol(roles: RolesEdificio[]): Record<ClaveRol, DatosResponsable[]> {
   const recientes = [...roles].sort((a, b) =>
     (b.actualizadoEn ?? '').localeCompare(a.actualizadoEn ?? ''),
   );
@@ -88,11 +117,117 @@ export function directorioPorRol(roles: RolesEdificio[]): DirectorioRoles {
       const responsable = edificio[clave];
       if (!responsable) continue;
       const id = responsable.nombre.trim().toLowerCase();
-      if (!porNombre.has(id)) porNombre.set(id, datosDe(responsable));
+      if (!porNombre.has(id)) {
+        porNombre.set(id, datosDe(responsable));
+      }
     }
     return [...porNombre.values()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   };
   return { rtCalle: opciones('rtCalle'), firmante: opciones('firmante'), eca: opciones('eca') };
+}
+
+function etiquetaDeCatalogo(clave: ClaveRol, item: ResponsableCatalogo): string {
+  if (clave === 'eca') return item.nombreMostrar;
+  if (mismoNombre(item.nombreMostrar, item.nombre)) return item.nombre;
+  return `${item.nombreMostrar} (${item.nombre})`;
+}
+
+/**
+ * Combina el catálogo real de usuarios de «Usuarios y permisos» con nombres históricos ya guardados en ternas (HU-20 RF-02).
+ * Prioriza los usuarios reales del sistema y, si les falta teléfono/email en su ficha de usuario, hereda el último contacto usado en ternas.
+ */
+export function combinarDirectorioConUsuarios(
+  catalogo: CatalogoResponsables | null,
+  rolesGuardados: RolesEdificio[],
+): DirectorioRoles {
+  const historico = directorioPorRol(rolesGuardados);
+  const sinCatalogo = (clave: ClaveRol): OpcionResponsable[] =>
+    historico[clave].map((h) => ({ ...h, etiqueta: h.nombre, esUsuarioDelSistema: false }));
+  if (!catalogo) {
+    return {
+      rtCalle: sinCatalogo('rtCalle'),
+      firmante: sinCatalogo('firmante'),
+      eca: sinCatalogo('eca'),
+    };
+  }
+
+  const combinarClave = (clave: ClaveRol): OpcionResponsable[] => {
+    const histPorNombre = new Map<string, DatosResponsable>();
+    for (const h of historico[clave]) {
+      histPorNombre.set(h.nombre.trim().toLowerCase(), h);
+    }
+
+    const vistos = new Set<string>();
+    const reales: OpcionResponsable[] = [];
+    for (const u of catalogo[clave]) {
+      const id = u.nombre.trim().toLowerCase();
+      if (!id || vistos.has(id)) continue;
+      vistos.add(id);
+      const previo = histPorNombre.get(id);
+      reales.push({
+        nombre: u.nombre,
+        telefono: u.telefono?.trim() || previo?.telefono || '',
+        email: u.email?.trim() || previo?.email || '',
+        etiqueta: etiquetaDeCatalogo(clave, u),
+        esUsuarioDelSistema: true,
+      });
+    }
+
+    const legacy: OpcionResponsable[] = [];
+    for (const h of historico[clave]) {
+      const id = h.nombre.trim().toLowerCase();
+      if (!vistos.has(id)) {
+        legacy.push({ ...h, etiqueta: `${h.nombre} (sin cuenta vinculada)`, esUsuarioDelSistema: false });
+      }
+    }
+
+    return [...reales, ...legacy];
+  };
+
+  return {
+    rtCalle: combinarClave('rtCalle'),
+    firmante: combinarClave('firmante'),
+    eca: combinarClave('eca'),
+  };
+}
+
+/**
+ * Valida la terna opcional del formulario de Alta de Consorcio (HU-20 RF-03):
+ * - Si los 3 roles están vacíos -> `vacia` (el edificio se crea sin terna y se puede asignar después).
+ * - Si se empezó a cargar alguno -> exige los 3 completos con al menos teléfono o email cada uno.
+ */
+export function validarTernaOpcional(formulario: FormularioRoles): {
+  estado: 'vacia' | 'completa' | 'incompleta';
+  errores: string[];
+} {
+  const tieneAlguno = ROLES_DE_TRABAJO.some(({ clave }) => {
+    const d = formulario[clave];
+    return Boolean(d.nombre.trim() || d.telefono.trim() || d.email.trim());
+  });
+  if (!tieneAlguno) return { estado: 'vacia', errores: [] };
+
+  const errores: string[] = [];
+  for (const { clave, etiqueta } of ROLES_DE_TRABAJO) {
+    const d = formulario[clave];
+    if (!d.nombre.trim()) {
+      errores.push(`Falta elegir o indicar el responsable de ${etiqueta}.`);
+    } else if (!d.telefono.trim() && !d.email.trim()) {
+      errores.push(`${etiqueta} necesita al menos un teléfono o un email de contacto.`);
+    }
+  }
+  return errores.length === 0 ? { estado: 'completa', errores: [] } : { estado: 'incompleta', errores };
+}
+
+export async function fetchCatalogoResponsables(): Promise<FetchResult<CatalogoResponsables>> {
+  try {
+    const res = await fetchConSesion('/api/consorcios/responsables');
+    if (!res.ok) {
+      return { ok: false, error: `Error ${res.status}: no se pudieron cargar los usuarios disponibles` };
+    }
+    return { ok: true, data: (await res.json()) as CatalogoResponsables };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : 'Error de conexión' };
+  }
 }
 
 function cuerpoResponsable(datos: DatosResponsable) {

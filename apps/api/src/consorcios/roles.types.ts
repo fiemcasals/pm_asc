@@ -31,3 +31,21 @@ export interface RolesEdificio {
  * Para la ECA no hay porcentaje definido, por eso es `null` y no un valor deducido.
  */
 export const PORCENTAJES_OPERATIVOS = { rtCalle: 60, firmante: 25, eca: null } as const;
+
+/** Usuario o empresa real disponible para asignar en la terna de un edificio (HU-20). */
+export interface ResponsableCatalogo {
+  id: string;
+  usuario: string;
+  /** Identificador exacto que debe guardarse en la terna (usuario en RT/Firmante, empresa en ECA). */
+  nombre: string;
+  /** Nombre legible para mostrar en el desplegable junto al usuario. */
+  nombreMostrar: string;
+  telefono: string | null;
+  email: string | null;
+}
+
+export interface CatalogoResponsables {
+  rtCalle: ResponsableCatalogo[];
+  firmante: ResponsableCatalogo[];
+  eca: ResponsableCatalogo[];
+}

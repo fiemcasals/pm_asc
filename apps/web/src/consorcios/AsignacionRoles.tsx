@@ -1,18 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ConsorcioResumen, fetchConsorcios } from './consorcios';
+import { CamposTerna } from './CamposTerna';
 import {
+  CatalogoResponsables,
   ClaveRol,
   DatosResponsable,
   DirectorioRoles,
   FormularioRoles,
-  ROLES_DE_TRABAJO,
   RolesEdificio,
-  directorioPorRol,
+  combinarDirectorioConUsuarios,
+  fetchCatalogoResponsables,
   fetchTodasLasTernas,
   formularioDesdeRoles,
   guardarRoles,
   marcarCambiosSinGuardar,
-  mismoNombre,
   puedeSalir,
   ternaAsignada,
 } from './roles';
@@ -51,11 +52,6 @@ function FormularioTerna({
   const actualizar = (clave: ClaveRol, cambios: Partial<DatosResponsable>) => {
     setConfirmacion(null);
     setFormulario((prev) => ({ ...prev, [clave]: { ...prev[clave], ...cambios } }));
-  };
-
-  const seleccionar = (clave: ClaveRol, nombre: string) => {
-    const elegido = directorio[clave].find((p) => p.nombre === nombre);
-    actualizar(clave, elegido ?? { nombre: '', telefono: '', email: '' });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -108,78 +104,7 @@ function FormularioTerna({
       )}
 
       <fieldset className="roles-campos" disabled={guardando}>
-      {ROLES_DE_TRABAJO.map(({ clave, etiqueta }) => {
-        const datos = formulario[clave];
-        const opciones = directorio[clave];
-        const enDirectorio = opciones.find((p) => mismoNombre(p.nombre, datos.nombre));
-        return (
-          <fieldset key={clave} className="fieldset-section">
-            <legend className="fieldset-legend">{etiqueta}</legend>
-
-            <div className="form-field">
-              <label htmlFor={`selector-${clave}`} className="field-label">
-                Responsable
-              </label>
-              <select
-                id={`selector-${clave}`}
-                className="field-input"
-                value={enDirectorio?.nombre ?? ''}
-                onChange={(e) => seleccionar(clave, e.target.value)}
-                data-testid={`selector-${clave}`}
-              >
-                <option value="">+ Persona nueva</option>
-                {opciones.map((p) => (
-                  <option key={p.nombre} value={p.nombre}>
-                    {p.nombre}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="form-grid-3">
-              <div className="form-field">
-                <label htmlFor={`nombre-${clave}`} className="field-label">
-                  Nombre *
-                </label>
-                <input
-                  id={`nombre-${clave}`}
-                  type="text"
-                  className="field-input"
-                  value={datos.nombre}
-                  onChange={(e) => actualizar(clave, { nombre: e.target.value })}
-                  data-testid={`nombre-${clave}`}
-                />
-              </div>
-              <div className="form-field">
-                <label htmlFor={`telefono-${clave}`} className="field-label">
-                  Teléfono
-                </label>
-                <input
-                  id={`telefono-${clave}`}
-                  type="tel"
-                  className="field-input"
-                  value={datos.telefono}
-                  onChange={(e) => actualizar(clave, { telefono: e.target.value })}
-                  data-testid={`telefono-${clave}`}
-                />
-              </div>
-              <div className="form-field">
-                <label htmlFor={`email-${clave}`} className="field-label">
-                  Email
-                </label>
-                <input
-                  id={`email-${clave}`}
-                  type="email"
-                  className="field-input"
-                  value={datos.email}
-                  onChange={(e) => actualizar(clave, { email: e.target.value })}
-                  data-testid={`email-${clave}`}
-                />
-              </div>
-            </div>
-          </fieldset>
-        );
-      })}
+        <CamposTerna formulario={formulario} directorio={directorio} onActualizar={actualizar} />
       </fieldset>
 
       <p className="field-help">Cada responsable necesita al menos un teléfono o un email.</p>
@@ -196,6 +121,7 @@ function FormularioTerna({
 export function AsignacionRoles() {
   const [consorcios, setConsorcios] = useState<ConsorcioResumen[]>([]);
   const [roles, setRoles] = useState<Record<string, RolesEdificio>>({});
+  const [catalogo, setCatalogo] = useState<CatalogoResponsables | null>(null);
   const [seleccionadoId, setSeleccionadoId] = useState<string | null>(null);
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
@@ -205,18 +131,21 @@ export function AsignacionRoles() {
   const cargar = async () => {
     setCargando(true);
     setError(null);
-    const lista = await fetchConsorcios();
+    const [lista, ternas, respCatalogo] = await Promise.all([
+      fetchConsorcios(),
+      fetchTodasLasTernas(),
+      fetchCatalogoResponsables(),
+    ]);
     if (!lista.ok || !lista.data) {
       setError(lista.error || 'Error al obtener consorcios');
       setCargando(false);
       return;
     }
 
-    // Una sola llamada trae las ternas de todos los edificios (antes eran N lecturas, una por edificio).
-    const ternas = await fetchTodasLasTernas();
     const porConsorcio: Record<string, RolesEdificio> = {};
     for (const t of ternas.data ?? []) porConsorcio[t.consorcioId] = t;
     if (!ternas.ok) setError(ternas.error ?? 'No se pudieron obtener los roles de los edificios');
+    if (respCatalogo.ok && respCatalogo.data) setCatalogo(respCatalogo.data);
 
     setConsorcios(lista.data);
     setRoles(porConsorcio);
@@ -236,7 +165,10 @@ export function AsignacionRoles() {
     if (id !== seleccionadoId && puedeSalir()) setSeleccionadoId(id);
   };
 
-  const directorio = useMemo(() => directorioPorRol(Object.values(roles)), [roles]);
+  const directorio = useMemo(
+    () => combinarDirectorioConUsuarios(catalogo, Object.values(roles)),
+    [catalogo, roles],
+  );
   const seleccionado = consorcios.find((c) => c.id === seleccionadoId) ?? null;
   const rolesSeleccionado = seleccionadoId ? roles[seleccionadoId] : undefined;
   const sinDatos = consorcios.filter((c) => !roles[c.id]).length;

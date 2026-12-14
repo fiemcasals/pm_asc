@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-14T13:36:15.792Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-14T13:36:55.385Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -434,7 +434,7 @@ Pruebas:
 - Estimado: 12h
 
 ### RF-06 — Registrar aviso en Secretaría > Avisos a la ECA cuando un RT reporta un equipo Fuera de Servicio o en Reparación Urgente
-Inicio desarrollo RF-06 (Gonzalo).
+14/12/2026 (Gonzalo · 10:20–10:36 hs, 16m reales). PR #155. ParadasService conectado con AvisosService.paraAlertaDeMaquina para que cada parada crítica aparezca de inmediato en Secretaría > Avisos a la ECA con PDF Legal, aprobación/envío e idempotencia. Jest e2e + Playwright 5/5 en verde.
 - Estimado: 2h
 
 ### RF-03 — Evitar que un guardado pise una asignación más nueva

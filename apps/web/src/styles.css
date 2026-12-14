@@ -1,0 +1,2819 @@
+:root {
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --border: #e2e8f0;
+  --border-focus: #94a3b8;
+  --success: #15803d;
+  --success-bg: #dcfce7;
+  --warning: #b45309;
+  --warning-bg: #fef3c7;
+  --danger: #b91c1c;
+  --danger-bg: #fee2e2;
+  --info: #0369a1;
+  --info-bg: #e0f2fe;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+/* Header & Tabs */
+.app-header {
+  margin-bottom: 24px;
+}
+
+h1 {
+  margin: 0;
+  color: var(--accent);
+  font-size: 1.8rem;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin: 4px 0 16px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.nav-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 2px;
+}
+
+.tab-btn {
+  background: none;
+  border: none;
+  padding: 8px 16px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.15s ease;
+  border-radius: 4px 4px 0 0;
+}
+
+.tab-btn:hover {
+  color: var(--accent);
+  background: #f1f5f9;
+}
+
+.tab-btn.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  background: #eff6ff;
+}
+
+/* Portal Firmante */
+.portal-firmante {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.portal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  background: var(--card);
+  padding: 16px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.portal-title {
+  margin: 0;
+  font-size: 1.3rem;
+  color: var(--text);
+}
+
+.portal-desc {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.firmante-badge {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: var(--accent);
+  padding: 6px 12px;
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+/* Stats Chips */
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stat-chip {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.stat-chip strong {
+  color: var(--text);
+}
+
+.stat-chip-success {
+  border-color: #86efac;
+  background: var(--success-bg);
+  color: var(--success);
+}
+.stat-chip-success strong {
+  color: var(--success);
+}
+
+.stat-chip-warning {
+  border-color: #fde68a;
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+.stat-chip-warning strong {
+  color: var(--warning);
+}
+
+.stat-chip-danger {
+  border-color: #fca5a5;
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.stat-chip-danger strong {
+  color: var(--danger);
+}
+
+.stat-chip-authorized {
+  border-color: #bfdbfe;
+  background: var(--info-bg);
+  color: var(--info);
+}
+.stat-chip-authorized strong {
+  color: var(--info);
+}
+
+/* Alert Boxes */
+.alert {
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.alert-success {
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid #86efac;
+}
+
+.alert-warning {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border: 1px solid #fde68a;
+}
+
+.alert-error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid #fca5a5;
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+  font-weight: 600;
+  color: inherit;
+  padding: 0;
+}
+
+/* Loading & Empty */
+.loading-box, .empty-box {
+  background: var(--card);
+  border: 1px dashed var(--border);
+  padding: 32px;
+  text-align: center;
+  color: var(--muted);
+  border-radius: 12px;
+}
+
+/* Máquinas List & Cards */
+.maquinas-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.maquina-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 20px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: transform 0.1s ease, border-color 0.1s ease;
+}
+
+.maquina-card:hover {
+  border-color: var(--border-focus);
+}
+
+.maquina-main {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 16px;
+  align-items: center;
+}
+
+.agc-code {
+  background: #1e293b;
+  color: #f8fafc;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-family: monospace;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  display: inline-block;
+}
+
+.maquina-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.maquina-name {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.maquina-address {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.maquina-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.maquina-status-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+/* Badges */
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.badge-recorrida {
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid #86efac;
+}
+
+.badge-pendiente-de-visita {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border: 1px solid #fde68a;
+}
+
+.badge-advertencia {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid #fca5a5;
+}
+
+/* HU-08 RF-08: una foto que no corresponde al equipo (un hidráulico no tiene cables de tracción). */
+.badge-no-aplica {
+  background: var(--card);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.badge-autorizada {
+  background: #e0e7ff;
+  color: #3730a3;
+  border: 1px solid #c7d2fe;
+}
+
+/* Buttons */
+.maquina-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 0.825rem;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.btn-primary:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.btn-secondary {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #cbd5e1;
+}
+
+.btn-close {
+  background: none;
+  border: none;
+  font-size: 1.25rem;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+}
+
+.bloqueo-hint {
+  margin-top: 6px;
+  color: #64748b;
+  text-align: right;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.modal-container {
+  background: var(--card);
+  border-radius: 14px;
+  max-width: 680px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.modal-subtitle {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.modal-body {
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal-footer {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  background: #f8fafc;
+}
+
+/* Audit Section & Photos Grid */
+.audit-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #334155;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.audit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: #f8fafc;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+}
+
+.photos-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.photo-card, .signature-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f8fafc;
+}
+
+.photo-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: #ffffff;
+  border-bottom: 1px solid var(--border);
+}
+
+.photo-preview, .signature-preview {
+  height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.photo-img, .signature-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: cover;
+}
+
+.photo-placeholder {
+  color: #94a3b8;
+  font-size: 0.8rem;
+  text-align: center;
+  padding: 12px;
+}
+
+.signature-author {
+  margin: 0;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  background: #ffffff;
+  border-top: 1px solid var(--border);
+}
+
+/* Existing Card & DL */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+
+.card h2 {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  margin: 0;
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0;
+}
+
+/* ==============================================================================
+   PORTAL ECA: Medidor de Cobertura y Catálogo Protegido
+   ============================================================================== */
+.portal-eca {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.read-only-badge {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.filter-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 220px;
+}
+
+.filter-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.filter-select {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: var(--text);
+  outline: none;
+  cursor: pointer;
+}
+
+.filter-select:focus {
+  border-color: var(--accent);
+}
+
+/* Medidor Card & Gauge */
+.medidor-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.medidor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.medidor-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.badge-modo-consulta {
+  background: #f0fdf4;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.medidor-content {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 28px;
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .medidor-content {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}
+
+.gauge-container {
+  position: relative;
+  width: 140px;
+  height: 140px;
+}
+
+.gauge-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.gauge-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.gauge-percent {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1;
+}
+
+.gauge-sub {
+  font-size: 0.7rem;
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.medidor-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+}
+
+.metric-chip {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.metric-title {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.metric-value {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.2;
+}
+
+.metric-chip small {
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.metric-chip-inspeccionadas {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+.metric-chip-inspeccionadas .metric-value {
+  color: #166534;
+}
+
+.metric-chip-firmadas {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+.metric-chip-firmadas .metric-value {
+  color: #1d4ed8;
+}
+
+.metric-chip-pendientes {
+  background: #fefce8;
+  border-color: #fef08a;
+}
+.metric-chip-pendientes .metric-value {
+  color: #854d0e;
+}
+
+.metric-chip-advertencias {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+.metric-chip-advertencias .metric-value {
+  color: #991b1b;
+}
+
+/* Linear progress */
+.progress-container {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.progress-label-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.progress-label-row strong {
+  color: var(--text);
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 0.3s ease;
+}
+
+/* Catálogo Flota & Read-only Table */
+.catalogo-flota-section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.section-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.solo-lectura-pill {
+  font-size: 0.8rem;
+  background: #f8fafc;
+  color: #64748b;
+  border: 1px solid #e2e8f0;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.flota-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.flota-table th {
+  text-align: left;
+  padding: 10px 14px;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--border);
+}
+
+.flota-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.flota-table tr:hover {
+  background: #fafafa;
+}
+
+.text-muted {
+  color: var(--muted);
+}
+
+.autorizada-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.protocolo-code {
+  font-family: monospace;
+  font-size: 0.75rem;
+  color: #4338ca;
+}
+
+/* ==============================================================================
+   SECRETARÍA: Carga y Ficha de Edificios y Máquinas
+   ============================================================================== */
+.secretaria-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.formulario-wrapper {
+  animation: fadeIn 0.2s ease-in;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.consorcio-form-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+.form-header {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+}
+
+.form-title {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #1e293b;
+}
+
+.form-subtitle {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.fieldset-section {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin: 0;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fieldset-legend {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #334155;
+  padding: 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 640px) {
+  .form-grid-2, .form-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.field-label-sm {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.field-input {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  font-size: 0.9rem;
+  font-family: inherit;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.field-input:focus {
+  border-color: var(--accent);
+}
+
+.field-input-sm {
+  padding: 6px 10px;
+  font-size: 0.85rem;
+}
+
+.field-help {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Grilla dinámica de máquinas */
+.maquinas-grid-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.maquina-grid-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+
+.field-compact {
+  width: 110px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field-input-agc {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-family: monospace;
+}
+
+.field-wide {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.action-col {
+  padding-bottom: 2px;
+}
+
+.btn-remove-row {
+  background: #fee2e2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  transition: all 0.15s ease;
+}
+
+.btn-remove-row:hover {
+  background: #fca5a5;
+  color: #b91c1c;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+/* Layout Master-Detail. minmax(0, 1fr): la columna no se estira por una tabla ancha (HU-01 RF-06). */
+.secretaria-layout {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 800px) {
+  .secretaria-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.consorcios-list-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 700px;
+}
+
+.list-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.consorcios-scroll-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  max-height: 560px;
+  padding-right: 4px;
+}
+
+.consorcio-item-row {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.15s ease;
+}
+
+.consorcio-item-row:hover {
+  border-color: var(--accent);
+  background: #eff6ff;
+}
+
+.consorcio-item-row.selected {
+  border-color: var(--accent);
+  background: #eff6ff;
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.consorcio-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.consorcio-item-nombre {
+  font-size: 0.9rem;
+  color: #0f172a;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.consorcio-item-dir {
+  font-size: 0.8rem;
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+/* Ficha Técnica */
+.ficha-tecnica-wrapper {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.ficha-tecnica-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ficha-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 16px;
+}
+
+.ficha-title {
+  margin: 0;
+  font-size: 1.4rem;
+  color: #0f172a;
+}
+
+.ficha-address {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.ficha-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ficha-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-info-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  font-size: 0.875rem;
+}
+
+.ficha-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.ficha-table th {
+  text-align: left;
+  padding: 10px 14px;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--border);
+}
+
+.ficha-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.font-mono {
+  font-family: monospace;
+}
+
+.ficha-meta {
+  padding-top: 10px;
+  border-top: 1px solid #f1f5f9;
+  color: #94a3b8;
+  font-size: 0.8rem;
+}
+
+/* ==============================================================================
+   PORTAL ECA: Alertas Críticas (Fuera de Servicio y Reparación Urgente)
+   ============================================================================== */
+.alertas-criticas-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 8px;
+}
+
+.alertas-summary-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: #fef2f2;
+  border-left: 4px solid #ef4444;
+  border-radius: 4px;
+}
+
+.alertas-pulse-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #ef4444;
+  box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+  animation: pulse-red-dot 1.5s infinite;
+}
+
+@keyframes pulse-red-dot {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}
+
+.alertas-summary-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #991b1b;
+}
+
+/* 1. Alerta Titilante Roja: Fuera de Servicio */
+.alerta-fuera-de-servicio {
+  background: #fff1f2;
+  border: 3px solid #e11d48;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 16px rgba(225, 29, 72, 0.2);
+}
+
+.alerta-titilante-roja {
+  animation: titilar-rojo 1.6s infinite ease-in-out;
+}
+
+@keyframes titilar-rojo {
+  0%, 100% {
+    border-color: #e11d48;
+    background-color: #fff1f2;
+    box-shadow: 0 0 14px rgba(225, 29, 72, 0.35);
+  }
+  50% {
+    border-color: #9f1239;
+    background-color: #ffe4e6;
+    box-shadow: 0 0 26px rgba(225, 29, 72, 0.65);
+  }
+}
+
+.badge-rojo-titilante {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #be123c;
+  color: #ffffff;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.alerta-siren {
+  font-size: 1.2rem;
+  animation: swing-siren 0.8s infinite alternate ease-in-out;
+}
+
+@keyframes swing-siren {
+  from { transform: rotate(-10deg); }
+  to { transform: rotate(10deg); }
+}
+
+.alerta-card-body {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.alerta-card-info {
+  flex: 1 1 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.alerta-equipo-titulo {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #881337;
+  font-weight: 800;
+}
+
+.alerta-ubicacion {
+  color: #4c0519;
+  font-size: 0.95rem;
+}
+
+.alerta-motivo-box {
+  background: #ffffff;
+  border-left: 4px solid #be123c;
+  padding: 12px 14px;
+  border-radius: 4px;
+  border-top: 1px solid #fecdd3;
+  border-right: 1px solid #fecdd3;
+  border-bottom: 1px solid #fecdd3;
+}
+
+.alerta-motivo-label {
+  display: block;
+  font-weight: 700;
+  color: #9f1239;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.alerta-motivo-texto {
+  margin: 0;
+  color: #1e293b;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+.alerta-fecha {
+  font-size: 0.85rem;
+  color: #9f1239;
+  font-weight: 600;
+}
+
+.alerta-foto-container {
+  flex: 0 0 280px;
+  display: flex;
+  justify-content: center;
+}
+
+.foto-frame {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 3px solid #be123c;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  background: #000000;
+  width: 100%;
+  max-width: 280px;
+}
+
+.foto-cabina-trabada {
+  display: block;
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  transition: transform 0.2s ease;
+}
+
+.foto-cabina-trabada:hover {
+  transform: scale(1.03);
+}
+
+.foto-badge {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(0, 0, 0, 0.75);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 8px;
+  text-align: center;
+}
+
+/* 2. Cartel Naranja Gigante: Reparación Urgente */
+.cartel-reparacion-urgente-gigante {
+  background: #fff7ed;
+  border: 4px solid #ea580c;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 6px 20px rgba(234, 88, 12, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cartel-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  border-bottom: 2px solid #fed7aa;
+  padding-bottom: 14px;
+}
+
+.cartel-icon {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.cartel-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cartel-super-badge {
+  display: inline-block;
+  background: #c2410c;
+  color: #ffffff;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  width: fit-content;
+}
+
+.cartel-main-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #9a3412;
+  letter-spacing: -0.01em;
+}
+
+.cartel-subtitle {
+  color: #7c2d12;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.cartel-motivo-box {
+  background: #ffffff;
+  border-left: 4px solid #ea580c;
+  border-radius: 6px;
+  padding: 14px 16px;
+  border-top: 1px solid #fed7aa;
+  border-right: 1px solid #fed7aa;
+  border-bottom: 1px solid #fed7aa;
+}
+
+.cartel-motivo-box strong {
+  display: block;
+  font-size: 0.85rem;
+  color: #c2410c;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.cartel-motivo-texto {
+  margin: 0;
+  color: #1e293b;
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+/* Detalle del Checklist */
+.checklist-urgente-wrapper {
+  background: #ffffff;
+  border: 1px solid #fed7aa;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.checklist-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.checklist-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #9a3412;
+}
+
+.checklist-count-tag {
+  background: #ffedd5;
+  color: #c2410c;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 12px;
+  border: 1px solid #fdba74;
+}
+
+.checklist-table-responsive {
+  overflow-x: auto;
+}
+
+.checklist-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.checklist-table th {
+  text-align: left;
+  padding: 10px 12px;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  border-bottom: 2px solid #fdba74;
+}
+
+.checklist-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #fed7aa;
+  vertical-align: middle;
+}
+
+.checklist-obs-cell {
+  color: #334155;
+  font-size: 0.88rem;
+}
+
+.badge-severidad {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+
+.badge-severidad-critico {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #f87171;
+}
+
+.badge-severidad-falla {
+  background: #ffedd5;
+  color: #9a3412;
+  border: 1px solid #fb923c;
+}
+
+.badge-alerta-roja {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #f87171;
+  font-size: 0.75rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+.badge-alerta-naranja {
+  background: #ffedd5;
+  color: #9a3412;
+  border: 1px solid #fb923c;
+  font-size: 0.75rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+/* Acciones y Acuse de Recibo Legal */
+.alerta-acciones-container {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.btn-descargar-remito {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+.btn-remito-rojo {
+  background: #be123c;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(190, 18, 60, 0.3);
+}
+
+.btn-remito-rojo:hover:not(:disabled) {
+  background: #9f1239;
+  transform: translateY(-1px);
+}
+
+.btn-remito-naranja {
+  background: #ea580c;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(234, 88, 12, 0.3);
+}
+
+.btn-remito-naranja:hover:not(:disabled) {
+  background: #c2410c;
+  transform: translateY(-1px);
+}
+
+.btn-descargar-remito:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.acuse-recibo-legal-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  color: #166534;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 0.88rem;
+}
+
+.acuse-recibo-icono {
+  font-size: 1.2rem;
+}
+
+.acuse-meta-texto {
+  font-size: 0.8rem;
+  color: #15803d;
+}
+
+.alerta-notificacion-descarga {
+  background: #ecfdf5;
+  border-left: 4px solid #10b981;
+  color: #065f46;
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.btn-whatsapp-alerta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #25d366;
+  color: #ffffff;
+  padding: 10px 18px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+  box-shadow: 0 2px 6px rgba(37, 211, 102, 0.3);
+}
+
+.btn-whatsapp-alerta:hover:not(:disabled) {
+  background: #1eb857;
+  transform: translateY(-1px);
+}
+
+.btn-whatsapp-alerta:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.whatsapp-status-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  color: #15803d;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.whatsapp-error-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #b91c1c;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.alerta-notificacion-error {
+  background: #fef2f2;
+  border-left: 4px solid #ef4444;
+  color: #991b1b;
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.wa-icon {
+  font-weight: bold;
+  color: #16a34a;
+}
+
+/* Asignación de Roles de Trabajo */
+.roles-item-row {
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  font: inherit;
+  text-align: left;
+}
+
+.roles-item-row .consorcio-item-info {
+  width: 100%;
+}
+
+.roles-item-row .badge {
+  white-space: nowrap;
+}
+
+.roles-layout {
+  grid-template-columns: 280px minmax(0, 1fr);
+}
+
+.roles-layout .fieldset-section,
+.roles-layout .form-field {
+  min-width: 0;
+}
+
+.roles-layout .form-grid-3 {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+
+@media (max-width: 800px) {
+  .roles-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.roles-item-row:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.roles-item-terna {
+  font-size: 0.8rem;
+  color: var(--text);
+}
+
+.roles-campos {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+/* ── HU-06 RF-01: notificación emergente de falla crítica (Secretaría) ── */
+/* Abajo a la derecha y con alto acotado, para no tapar las pestañas ni las acciones del encabezado (HU-20 RF-04). */
+.falla-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 900;
+  width: min(420px, calc(100vw - 32px));
+  max-height: min(45vh, 420px);
+  overflow-y: auto;
+  background: var(--card);
+  border: 2px solid var(--danger);
+  border-left-width: 8px;
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+  padding: 16px;
+  animation: falla-toast-entrada 0.25s ease-out;
+}
+
+.falla-toast-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.falla-toast-header h3 {
+  margin: 0;
+  color: var(--danger);
+  font-size: 1.05rem;
+}
+
+.falla-toast-contador {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.falla-toast-maquina {
+  margin: 10px 0 6px;
+  font-weight: 600;
+}
+
+.falla-toast-fallas {
+  margin: 0 0 8px;
+  padding-left: 20px;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.falla-toast-meta {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* «Ver informe técnico» y «Entendido» quedan a la vista aunque la lista de fallas tenga que desplazarse. */
+.falla-toast-acciones {
+  position: sticky;
+  bottom: -16px;
+  margin: 0 -16px -16px;
+  padding: 8px 16px 16px;
+  background: var(--card);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+  text-decoration: none;
+}
+
+.btn-danger:hover {
+  background: #991b1b;
+}
+
+/* Con el cartel abierto queda lugar al final de la página para subir por encima de él lo que haya abajo. */
+.neo-main.page:has(.falla-toast) {
+  padding-bottom: calc(min(45vh, 420px) + 32px);
+}
+
+/* HU-20 RF-07: el aviso minimizado, un círculo abajo a la derecha. */
+.falla-circulo {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 900;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-size: 1.6rem;
+  line-height: 1;
+  background: var(--card);
+  border: 2px solid var(--danger);
+  border-radius: 50%;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+
+.falla-circulo-cantidad {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 22px;
+  padding: 3px 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--danger);
+  border-radius: 11px;
+}
+
+.neo-main.page:has(.falla-circulo) {
+  padding-bottom: 88px;
+}
+
+/* El chat llega hasta el borde de la ventana: con el círculo termina antes, para no quedar debajo de él (en el celular ya lo resuelve el margen de abajo). */
+@media (min-width: 841px) {
+  .neo-main.page:has(.falla-circulo) .chat-contenedor {
+    height: calc(100vh - 160px);
+    min-height: 400px;
+  }
+}
+
+.falla-toast-pregunta {
+  width: 100%;
+  margin: 0;
+  font-weight: 600;
+}
+
+.falla-toast-error {
+  margin: 0 0 8px;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+@keyframes falla-toast-entrada {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .falla-toast { animation: none; }
+}
+
+/* ── HU-12 RF-02 (FIX): Contraste de contenedores y textos en Modo Oscuro ── */
+:root,
+[data-theme='dark'] {
+  --surface-sunken: #101217;
+}
+
+[data-theme='light'] {
+  --surface-sunken: #f8fafc;
+}
+
+[data-theme='dark'] .audit-grid {
+  background: var(--card-subtle, #101217);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  color: var(--text, #f4f5f6);
+}
+
+[data-theme='dark'] .audit-grid strong {
+  color: var(--muted, #8a8f98);
+}
+
+[data-theme='dark'] .cartel-bloqueo-tercera-visita {
+  background: var(--danger-bg, rgba(239, 68, 68, 0.13)) !important;
+  border-color: var(--danger-border, rgba(248, 113, 113, 0.35)) !important;
+  color: var(--text, #f4f5f6) !important;
+}
+
+[data-theme='dark'] [data-testid='badge-recargo-45-habilitado'] {
+  background: var(--danger-bg, rgba(239, 68, 68, 0.16)) !important;
+  color: var(--danger, #f87171) !important;
+  border-color: var(--danger-border, rgba(248, 113, 113, 0.4)) !important;
+}
+
+[data-theme='dark'] .ficha-table [style*='220, 38, 38'],
+[data-theme='dark'] .ficha-table [style*='185, 28, 28'] {
+  color: #fca5a5 !important;
+}
+
+[data-theme='dark'] [data-testid='total-liquidacion-consorcio'] {
+  color: var(--text, #f4f5f6) !important;
+}
+
+[data-theme='dark'] [data-testid='total-liquidacion-consorcio'][style*='185, 28, 28'] {
+  color: #fca5a5 !important;
+}
+
+[data-theme='dark'] .solo-lectura-pill,
+[data-theme='dark'] .badge-modo-consulta {
+  background: var(--card-subtle, #101217);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  color: var(--muted, #8a8f98);
+}
+
+[data-theme='dark'] .consorcio-item-dir,
+[data-theme='dark'] .bloqueo-hint,
+[data-theme='dark'] .maquina-meta,
+[data-theme='dark'] .modal-subtitle,
+[data-theme='dark'] .photo-placeholder {
+  color: var(--muted, #8a8f98);
+}
+
+
+/* ── HU-17 RF-04+: Checklist por Solapas (Mobile-First >= 360px sin scroll horizontal ni zoom) ── */
+.portal-inspeccion {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.inspeccion-context-bar {
+  padding: 12px;
+}
+
+.inspeccion-context-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.inspeccion-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.inspeccion-field select {
+  width: 100%;
+  min-height: 44px;
+  font-size: 16px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+}
+
+.checklist-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.checklist-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.checklist-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  max-width: 100%;
+}
+
+.checklist-tab.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--card));
+}
+
+.checklist-tab.completa {
+  border-color: var(--success);
+}
+
+.solapa-tilde {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--success);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.checklist-tab-conteo {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.checklist-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  min-width: 0;
+}
+
+.checklist-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.checklist-panel-title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.checklist-version {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.checklist-badge-completa {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.checklist-subgrupos {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.checklist-subgrupo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.checklist-subgrupo-title {
+  margin: 0;
+  font-size: 0.92rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.checklist-shared-pill {
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+.checklist-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.checklist-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.checklist-item-label {
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.checklist-opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.checklist-opcion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 1 1 140px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-sunken, var(--card));
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.25;
+  text-align: left;
+  white-space: normal;
+  word-break: break-word;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.checklist-opcion.selected.tono-ok {
+  border-color: var(--success);
+  background: var(--success-bg);
+  color: var(--success);
+  font-weight: 600;
+}
+
+.checklist-opcion.selected.tono-falla {
+  border-color: var(--warning);
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-weight: 600;
+}
+
+.checklist-opcion.selected.tono-critica {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.checklist-opcion-flag {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(185, 28, 28, 0.14);
+  color: var(--danger);
+  flex-shrink: 0;
+}
+
+.checklist-observaciones-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.checklist-obs-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.checklist-obs-textarea {
+  width: 100%;
+  min-height: 84px;
+  padding: 10px 12px;
+  font-size: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-sunken, var(--card));
+  color: var(--text);
+  resize: vertical;
+}
+
+@media (max-width: 480px) {
+  .page.neo-main {
+    padding: 12px 10px 80px;
+  }
+
+  .inspeccion-context-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .checklist-tab {
+    flex: 1 1 calc(50% - 6px);
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+
+  .checklist-opcion {
+    flex: 1 1 100%;
+  }
+}
+
+
+/* ── HU-17 RF-05: Adjuntar Foto de Anomalía <= 500 KB ── */
+.checklist-badge-falta-foto {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.checklist-foto-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px dashed var(--border-focus);
+  background: var(--card);
+}
+
+.checklist-foto-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.sr-only-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.checklist-foto-aviso {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.checklist-foto-opcional {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.checklist-foto-preview {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.checklist-foto-preview img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.checklist-foto-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.8rem;
+}
+
+/* ── HU-17 RF-11: fotos obligatorias del equipo (frente de cabina y cables) ── */
+.checklist-fotos-obligatorias {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.checklist-fotos-obligatorias h3,
+.checklist-fotos-obligatorias p {
+  margin: 0;
+}
+
+.checklist-fotos-obligatorias-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.checklist-foto-lista {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--success);
+}
+
+/* ── HU-17 RF-06: Fallas por Piso en Accesos ── */
+.checklist-fallas-piso-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.checklist-fallas-piso-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.checklist-fallas-piso-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.checklist-fallas-piso-sub {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.checklist-fallas-piso-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px dashed var(--border-focus);
+  background: var(--card);
+}
+
+.checklist-fallas-piso-grid {
+  display: grid;
+  grid-template-columns: minmax(120px, 160px) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.checklist-fallas-piso-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.checklist-fallas-piso-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checklist-falla-piso-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+
+.checklist-falla-piso-item.es-critica {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.checklist-falla-piso-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.checklist-falla-piso-tags {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.falla-piso-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.falla-grupo-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.checklist-falla-piso-comp {
+  font-size: 0.88rem;
+}
+
+.checklist-falla-piso-det {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.checklist-falla-piso-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .checklist-fallas-piso-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── HU-17 RF-07: Selector de equipos por estación y sala compartida ── */
+.checklist-equipos-estacion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checklist-equipos-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.checklist-equipo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.checklist-equipo-pill.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.checklist-sala-tag {
+  font-style: normal;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.checklist-sala-aviso {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.checklist-estacion-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 640px) {
+  .checklist-equipo-pill {
+    flex: 1 1 calc(50% - 4px);
+    justify-content: flex-start;
+  }
+
+  .checklist-estacion-nav .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* ── HU-17 RNF-01: Persistencia offline IndexedDB + PWA ── */
+.inspeccion-offline-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.checklist-idb-pill,
+.checklist-restored-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.checklist-idb-pill.online {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.checklist-idb-pill.offline {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.checklist-restored-pill {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.checklist-cola-pill {
+  background: #fff3e0;
+  color: #b45309;
+  border: 1px solid #f59e0b;
+}
+
+.checklist-critico-banner {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #dc2626;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* HU-01 RF-06: la ficha del edificio y el alta de consorcio entran en un celular de 360 px, sin desplazar la página hacia los costados.
+   Las tablas anchas (máquinas, facturación) se desplazan dentro de su propia caja (.table-responsive). */
+.secretaria-layout > *,
+.consorcios-list-card,
+.ficha-tecnica-wrapper,
+.consorcio-form-card {
+  min-width: 0;
+}
+.nav-tabs {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.nav-tabs > .tab-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .consorcio-form-card,
+  .ficha-tecnica-wrapper,
+  .consorcios-list-card {
+    padding: 14px;
+  }
+  .ficha-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ficha-header > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+/* Las filas de máquinas (alta y edición de la ficha) se acomodan en celular. Un fieldset, por defecto, no se achica por debajo de su contenido. */
+.fieldset-section {
+  min-width: 0;
+}
+.ficha-maquina-edit .field-input,
+.maquina-grid-row .field-input {
+  min-width: 0;
+  width: 100%;
+}
+.maquina-grid-row > * {
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .fieldset-section {
+    padding: 12px;
+  }
+  .maquina-grid-row {
+    flex-wrap: wrap;
+  }
+  .maquina-grid-row .field-wide {
+    flex: 1 1 100%;
+  }
+  .ficha-maquina-edit {
+    grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1fr) !important;
+  }
+}
+/* Las grillas de formulario no se estiran por el ancho mínimo de un campo (en escritorio, la edición de la ficha se salía 75 px). */
+.form-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.form-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.form-field > .field-input {
+  min-width: 0;
+  width: 100%;
+}
+@media (max-width: 640px) {
+  .form-grid-2,
+  .form-grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* HU-10 RF-09: la foto de la cabina trabada en el visor del backoffice, pedida con la sesión. */
+.visor-foto {
+  max-width: 100%;
+  border-radius: 6px;
+}

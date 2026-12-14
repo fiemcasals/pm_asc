@@ -1,0 +1,768 @@
+/* Estilos del Chat Operativo (Estilo WhatsApp / Linear NEO) */
+
+.chat-contenedor {
+  display: flex;
+  height: calc(100vh - 120px);
+  min-height: 550px;
+  background: var(--bg-surface, #1e222b);
+  border: 1px solid var(--border-subtle, #2e3440);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* Columna Izquierda: Lista de Canales y Contactos */
+.chat-canales-panel {
+  width: 320px;
+  min-width: 280px;
+  border-right: 1px solid var(--border-subtle, #2e3440);
+  background: var(--bg-sidebar, #181b22);
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-canales-header {
+  padding: 16px;
+  border-bottom: 1px solid var(--border-subtle, #2e3440);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chat-canales-titulo {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-main, #eceff4);
+  margin: 0;
+}
+
+.chat-canales-lista {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chat-canal-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+  width: 100%;
+}
+
+.chat-canal-card:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.chat-canal-card.activo {
+  background: rgba(94, 129, 172, 0.15);
+  border-color: rgba(94, 129, 172, 0.4);
+}
+
+.chat-canal-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #2e3440;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 0.95rem;
+  color: #88c0d0;
+  flex-shrink: 0;
+}
+
+.chat-canal-avatar.global {
+  background: #4c566a;
+  color: #eceff4;
+}
+
+.chat-canal-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-canal-nombre-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.chat-canal-nombre {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--text-main, #eceff4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-canal-hora {
+  font-size: 0.75rem;
+  color: var(--text-muted, #94a3b8);
+  flex-shrink: 0;
+}
+
+.chat-canal-subtexto {
+  font-size: 0.82rem;
+  color: var(--text-muted, #94a3b8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.chat-badge-rol {
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 500;
+  background: #3b4252;
+  color: #d8dee9;
+}
+
+.chat-badge-rol.firmante {
+  background: #434c5e;
+  color: #a3be8c;
+}
+
+.chat-badge-rol.rt_calle {
+  background: #434c5e;
+  color: #88c0d0;
+}
+
+.chat-badge-rol.secretaria {
+  background: #434c5e;
+  color: #ebcb8b;
+}
+
+/* Columna Derecha: Ventana de Conversación */
+.chat-conversacion-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface, #1e222b);
+}
+
+.chat-header {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border-subtle, #2e3440);
+  background: var(--bg-sidebar, #181b22);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chat-header-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-header-titulo {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-main, #eceff4);
+  margin: 0;
+}
+
+.chat-header-estado {
+  font-size: 0.8rem;
+  color: #a3be8c;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chat-header-estado::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a3be8c;
+}
+
+/* HU-19 RF-06: la cabecera muestra el estado real de la conexión */
+.chat-header-estado.sin_conexion {
+  color: #ebcb8b;
+}
+
+.chat-header-estado.sin_conexion::before {
+  background: #bf616a;
+}
+
+.chat-header-estado.conectando {
+  color: rgba(236, 239, 244, 0.6);
+}
+
+.chat-header-estado.conectando::before {
+  background: rgba(236, 239, 244, 0.4);
+}
+
+/* HU-19 RF-06: el aviso de un mensaje que no se envió, debajo de la caja de texto */
+.chat-aviso-envio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(191, 97, 106, 0.15);
+  border: 1px solid #bf616a;
+  color: #f2c4c8;
+  font-size: 0.82rem;
+}
+
+/* Mensajes */
+.chat-mensajes-area {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+.chat-globo-fila {
+  display: flex;
+  width: 100%;
+}
+
+.chat-globo-fila.propio {
+  justify-content: flex-end;
+}
+
+.chat-globo-fila.otro {
+  justify-content: flex-start;
+}
+
+.chat-globo {
+  max-width: 75%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  position: relative;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  word-break: break-word;
+}
+
+.chat-globo.propio {
+  background: #3b506d;
+  color: #eceff4;
+  border-bottom-right-radius: 2px;
+}
+
+.chat-globo.otro {
+  background: #2b303c;
+  color: #eceff4;
+  border: 1px solid var(--border-subtle, #383f4d);
+  border-bottom-left-radius: 2px;
+}
+
+.chat-globo-emisor {
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #88c0d0;
+}
+
+.chat-globo.propio .chat-globo-emisor {
+  color: #81a1c1;
+}
+
+.chat-globo-tag-edificio {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  color: #ebcb8b;
+  margin-bottom: 6px;
+}
+
+.chat-globo-contenido {
+  font-size: 0.92rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+
+.chat-globo-contenido a {
+  color: #88c0d0;
+  text-decoration: underline;
+  word-break: break-all;
+}
+
+.chat-globo-contenido a:hover {
+  color: #b48ead;
+}
+
+.chat-globo-foto {
+  margin-top: 8px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.chat-globo-foto img {
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+  display: block;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: transform 0.2s;
+}
+
+.chat-globo-foto img:hover {
+  transform: scale(1.02);
+}
+
+/* HU-19 RF-05: la foto se pide aparte del hilo; mientras llega, o si no llegó */
+.chat-foto-cargando,
+.chat-foto-reintentar {
+  display: block;
+  width: 100%;
+  padding: 18px 10px;
+  border-radius: 6px;
+  background: rgba(46, 52, 64, 0.6);
+  color: rgba(236, 239, 244, 0.75);
+  font-size: 0.8rem;
+  text-align: center;
+  border: 1px dashed rgba(236, 239, 244, 0.25);
+}
+
+.chat-foto-reintentar {
+  cursor: pointer;
+  color: #ebcb8b;
+}
+
+.chat-error-foto {
+  background: rgba(191, 97, 106, 0.15);
+  border: 1px solid #bf616a;
+  color: #f2c4c8;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+}
+
+.chat-globo-meta {
+  display: flex;
+  justify-content: flex-end;
+  font-size: 0.7rem;
+  color: rgba(236, 239, 244, 0.6);
+  margin-top: 4px;
+}
+
+/* Barra Inferior de Entrada */
+.chat-input-seccion {
+  padding: 12px 16px;
+  background: var(--bg-sidebar, #181b22);
+  border-top: 1px solid var(--border-subtle, #2e3440);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chat-input-context-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.chat-select-consorcio {
+  background: #252a34;
+  border: 1px solid #3b4252;
+  color: #d8dee9;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  max-width: 250px;
+}
+
+.chat-preview-adjunto {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #2e3440;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  color: #a3be8c;
+  width: fit-content;
+}
+
+.chat-preview-adjunto button {
+  background: none;
+  border: none;
+  color: #bf616a;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.chat-input-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-btn-clip {
+  background: #2e3440;
+  border: 1px solid #3b4252;
+  color: #d8dee9;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s;
+  flex-shrink: 0;
+}
+
+.chat-btn-clip:hover {
+  background: #3b4252;
+}
+
+.chat-text-input {
+  flex: 1;
+  background: #252a34;
+  border: 1px solid #3b4252;
+  color: #eceff4;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.chat-text-input:focus {
+  border-color: #5e81ac;
+}
+
+.chat-btn-enviar {
+  background: #5e81ac;
+  border: none;
+  color: #eceff4;
+  padding: 0 16px;
+  height: 38px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.15s;
+  flex-shrink: 0;
+}
+
+.chat-btn-enviar:hover:not(:disabled) {
+  background: #81a1c1;
+}
+
+.chat-btn-enviar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chat-empty-mensajes {
+  margin: auto;
+  text-align: center;
+  color: var(--text-muted, #94a3b8);
+  font-size: 0.95rem;
+}
+
+/* Modal de Zoom de Imagen */
+.chat-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 20px;
+}
+
+.chat-modal-content {
+  position: relative;
+  max-width: 90vw;
+  max-height: 90vh;
+}
+
+.chat-modal-content img {
+  max-width: 100%;
+  max-height: 85vh;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.chat-modal-cerrar {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  background: #bf616a;
+  color: white;
+  border: none;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.chat-modal-cerrar:focus-visible,
+.chat-globo-foto img:focus-visible {
+  outline: 3px solid #88c0d0;
+  outline-offset: 2px;
+}
+
+/* HU-19 RF-02: el hilo con su aviso de mensajes nuevos y el botón de mensajes anteriores */
+.chat-hilo-contenedor {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-hilo-contenedor .chat-mensajes-area {
+  min-height: 0;
+}
+
+.chat-btn-anteriores {
+  align-self: center;
+  flex-shrink: 0;
+}
+
+.chat-aviso-nuevos {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent, #5e81ac);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+.chat-aviso-nuevos-cuenta {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  text-align: center;
+}
+
+/* HU-19 RF-09: lo que cada conversación tiene sin leer */
+.chat-canal-nombre.no-leido {
+  font-weight: 800;
+  color: #fff;
+}
+
+.chat-canal-card.con-no-leidos .chat-canal-subtexto {
+  color: var(--text-main, #eceff4);
+}
+
+.chat-contador {
+  flex-shrink: 0;
+  min-width: 22px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent, #5e81ac);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* HU-19 RF-10: el estado de los avisos del navegador y el botón para activarlos */
+.chat-avisos {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-subtle, #2e3440);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.chat-avisos-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chat-avisos-estado {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-main, #eceff4);
+}
+
+.chat-avisos[data-estado='activados'] .chat-avisos-estado {
+  color: #a3be8c;
+}
+
+.chat-avisos[data-estado='bloqueados'] .chat-avisos-estado {
+  color: #ebcb8b;
+}
+
+.chat-avisos-ayuda {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--text-muted, #94a3b8);
+}
+
+/* HU-19 RF-08: el día de los mensajes («Hoy», «Ayer» o la fecha) */
+.chat-separador-dia {
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.chat-separador-dia span {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-muted, #94a3b8);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* HU-19 RF-13: la empresa conservadora (ECA) se distingue del equipo interno: insignia y avatar propios, y su rótulo lleva el nombre de la empresa */
+.chat-badge-rol.eca {
+  background: #4a3a34;
+  color: #d08770;
+}
+
+.chat-canal-avatar.eca {
+  background: #4a3a34;
+  color: #d08770;
+}
+
+/* HU-19 RF-13: sin conversación abierta (la ECA no tiene grupo general que abrir por defecto) */
+.chat-sin-seleccion {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  color: var(--text-muted, #94a3b8);
+}
+
+/* con «.chat-header» delante: la clase genérica de los botones (.btn) también fija display y, sin esto, el botón se vería en pantallas anchas */
+.chat-header .chat-btn-volver {
+  display: none;
+  flex-shrink: 0;
+}
+
+/* HU-19 RF-13: en un celular la lista y la conversación se ven de a una (con 360 px no entran las dos). El ancho es el de ANCHO_MAXIMO_CELULAR_PX en movil.ts. */
+@media (max-width: 720px) {
+  .chat-canales-panel {
+    width: 100%;
+    min-width: 0;
+    border-right: 0;
+  }
+
+  .chat-conversacion-panel {
+    display: none;
+    min-width: 0;
+  }
+
+  .chat-contenedor.en-conversacion .chat-canales-panel {
+    display: none;
+  }
+
+  .chat-contenedor.en-conversacion .chat-conversacion-panel {
+    display: flex;
+    width: 100%;
+  }
+
+  /* la ECA sin conversación abierta ve la lista: el cartel de «elegí una conversación» solo estorba */
+  .chat-contenedor .chat-sin-seleccion {
+    display: none;
+  }
+
+  .chat-header .chat-btn-volver {
+    display: inline-flex;
+  }
+
+  /* arriba «← Conversaciones» y «Refrescar»; debajo, con todo el ancho, con quién se habla y el estado de la conexión */
+  .chat-header {
+    padding: 10px 12px;
+    gap: 6px 8px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .chat-header-info {
+    order: 3;
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .chat-header-titulo {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* la caja de texto, el clip y «Enviar» entran en 360 px: el texto se achica antes que los botones */
+  .chat-input-seccion {
+    padding: 10px;
+    min-width: 0;
+  }
+
+  .chat-input-context-row {
+    flex-wrap: wrap;
+  }
+
+  .chat-select-consorcio {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .chat-input-form {
+    gap: 6px;
+  }
+
+  .chat-text-input {
+    min-width: 0;
+    padding: 10px;
+  }
+
+  .chat-btn-enviar {
+    flex-shrink: 0;
+    padding: 0 12px;
+  }
+}

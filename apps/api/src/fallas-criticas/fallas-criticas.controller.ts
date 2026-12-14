@@ -4,6 +4,7 @@ import { UsuarioAutenticado } from '../auth/auth.types';
 import { Roles, UsuarioActual } from '../auth/roles.guard';
 import { obtenerFallasCriticasDefinidas } from '../checklist/checklist.config';
 import { APP_CONFIG, AppConfig } from '../config';
+import { fechaHora } from '../fechas/formato';
 import { FallasCriticasService } from './fallas-criticas.service';
 import {
   EventoFallaCritica,
@@ -123,6 +124,11 @@ function esc(texto: string): string {
     .replace(/'/g, '&#39;');
 }
 
+/** HU-20 RF-09: el día y la hora del informe como los muestra la tarjeta del aviso. Si el valor guardado no es una fecha, se muestra tal cual en vez de dejar el dato en blanco. */
+function fechaLegible(valor: string | undefined): string {
+  return fechaHora(valor) || (valor ?? '');
+}
+
 export function renderInforme(informe: InformeFalla): string {
   // Las fallas críticas, con su nombre legible y agrupadas por zona (Sala de Máquinas, Cabina, Accesos, Caja, Fosa).
   const zonas = new Map<string, string[]>();
@@ -163,11 +169,11 @@ export function renderInforme(informe: InformeFalla): string {
     <dt>Edificio</dt><dd>${esc(informe.edificio.direccion)} (${esc(informe.edificio.consorcio)})</dd>
     <dt>ECA</dt><dd>${esc(informe.eca)}</dd>
     <dt>Inspector</dt><dd>${esc(informe.inspector)}</dd>
-    <dt>Registrado</dt><dd>${esc(informe.registradoEn)}</dd>${
+    <dt>Registrado</dt><dd>${esc(fechaLegible(informe.registradoEn))}</dd>${
       informe.solucionadaPor
         ? `
     <dt>Solucionada por</dt><dd>${esc(informe.solucionadaPor)}</dd>
-    <dt>Solucionada el</dt><dd>${esc(informe.solucionadaEn ?? '')}</dd>`
+    <dt>Solucionada el</dt><dd>${esc(fechaLegible(informe.solucionadaEn))}</dd>`
         : ''
     }
   </dl>

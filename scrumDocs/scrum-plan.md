@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-14T14:28:35.401Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-14T14:59:23.386Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -80,7 +80,7 @@ Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indi
 | 72 | RF-01 | API de Máquinas Asignadas y Autorización de Firma AGC | HU-08 | — | — | tested ✓ | gonza | RF-01 | — |
 | 73 | RNF-02 | Acceso de RT y Firmante a edificios de varias ECA | HU-15 | — | — | tested ✓ | gonza | RNF-01, RF-01 | — |
 | 74 | RF-17 | [FIX] Retirar el envío por WhatsApp de la API | HU-11 | — | — | Bloqueada | germanG | RF-16, RF-20 | — |
-| 75 | RF-07 | Convertir el aviso de falla crítica en un círculo al apretar «Entendido» y mantenerlo hasta marcar la falla como solucionada | HU-20 | — | — | Haciendo | germanG | RF-04 | — |
+| 75 | RF-07 | Convertir el aviso de falla crítica en un círculo al apretar «Entendido» y mantenerlo hasta marcar la falla como solucionada | HU-20 | — | — | Hecho | germanG | RF-04 | — |
 | 76 | RF-06 | Registrar aviso en Secretaría > Avisos a la ECA cuando un RT reporta un equipo Fuera de Servicio o en Reparación Urgente | HU-20 | — | — | tested ✓ | gonza | RF-05 | — |
 | 77 | RF-03 | Evitar que un guardado pise una asignación más nueva | HU-02 | — | — | tested ✓ | germanG | RF-02 | — |
 | 78 | RNF-01 | Leer todas las ternas en una sola consulta | HU-02 | — | — | tested ✓ | germanG | RF-02 | — |

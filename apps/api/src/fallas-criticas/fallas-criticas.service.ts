@@ -7,6 +7,7 @@ import { FirmanteService } from '../firmante/firmante.service';
 import {
   EventoAperturaFalla,
   EventoFallaCritica,
+  EventoSolucionFalla,
   FallaCritica,
   FallaCriticaDetalle,
   InformeFalla,
@@ -52,6 +53,9 @@ function esVisiblePara(firmanteDelEdificio: string, usuario: { usuario: string; 
   return usuario.rol !== 'firmante' || firmanteDelEdificio.toLowerCase() === usuario.usuario.toLowerCase();
 }
 
+const yaEntendio = (informe: InformeFalla, usuario: string): boolean =>
+  (informe.entendidaPor ?? []).some((u) => u.toLowerCase() === usuario.toLowerCase());
+
 /**
  * Recibe los informes que carga el RT de calle y, si traen una falla crítica (cables
  * desgastados o limitador de velocidad anulado), emite un evento en tiempo real para el panel
@@ -67,6 +71,7 @@ export class FallasCriticasService {
   private readonly informesPorClientId = new Map<string, InformeFalla>();
   private readonly eventos = new Subject<EventoFallaCritica>();
   private readonly aperturas = new Subject<EventoAperturaFalla>();
+  private readonly soluciones = new Subject<EventoSolucionFalla>();
 
   private readonly logger = new Logger(FallasCriticasService.name);
   /** Escrituras al repositorio en orden: una versión vieja de un informe nunca pisa a una nueva. */
@@ -137,6 +142,16 @@ export class FallasCriticasService {
     );
   }
 
+  /** Las fallas que se van marcando como solucionadas, entre las que ese usuario puede ver (HU-20 RF-07). */
+  solucionesPara(usuario: { usuario: string; rol: string }): Observable<EventoSolucionFalla> {
+    return this.soluciones.pipe(
+      filter((solucion) => {
+        const informe = this.informes.get(solucion.informeId);
+        return informe !== undefined && esVisiblePara(informe.firmanteUsername, usuario);
+      }),
+    );
+  }
+
   /**
    * Lista eventos críticos ya emitidos (en orden cronológico) para Secretaría y Firmante al abrir su panel. Un Firmante sólo ve las
    * alertas de los edificios que tiene asignados (HU-06 RF-04); la Secretaría y el Administrador ven todas.
@@ -144,9 +159,10 @@ export class FallasCriticasService {
   listarEventosCriticos(para?: { usuario: string; rol: string }): EventoFallaCritica[] {
     const lista: EventoFallaCritica[] = [];
     for (const informe of this.informes.values()) {
-      if (informe.fallasCriticas.length === 0) continue;
+      if (informe.fallasCriticas.length === 0 || informe.solucionadaPor) continue;
       if (para && !esVisiblePara(informe.firmanteUsername, para)) continue;
-      lista.push(aEventoFalla(informe));
+      const entendida = para !== undefined && yaEntendio(informe, para.usuario);
+      lista.push({ ...aEventoFalla(informe), ...(entendida ? { entendida } : {}) });
     }
     return lista;
   }
@@ -156,17 +172,48 @@ export class FallasCriticasService {
    * Idempotente: una segunda apertura no cambia nada y devuelve la primera. Un Firmante sólo abre las de sus edificios.
    */
   abrir(id: string, usuario: { usuario: string; rol: string }): { abiertaPor: string; abiertaEn: string; primera: boolean } {
-    const informe = this.informes.get(id);
-    if (!informe || informe.fallasCriticas.length === 0) throw new NotFoundException(`No existe la alerta ${id}`);
-    if (!esVisiblePara(informe.firmanteUsername, usuario)) {
-      throw new ForbiddenException('Esta alerta es de un edificio que no tenés asignado.');
-    }
+    const informe = this.alertaDe(id, usuario);
     if (informe.abiertaPor) return { abiertaPor: informe.abiertaPor, abiertaEn: informe.abiertaEn!, primera: false };
     informe.abiertaPor = usuario.usuario;
     informe.abiertaEn = new Date().toISOString();
     this.guardar(informe);
     this.aperturas.next({ tipo: 'falla-abierta', informeId: id, abiertaPor: informe.abiertaPor, abiertaEn: informe.abiertaEn });
     return { abiertaPor: informe.abiertaPor, abiertaEn: informe.abiertaEn, primera: true };
+  }
+
+  /** El informe de una alerta que ese usuario puede ver: 404 si no existe, 403 si es de un edificio que no tiene asignado. */
+  private alertaDe(id: string, usuario: { usuario: string; rol: string }): InformeFalla {
+    const informe = this.informes.get(id);
+    if (!informe || informe.fallasCriticas.length === 0) throw new NotFoundException(`No existe la alerta ${id}`);
+    if (!esVisiblePara(informe.firmanteUsername, usuario)) {
+      throw new ForbiddenException('Esta alerta es de un edificio que no tenés asignado.');
+    }
+    return informe;
+  }
+
+  /** HU-20 RF-07: el usuario apretó «Entendido»; desde ahora, a él el aviso se le muestra minimizado, en cualquier dispositivo. */
+  entender(id: string, usuario: { usuario: string; rol: string }): { entendida: true } {
+    const informe = this.alertaDe(id, usuario);
+    if (!yaEntendio(informe, usuario.usuario)) {
+      informe.entendidaPor = [...(informe.entendidaPor ?? []), usuario.usuario];
+      this.guardar(informe);
+    }
+    return { entendida: true };
+  }
+
+  /**
+   * HU-20 RF-07: la falla se da por solucionada. Queda quién y cuándo, el aviso deja de mostrarse y se avisa por el canal.
+   * Idempotente: una segunda vez no cambia nada y devuelve la primera. El rol lo controla el controlador.
+   */
+  solucionar(id: string, usuario: { usuario: string; rol: string }): { solucionadaPor: string; solucionadaEn: string; primera: boolean } {
+    const informe = this.alertaDe(id, usuario);
+    if (informe.solucionadaPor) return { solucionadaPor: informe.solucionadaPor, solucionadaEn: informe.solucionadaEn!, primera: false };
+    informe.solucionadaPor = usuario.usuario;
+    informe.solucionadaEn = new Date().toISOString();
+    this.guardar(informe);
+    const { solucionadaPor, solucionadaEn } = informe;
+    this.soluciones.next({ tipo: 'falla-solucionada', informeId: id, solucionadaPor, solucionadaEn });
+    return { solucionadaPor, solucionadaEn, primera: true };
   }
 
   /**

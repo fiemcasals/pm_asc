@@ -44,6 +44,8 @@ curl -s -X POST $BASE/fallas-criticas/informes -H "Authorization: Bearer $(token
 
 El informe queda guardado en la base: es un dato de prueba del entorno de desarrollo.
 
+> Desde [RF-07](RF-07-aviso-hasta-solucionar.md), si la cuenta ya apretó `Entendido` para esa falla, en vez del cartel se ve un círculo 🚨: tocalo para volver a abrirlo.
+
 **Paso 4.** Ingresá con la cuenta de Secretaría. El cartel `🚨 Falla crítica reportada` aparece **abajo a la derecha**.
 
 ![Paso 4](imagenes/RF-04-paso-4.png)

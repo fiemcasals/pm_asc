@@ -54,6 +54,19 @@ export interface InformeFalla {
   /** Quién abrió la alerta primero y cuándo (HU-06 RF-04); null mientras nadie la abrió. */
   abiertaPor: string | null;
   abiertaEn: string | null;
+  /** Quiénes apretaron «Entendido» (HU-20 RF-07): a ellos el aviso se les muestra minimizado. */
+  entendidaPor?: string[];
+  /** Quién marcó la falla como solucionada y cuándo (HU-20 RF-07); ausente mientras sigue sin solucionar. */
+  solucionadaPor?: string;
+  solucionadaEn?: string;
+}
+
+/** Lo que se avisa por el canal cuando una falla se marca como solucionada: el aviso desaparece de todas las pantallas. */
+export interface EventoSolucionFalla {
+  tipo: 'falla-solucionada';
+  informeId: string;
+  solucionadaPor: string;
+  solucionadaEn: string;
 }
 
 /** Lo que se avisa por el canal cuando alguien abre una alerta: detiene la alarma en todas las pantallas. */
@@ -83,6 +96,8 @@ export interface EventoFallaCritica {
   firmanteUsername: string;
   abiertaPor: string | null;
   abiertaEn: string | null;
+  /** Sólo en la lista, y sólo si quien la pide ya apretó «Entendido» (HU-20 RF-07). */
+  entendida?: boolean;
 }
 
 export interface RegistrarInformeResponse {

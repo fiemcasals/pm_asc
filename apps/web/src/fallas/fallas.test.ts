@@ -4,6 +4,12 @@ import {
   FuenteEventos,
   URL_EVENTOS_FALLAS,
   agruparFallasPorZona,
+  entenderAlerta,
+  fusionarPendientes,
+  parsearEventoSolucion,
+  quitarSolucionadas,
+  solucionarAlerta,
+  tarjetasPorMostrar,
   parsearEventoFalla,
   reproducirAvisoSonoro,
   suscribirFallasCriticas,
@@ -210,5 +216,73 @@ describe('aviso de apertura y abrirAlerta (HU-06 RF-04, criterio 3)', () => {
     expect(enviar).toHaveBeenCalledWith('/api/fallas-criticas/informes/INF-1/abrir', { method: 'POST' });
     expect(await abrirAlerta('INF-1', vi.fn().mockResolvedValue({ ok: false }))).toBe(false);
     expect(await abrirAlerta('INF-1', vi.fn().mockRejectedValue(new Error('sin red')))).toBe(false);
+  });
+});
+
+// HU-20 RF-07: tarjeta, círculo y falla solucionada.
+describe('tarjetasPorMostrar', () => {
+  const a = { ...EVENTO, informeId: 'A' };
+  const b = { ...EVENTO, informeId: 'B' };
+  const ids = (l: EventoFallaCritica[]) => l.map((e) => e.informeId);
+
+  it('una falla nueva va en la tarjeta; la entendida (acá o según la API) no', () => {
+    expect(ids(tarjetasPorMostrar([a, b], new Set(), new Set()))).toEqual(['A', 'B']);
+    expect(ids(tarjetasPorMostrar([a, b], new Set(['A']), new Set()))).toEqual(['B']);
+    expect(ids(tarjetasPorMostrar([{ ...a, entendida: true }, b], new Set(), new Set()))).toEqual(['B']);
+  });
+
+  it('con todas entendidas no hay tarjeta (queda el círculo); al reabrir vuelven, también las que la API marca como entendidas', () => {
+    const lista = [{ ...a, entendida: true }, b];
+    expect(tarjetasPorMostrar(lista, new Set(['B']), new Set())).toEqual([]);
+    expect(ids(tarjetasPorMostrar(lista, new Set(['B']), new Set(['A', 'B'])))).toEqual(['A', 'B']);
+  });
+});
+
+describe('fallas solucionadas', () => {
+  const a = { ...EVENTO, informeId: 'A' };
+  const b = { ...EVENTO, informeId: 'B' };
+
+  it('no se vuelve a agregar una que ya se solucionó', () => {
+    expect(fusionarPendientes([b], [a, b], new Set(['A'])).pendientes).toEqual([b]);
+  });
+
+  it('tras un corte saca las que ya no vienen, pero conserva la que llegó mientras se pedía la lista', () => {
+    expect(quitarSolucionadas([a, b], new Set(['A']), [])).toEqual([b]);
+    const actuales = [a, b];
+    expect(quitarSolucionadas(actuales, new Set(['A', 'B']), [a, b])).toBe(actuales);
+  });
+
+  it('lee el aviso de solución y descarta lo mal formado', () => {
+    const aviso = { tipo: 'falla-solucionada', informeId: 'A', solucionadaPor: 'secretaria', solucionadaEn: '2026-12-14T12:00:00.000Z' };
+    expect(parsearEventoSolucion(JSON.stringify(aviso))).toEqual(aviso);
+    expect(parsearEventoSolucion('{"tipo":"falla-abierta","informeId":"A"}')).toBeNull();
+    expect(parsearEventoSolucion('no es json')).toBeNull();
+  });
+
+  it('el canal entrega la solución a quien se suscribe', () => {
+    const oyentes = new Map<string, (e: { data: string }) => void>();
+    const recibidas: string[] = [];
+    const cerrar = suscribirFallasCriticas(
+      () => undefined,
+      () => ({ addEventListener: (tipo, fn) => void oyentes.set(tipo, fn), close: () => undefined }),
+      undefined,
+      undefined,
+      (s) => recibidas.push(s.informeId),
+    );
+    oyentes.get('falla-solucionada')!({ data: '{"tipo":"falla-solucionada","informeId":"A"}' });
+    cerrar();
+    expect(recibidas).toEqual(['A']);
+  });
+
+  it('abrir, «Entendido» y solucionar llaman a su ruta, y dicen si la API aceptó', async () => {
+    const enviar = vi.fn(async () => new Response('{}', { status: 200 }));
+    expect(await abrirAlerta('INF 1', enviar)).toBe(true);
+    expect(await entenderAlerta('INF 1', enviar)).toBe(true);
+    expect(await solucionarAlerta('INF 1', enviar)).toBe(true);
+    expect(enviar.mock.calls.map((c) => (c as unknown[])[0])).toEqual(
+      ['abrir', 'entendido', 'solucionar'].map((accion) => `/api/fallas-criticas/informes/INF%201/${accion}`),
+    );
+    expect(await solucionarAlerta('INF 1', async () => new Response('{}', { status: 403 }))).toBe(false);
+    expect(await solucionarAlerta('INF 1', async () => Promise.reject(new Error('sin red')))).toBe(false);
   });
 });

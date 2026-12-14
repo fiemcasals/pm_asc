@@ -5,7 +5,7 @@
 #
 # Requiere `npm run db:up`, la API levantada (npm run dev con DATABASE_APP_PASSWORD y AUTH_JWT_SECRET) y los datos de demostración:
 # bash docs/pruebas/hu-04-hu-04-semaforo-de-control-mens/RF-02-datos-demo.sh
-# Registra una falla crítica de demostración (queda en la memoria de la API hasta que se reinicia). Crea usuarios temporales (el Firmante
+# Registra una falla crítica de demostración y al terminar la marca como solucionada (HU-20 RF-07). Crea usuarios temporales (el Firmante
 # «gonza», dueño de las máquinas de demostración, otro Firmante, un RT y una ECA) y los borra al terminar; si ya existe un usuario «gonza»,
 # se detiene sin tocarlo. BASE_URL por defecto http://127.0.0.1:3050.
 #
@@ -41,7 +41,7 @@ abrir() { local n="$1" t="$2" auth=(); [ "$t" != "-" ] && auth=(-H "Authorizatio
 esperar() { local i; for i in $(seq 1 $(( ${3:-5} * 10 ))); do grep -qF -e "$2" "$1" 2>/dev/null && return 0; sleep 0.1; done; return 1; }
 estado() { esperar "$TMP/$1.h" "HTTP/" 5 >/dev/null; awk 'NR==1{print $2}' "$TMP/$1.h" | tr -d '\r'; }
 es_flujo() { grep -qi '^content-type: text/event-stream' "$TMP/$1.h" 2>/dev/null; }
-limpiar() { kill "${PIDS[@]}" 2>/dev/null; sql "delete from usuarios where usuario in ('gonza') or usuario like 'h07s-%'" >/dev/null; rm -rf "$TMP"; dp_limpiar; }
+limpiar() { kill "${PIDS[@]}" 2>/dev/null; [ -n "${ID:-}" ] && [ -n "${SEC:-}" ] && curl -s -o /dev/null -X POST -H "Authorization: Bearer $SEC" "$BASE_URL/api/fallas-criticas/informes/$ID/solucionar"; sql "delete from usuarios where usuario in ('gonza') or usuario like 'h07s-%'" >/dev/null; rm -rf "$TMP"; dp_limpiar; }
 . "$AQUI/../_comun/datos-propios.sh"
 trap limpiar EXIT
 

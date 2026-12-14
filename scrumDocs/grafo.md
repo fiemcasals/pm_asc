@@ -1,6 +1,6 @@
 # Grafo de Dependencias -- mant_asc
 
-_Generado automaticamente el 2026-12-14T23:27:27.764Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-14T23:42:30.764Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ```mermaid
 graph TD
@@ -115,6 +115,7 @@ graph TD
     REQ_1794493998996["RF-02: Pantalla de ingreso"]
     REQ_1794493999191["RNF-01: Consentimiento de ubicación y revocación de sesiones"]
     REQ_1795263644283["RF-03: Cargar en los datos de demo un Firmante y un usuario de ECA con sesión"]
+    REQ_1797291745950["RF-04: [FIX] Cerrar la sesión y volver al ingreso cuando la sesión vence con la app abierta"]
   end
   subgraph US_1794493998112["HU-15: HU-15: Aislamiento de datos entre ECA"]
     REQ_1794493999440["RNF-01: Row Level Security por ECA"]

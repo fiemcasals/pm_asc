@@ -1,6 +1,6 @@
 # Tareas -- mant_asc
 
-_Generado automaticamente el 2026-12-14T16:52:50.461Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-14T16:54:55.027Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -1595,6 +1595,19 @@ Surge del QA de HU-20 RF-07. El informe de falla crítica (el que abre «Ver inf
 2. En una falla solucionada, «Solucionada el» se muestra con ese mismo formato.
 3. Las dos horas son las de Buenos Aires aunque el servidor esté en otra zona horaria, y coinciden con las que muestra la tarjeta del aviso.
 4. Las fallas que ya estaban cargadas también se ven con este formato, y una falla sin solucionar sigue sin mostrar «Solucionada por» ni «Solucionada el».
+
+### RF-10: Señalar en «Avisos a la ECA» las fallas ya solucionadas y permitir cerrar su aviso sin enviarlo (Funcional)
+
+Surge del QA de HU-20 RF-07. Hoy, al marcar una falla como solucionada, su aviso en Secretaría > «Avisos a la ECA» sigue «Pendiente de revisión»: se puede aprobar y enviar sin saber que ya se arregló, y no hay forma de cerrarlo sin enviarlo. Decisión tomada (14/12/2026): el aviso se marca como solucionado y la Secretaría decide si lo envía igual o lo cierra sin enviar; nada se envía ni se descarta solo. Queda afuera cambiar el texto del mensaje, del correo y del PDF legal cuando se envía el aviso de una falla ya solucionada. Nota técnica: el estado nuevo necesita una migración, porque la base sólo admite los tres estados actuales.
+
+**Condiciones de aprobación**
+
+1. En «Avisos a la ECA», el aviso de una falla solucionada muestra «Falla solucionada por <usuario> el <día/mes/año hora:minutos>» (hora de Buenos Aires) al abrir la pestaña o tocar «Actualizar estados». Los de fallas sin solucionar no muestran nada de eso.
+2. Marcar una falla como solucionada no envía ni cierra su aviso: conserva su estado y, si no se envió, se puede seguir usando «Aprobar y enviar» o «Reintentar envío» como hoy.
+3. Un aviso no enviado de una falla solucionada tiene el botón «Cerrar sin enviar», que pide confirmación; al cancelar no cambia nada. No aparece en fallas sin solucionar ni en avisos ya enviados.
+4. Al confirmar, el aviso pasa a «Cerrado sin enviar», muestra quién lo cerró y cuándo, se ordena después de los pendientes y de los fallidos, y todo eso sigue igual después de reiniciar la API.
+5. Un aviso cerrado no ofrece enviar ni reintentar, la API rechaza aprobarlo, y ni la ECA ni el Firmante reciben mensaje ni correo por él. «Descargar PDF Legal» sigue disponible.
+6. Sólo Secretaría y Administrador pueden cerrar un aviso; los demás roles reciben 403.
 
 ## RO-01: RO-01: Setup del proyecto y entorno de desarrollo verificable
 

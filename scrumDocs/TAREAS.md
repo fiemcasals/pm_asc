@@ -1,6 +1,6 @@
 # Tareas -- mant_asc
 
-_Generado automaticamente el 2026-12-14T16:28:42.974Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-14T16:52:45.172Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -1584,6 +1584,17 @@ Fuera de alcance: el buscador de direcciones sigue encontrando sólo direcciones
 3. Los mapas siguen abriendo donde abren hoy (la Capital o los edificios a mostrar), sin arrancar alejados a toda la provincia.
 4. En el alta de un consorcio se puede fijar a mano el pin en un punto de la provincia fuera de la Capital, y el edificio aparece en ese lugar en los demás mapas.
 5. La descarga para usar sin señal pesa 60 MB o menos, y en modo avión se ven CABA y el conurbano con calles, y el resto de la provincia con rutas y localidades.
+
+### RF-09: Mostrar en formato de 24 horas y hora de Buenos Aires las fechas del informe de falla crítica (Funcional)
+
+Surge del QA de HU-20 RF-07. El informe de falla crítica (el que abre «Ver informe técnico») muestra «Registrado» y «Solucionada el» sin formatear, por ejemplo 2026-12-14T16:36:35.797Z: es un formato técnico y en hora UTC, tres horas adelantada respecto de Buenos Aires. La tarjeta del aviso y el resto de la web ya muestran 14/12/2026 13:36. El informe tiene que usar el mismo formato. Es un cambio de cómo se muestra: el dato guardado no cambia.
+
+**Condiciones de aprobación**
+
+1. En el informe de falla crítica, «Registrado» se muestra como día/mes/año hora:minutos (por ejemplo 14/12/2026 13:36), en 24 horas.
+2. En una falla solucionada, «Solucionada el» se muestra con ese mismo formato.
+3. Las dos horas son las de Buenos Aires aunque el servidor esté en otra zona horaria, y coinciden con las que muestra la tarjeta del aviso.
+4. Las fallas que ya estaban cargadas también se ven con este formato, y una falla sin solucionar sigue sin mostrar «Solucionada por» ni «Solucionada el».
 
 ## RO-01: RO-01: Setup del proyecto y entorno de desarrollo verificable
 

@@ -2,6 +2,8 @@
 
 Qué cambia, según lo que pidió el cliente: la Falla Crítica se avisa a la Secretaría **y al Firmante del edificio**, y la alarma sonora **sigue sonando hasta que alguien abra la alerta**.
 
+> **Cambio posterior ([HU-20 RF-07](../hu-20-observaciones-y-correcciones/RF-07-aviso-hasta-solucionar.md)):** `Entendido` ya no cierra el aviso, lo deja en un círculo 🚨 hasta que la falla se marca como solucionada; el aviso y la alarma acompañan todas las secciones, no sólo «Secretaría» y el Portal Firmante.
+
 ## Qué se agregó
 
 | Criterio | Cómo queda |

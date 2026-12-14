@@ -5,8 +5,8 @@
 #   bash docs/pruebas/hu-20-observaciones-y-correcciones/RF-04-entrega.sh
 #   bash docs/pruebas/hu-20-observaciones-y-correcciones/RF-04-entrega.sh --carga 20
 #
-# Crea sus cuentas (dp.h20rf04.*), un edificio «DP H20RF04 …» y dos informes con falla crítica, y los borra al terminar. La lista de
-# alertas vive además en la memoria de la API: el cartel de prueba puede seguir viéndose hasta reiniciarla.
+# Crea sus cuentas (dp.h20rf04.*), un edificio «DP H20RF04 …» y dos informes con falla crítica. Al terminar los marca como solucionados
+# (HU-20 RF-07: así salen del aviso sin reiniciar la API) y borra lo que creó.
 # Variables: WEB_URL (https://localhost:8050), BASE_URL (http://127.0.0.1:3050), PW_CHANNEL o CHROMIUM_PATH (navegador), CAPTURAS=1.
 set -euo pipefail
 
@@ -17,7 +17,15 @@ if [ "${1:-}" = "--carga" ]; then CARGA="${2:?Falta la cantidad: --carga N}"; fi
 AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 set +u
 . "$AQUI/../_comun/datos-propios.sh"
-trap dp_limpiar EXIT
+INFORMES=()
+limpiar() {
+  if [ "${#INFORMES[@]}" -gt 0 ]; then
+    local token; token="$(dp_login dp.h20rf04.secretaria)"
+    for id in "${INFORMES[@]}"; do dp_api "$token" POST "/api/fallas-criticas/informes/$id/solucionar"; done
+  fi
+  dp_limpiar
+}
+trap limpiar EXIT
 
 falla() { echo "  ❌ $1" >&2; exit 1; }
 
@@ -34,6 +42,7 @@ TOKEN_RT="$(dp_login dp.h20rf04.rt)"
 for maquina in "$E1_M1" "$E1_M2"; do
   dp_api "$TOKEN_RT" POST /api/fallas-criticas/informes "{\"maquinaId\":\"$maquina\",\"inspector\":\"Prueba RF04\",\"cablesDesgastados\":true,\"limitadorAnulado\":true}"
   [ "$DP_CODE" = "201" ] || falla "no pude registrar la falla: $DP_CODE $(head -c 300 "$DP_TMP/r.json")"
+  INFORMES+=("$(dp_json "$DP_TMP/r.json" 'b.informe.id')")
 done
 
 echo "3) Lo que la API le niega a cada rol (las secciones que se ocultan)"

@@ -62,6 +62,22 @@ export class FallasCriticasController {
     return this.service.abrir(id, usuario);
   }
 
+  /** HU-20 RF-07: «Entendido». El aviso se le sigue mostrando minimizado a ese usuario mientras la falla no se solucione. */
+  @Post('informes/:id/entendido')
+  @HttpCode(200)
+  @Roles('secretaria', 'administrador', 'firmante')
+  entender(@Param('id') id: string, @UsuarioActual() usuario: UsuarioAutenticado) {
+    return this.service.entender(id, usuario);
+  }
+
+  /** HU-20 RF-07: marcar la falla como solucionada. El Firmante no puede (403). */
+  @Post('informes/:id/solucionar')
+  @HttpCode(200)
+  @Roles('secretaria', 'administrador')
+  solucionar(@Param('id') id: string, @UsuarioActual() usuario: UsuarioAutenticado) {
+    return this.service.solucionar(id, usuario);
+  }
+
   /** El RT de calle carga el informe de una máquina. Sólo el RT lo registra y el inspector es el usuario de la sesión (HU-06 RF-06). */
   @Post('informes')
   @Roles('rt_calle')
@@ -83,8 +99,11 @@ export class FallasCriticasController {
     const aperturas = this.service
       .aperturasPara(usuario)
       .pipe(map((evento) => ({ type: 'falla-abierta', data: JSON.stringify(evento) })));
+    const soluciones = this.service
+      .solucionesPara(usuario)
+      .pipe(map((evento) => ({ type: 'falla-solucionada', data: JSON.stringify(evento) })));
     const pings = interval(PING_MS).pipe(map(() => ({ type: 'ping', data: '{}' })));
-    return merge(fallas, aperturas, pings).pipe(takeUntil(timer(this.vigenciaCanalMs)));
+    return merge(fallas, aperturas, soluciones, pings).pipe(takeUntil(timer(this.vigenciaCanalMs)));
   }
 
   /** El informe, legible en el navegador. Sólo lectura: no registra ningún acuse. */
@@ -144,7 +163,13 @@ export function renderInforme(informe: InformeFalla): string {
     <dt>Edificio</dt><dd>${esc(informe.edificio.direccion)} (${esc(informe.edificio.consorcio)})</dd>
     <dt>ECA</dt><dd>${esc(informe.eca)}</dd>
     <dt>Inspector</dt><dd>${esc(informe.inspector)}</dd>
-    <dt>Registrado</dt><dd>${esc(informe.registradoEn)}</dd>
+    <dt>Registrado</dt><dd>${esc(informe.registradoEn)}</dd>${
+      informe.solucionadaPor
+        ? `
+    <dt>Solucionada por</dt><dd>${esc(informe.solucionadaPor)}</dd>
+    <dt>Solucionada el</dt><dd>${esc(informe.solucionadaEn ?? '')}</dd>`
+        : ''
+    }
   </dl>
   <h2>Fallas detectadas</h2>
   ${fallas}

@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { AlertaFallaCritica } from '../fallas/AlertaFallaCritica';
 import {
   autorizarFirmaMaquina,
   confirmarParadaFirmante,
@@ -370,7 +369,6 @@ export function PortalFirmante({
 
   return (
     <section className="portal-firmante" aria-labelledby="portal-firmante-titulo">
-      <AlertaFallaCritica rol="firmante" usuario={usuario} />
       <div className="portal-header">
         <div>
           <h2 id="portal-firmante-titulo" className="portal-title">

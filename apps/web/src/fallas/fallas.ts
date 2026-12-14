@@ -21,6 +21,13 @@ export interface EventoFallaCritica {
   /** Quién abrió la alerta primero; null/ausente mientras nadie la abrió. */
   abiertaPor?: string | null;
   abiertaEn?: string | null;
+  /** Viene en la lista si quien la pide ya apretó «Entendido» (HU-20 RF-07). */
+  entendida?: boolean;
+}
+
+export interface EventoSolucionFalla {
+  tipo: 'falla-solucionada';
+  informeId: string;
 }
 
 export interface EventoAperturaFalla {
@@ -104,6 +111,7 @@ export function suscribirFallasCriticas(
   crearFuente: (url: string) => FuenteEventos = (url) => abrirCanalConSesion(url),
   onApertura?: (e: EventoAperturaFalla) => void,
   onReconexion?: () => void,
+  onSolucion?: (e: EventoSolucionFalla) => void,
 ): () => void {
   const fuente = crearFuente(URL_EVENTOS_FALLAS);
   if (onReconexion) fuente.addEventListener('reconexion', () => onReconexion());
@@ -115,6 +123,12 @@ export function suscribirFallasCriticas(
     fuente.addEventListener('falla-abierta', (msg) => {
       const apertura = parsearEventoApertura(msg.data);
       if (apertura) onApertura(apertura);
+    });
+  }
+  if (onSolucion) {
+    fuente.addEventListener('falla-solucionada', (msg) => {
+      const solucion = parsearEventoSolucion(msg.data);
+      if (solucion) onSolucion(solucion);
     });
   }
   return () => fuente.close();
@@ -186,6 +200,17 @@ export function parsearEventoApertura(raw: string): EventoAperturaFalla | null {
   }
 }
 
+/** Interpreta el `data` de un aviso de falla solucionada. Devuelve null si no está bien formado. */
+export function parsearEventoSolucion(raw: string): EventoSolucionFalla | null {
+  try {
+    const d = JSON.parse(raw) as Record<string, unknown>;
+    if (d.tipo !== 'falla-solucionada' || typeof d.informeId !== 'string') return null;
+    return d as unknown as EventoSolucionFalla;
+  } catch {
+    return null;
+  }
+}
+
 /** Cada cuánto se repite la alarma mientras haya una alerta sin abrir (HU-06 RF-04). */
 export const REPETICION_ALARMA_MS = 6000;
 
@@ -198,14 +223,14 @@ export function debeSonarAlarma(pendientes: readonly EventoFallaCritica[], abier
 }
 
 /**
- * Junta la lista que devuelve la API con las alertas que el panel ya muestra: las que ya están se actualizan (si alguien la abrió mientras
- * el canal estaba cortado, la alarma tiene que dejar de sonar) y las que faltan se agregan, salvo las que este usuario ya marcó como vistas.
- * Si no cambia nada devuelve la misma lista (para no volver a dibujar). `agregadas` cuenta las alertas nuevas.
+ * Junta la lista que devuelve la API con las alertas que el panel ya tiene: las que ya están se actualizan (si alguien la abrió mientras
+ * el canal estaba cortado, la alarma tiene que dejar de sonar) y las que faltan se agregan, salvo las `descartadas` (las que ya se
+ * solucionaron). Si no cambia nada devuelve la misma lista (para no volver a dibujar). `agregadas` cuenta las alertas nuevas.
  */
 export function fusionarPendientes(
   actuales: readonly EventoFallaCritica[],
   recibidas: readonly EventoFallaCritica[],
-  yaVistas: ReadonlySet<string>,
+  descartadas: ReadonlySet<string>,
 ): { pendientes: readonly EventoFallaCritica[]; agregadas: number } {
   const recibidaPor = new Map(recibidas.map((e) => [e.informeId, e]));
   const actualizadas = actuales.map((e) => {
@@ -213,9 +238,35 @@ export function fusionarPendientes(
     return nueva && nueva.abiertaPor !== e.abiertaPor ? { ...e, abiertaPor: nueva.abiertaPor, abiertaEn: nueva.abiertaEn } : e;
   });
   const ids = new Set(actuales.map((e) => e.informeId));
-  const nuevas = recibidas.filter((e) => !yaVistas.has(e.informeId) && !ids.has(e.informeId));
+  const nuevas = recibidas.filter((e) => !descartadas.has(e.informeId) && !ids.has(e.informeId));
   const cambio = nuevas.length > 0 || actualizadas.some((e, i) => e !== actuales[i]);
   return { pendientes: cambio ? [...actualizadas, ...nuevas] : actuales, agregadas: nuevas.length };
+}
+
+/**
+ * Al volver a pedir la lista, saca las alertas que ya no vienen (se solucionaron mientras el canal estaba cortado). Sólo entre las que
+ * ya estaban cuando se hizo el pedido: una que haya llegado por el canal mientras tanto se conserva.
+ */
+export function quitarSolucionadas(
+  actuales: readonly EventoFallaCritica[],
+  estabanAlPedir: ReadonlySet<string>,
+  recibidas: readonly EventoFallaCritica[],
+): readonly EventoFallaCritica[] {
+  const vigentes = new Set(recibidas.map((e) => e.informeId));
+  const quedan = actuales.filter((e) => vigentes.has(e.informeId) || !estabanAlPedir.has(e.informeId));
+  return quedan.length === actuales.length ? actuales : quedan;
+}
+
+/**
+ * Las alertas que van en la tarjeta (HU-20 RF-07): las que este usuario todavía no dio por entendidas, más las que volvió a abrir tocando
+ * el círculo. Si no queda ninguna pero sigue habiendo fallas sin solucionar, el aviso se muestra como círculo.
+ */
+export function tarjetasPorMostrar(
+  pendientes: readonly EventoFallaCritica[],
+  entendidas: ReadonlySet<string>,
+  reabiertas: ReadonlySet<string>,
+): EventoFallaCritica[] {
+  return pendientes.filter((e) => reabiertas.has(e.informeId) || !(e.entendida || entendidas.has(e.informeId)));
 }
 
 /** Un Firmante ve sólo las alertas de los edificios que tiene asignados; sin dato de asignación no se muestra ninguna. */
@@ -224,15 +275,22 @@ export function alertasDelFirmante(eventos: readonly EventoFallaCritica[], usuar
   return eventos.filter((e) => e.firmanteUsername?.toLowerCase() === usuario.toLowerCase());
 }
 
-/** Le avisa a la API que el usuario abrió la alerta. */
-export async function abrirAlerta(
-  informeId: string,
-  enviar: (url: string, init: RequestInit) => Promise<Response>,
-): Promise<boolean> {
+type Enviar = (url: string, init: RequestInit) => Promise<Response>;
+
+async function accionSobreAlerta(informeId: string, accion: 'abrir' | 'entendido' | 'solucionar', enviar: Enviar): Promise<boolean> {
   try {
-    const res = await enviar(`/api/fallas-criticas/informes/${encodeURIComponent(informeId)}/abrir`, { method: 'POST' });
+    const res = await enviar(`/api/fallas-criticas/informes/${encodeURIComponent(informeId)}/${accion}`, { method: 'POST' });
     return res.ok;
   } catch {
     return false;
   }
 }
+
+/** Le avisa a la API que el usuario abrió la alerta. */
+export const abrirAlerta = (informeId: string, enviar: Enviar): Promise<boolean> => accionSobreAlerta(informeId, 'abrir', enviar);
+
+/** Le avisa a la API que el usuario apretó «Entendido», para que la próxima vez la vea minimizada (HU-20 RF-07). */
+export const entenderAlerta = (informeId: string, enviar: Enviar): Promise<boolean> => accionSobreAlerta(informeId, 'entendido', enviar);
+
+/** Marca la falla como solucionada (HU-20 RF-07). Sólo la Secretaría y el Administrador. */
+export const solucionarAlerta = (informeId: string, enviar: Enviar): Promise<boolean> => accionSobreAlerta(informeId, 'solucionar', enviar);

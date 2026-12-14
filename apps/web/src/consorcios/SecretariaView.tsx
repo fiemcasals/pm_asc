@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { AlertaFallaCritica } from '../fallas/AlertaFallaCritica';
 import { AsignacionRoles } from './AsignacionRoles';
 import {
   Consorcio,
@@ -335,7 +334,6 @@ export function SecretariaView({ consorcioInicialId }: SecretariaViewProps) {
       {pestana === 'avisos' && <BandejaAvisos />}
       {pestana === 'monitoreo' && <MonitoreoGeneral />}
 
-      <AlertaFallaCritica />
     </>
   );
 }

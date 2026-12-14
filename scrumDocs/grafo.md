@@ -1,6 +1,6 @@
 # Grafo de Dependencias -- mant_asc
 
-_Generado automaticamente el 2026-12-14T12:56:55.571Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-14T13:09:38.639Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ```mermaid
 graph TD
@@ -173,6 +173,8 @@ graph TD
     REQ_1797251132740["RF-02: Asignar la terna al crear un consorcio y mostrar el mes actual y ECAs reales en Portal ECA"]
     REQ_1797251132824["RF-03: Permitir cargar y editar el teléfono en Usuarios y permisos"]
     REQ_1797251133007["RF-04: Ocultar en el menú lateral los portales de otros roles y reubicar el aviso flotante de alertas críticas"]
+    REQ_1797253773265["RF-05: Mostrar alertas de parada con Confirmar/Rechazar en Portal Firmante y corregir visualización de firma y textos"]
+    REQ_1797253773547["RF-06: Registrar aviso en Secretaría > Avisos a la ECA cuando un RT reporta un equipo Fuera de Servicio o en Reparación Urgente"]
   end
   REQ_1791560828605 --> REQ_1791909582859
   REQ_1791909582859 --> REQ_1791910394885
@@ -311,4 +313,6 @@ graph TD
   REQ_1797251132555 --> REQ_1797251132740
   REQ_1797251132555 --> REQ_1797251132824
   REQ_1797251132740 --> REQ_1797251133007
+  REQ_1797251132740 --> REQ_1797253773265
+  REQ_1797253773265 --> REQ_1797253773547
 ```

@@ -2,11 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { AlertaFallaCritica } from '../fallas/AlertaFallaCritica';
 import {
   autorizarFirmaMaquina,
+  confirmarParadaFirmante,
   fetchMaquinasFirmante,
+  fetchParadasFirmante,
   type MaquinaAsignada,
   obtenerMotivoBloqueo,
   puedeAutorizar,
   puedeFirmarComo,
+  rechazarParadaFirmante,
+  type ReporteParadaFirmante,
 } from './firmante';
 import { ModalAuditoria } from './ModalAuditoria';
 
@@ -19,19 +23,54 @@ interface PortalFirmanteProps {
   rol?: string;
 }
 
-/** La tarjeta de una máquina del Firmante. Sólo el Firmante ve el botón de autorizar (HU-08 RF-04). */
+/** La tarjeta de una máquina del Firmante. Sólo el Firmante ve el botón de autorizar y confirmar/rechazar paradas (HU-08 RF-04 / HU-20 RF-05). */
 export function TarjetaMaquina({
   m,
   puedeFirmar,
   onSeleccionar,
+  paradaActiva,
+  procesandoParada,
+  onConfirmarParada,
+  onRechazarParada,
 }: {
   m: MaquinaAsignada;
   puedeFirmar: boolean;
   onSeleccionar: (m: MaquinaAsignada) => void;
+  paradaActiva?: ReporteParadaFirmante | null;
+  procesandoParada?: boolean;
+  onConfirmarParada?: (parada: ReporteParadaFirmante) => Promise<void>;
+  onRechazarParada?: (parada: ReporteParadaFirmante, motivo: string) => Promise<void>;
 }) {
+  const [mostrandoRechazo, setMostrandoRechazo] = useState(false);
+  const [motivoRechazo, setMotivoRechazo] = useState('');
+  const [errorRechazo, setErrorRechazo] = useState<string | null>(null);
+
   const habilitado = puedeAutorizar(m);
   const motivoBloqueo = obtenerMotivoBloqueo(m);
   const yaAutorizada = m.visita?.autorizada;
+
+  const estadoParada =
+    paradaActiva?.estadoMarcado ??
+    (m.estadoOperativo === 'Fuera de Servicio' || m.estadoOperativo === 'Reparación Urgente' ? m.estadoOperativo : null);
+  const confirmacionParada = paradaActiva?.confirmacion ?? m.confirmacionEstado ?? null;
+  const causaParada = paradaActiva?.causa ?? m.alertaCritica?.motivo ?? null;
+  const esFueraDeServicio = estadoParada === 'Fuera de Servicio';
+  const puedeResolverParada = Boolean(
+    puedeFirmar && paradaActiva && paradaActiva.confirmacion === 'Pendiente de confirmación' && onConfirmarParada && onRechazarParada,
+  );
+
+  const enviarRechazo = async () => {
+    const limpio = motivoRechazo.trim();
+    if (!limpio) {
+      setErrorRechazo('Indicá el motivo por el cual rechazás el reporte de parada.');
+      return;
+    }
+    if (!paradaActiva || !onRechazarParada) return;
+    setErrorRechazo(null);
+    await onRechazarParada(paradaActiva, limpio);
+    setMostrandoRechazo(false);
+    setMotivoRechazo('');
+  };
 
   return (
     <article key={m.id} className="maquina-card" data-testid={`maquina-card-${m.id}`}>
@@ -58,6 +97,20 @@ export function TarjetaMaquina({
         <span className={`badge badge-${m.estado.toLowerCase().replace(/\s+/g, '-')}`}>
           {m.estado}
         </span>
+        {estadoParada && (
+          <span
+            className="badge"
+            data-testid={`badge-parada-${m.id}`}
+            style={{
+              marginTop: '6px',
+              background: esFueraDeServicio ? 'rgba(239, 68, 68, 0.2)' : 'rgba(245, 158, 11, 0.2)',
+              color: esFueraDeServicio ? '#fca5a5' : '#fcd34d',
+              border: `1px solid ${esFueraDeServicio ? 'rgba(239, 68, 68, 0.5)' : 'rgba(245, 158, 11, 0.5)'}`,
+            }}
+          >
+            {esFueraDeServicio ? '🚨 Fuera de Servicio' : '⚠️ Reparación Urgente'}
+          </span>
+        )}
         {yaAutorizada && (
           <span className="badge badge-autorizada" style={{ marginTop: '6px' }}>
             ✓ Autorizada AGC
@@ -65,6 +118,108 @@ export function TarjetaMaquina({
         )}
       </div>
     </div>
+
+    {estadoParada && (
+      <div
+        role="alert"
+        data-testid={`parada-card-${m.id}`}
+        style={{
+          marginTop: '12px',
+          padding: '12px 14px',
+          borderRadius: '8px',
+          border: `1px solid ${esFueraDeServicio ? 'rgba(239, 68, 68, 0.45)' : 'rgba(245, 158, 11, 0.45)'}`,
+          background: esFueraDeServicio ? 'rgba(127, 29, 29, 0.25)' : 'rgba(120, 53, 15, 0.25)',
+        }}
+      >
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+          <strong style={{ color: esFueraDeServicio ? '#fecaca' : '#fde68a' }}>
+            {esFueraDeServicio ? '🚨 Equipo reportado Fuera de Servicio' : '⚠️ Equipo reportado para Reparación Urgente'}
+          </strong>
+          {confirmacionParada && (
+            <span
+              className="badge"
+              data-testid={`parada-confirmacion-${m.id}`}
+              style={{
+                background: confirmacionParada === 'Confirmado' ? 'rgba(34, 197, 94, 0.2)' : 'rgba(245, 158, 11, 0.2)',
+                color: confirmacionParada === 'Confirmado' ? '#86efac' : '#fde68a',
+              }}
+            >
+              {confirmacionParada}
+            </span>
+          )}
+        </div>
+        {causaParada && (
+          <p style={{ margin: '6px 0 0', fontSize: '0.92rem' }} data-testid={`parada-causa-${m.id}`}>
+            <strong>Motivo:</strong> {causaParada}
+          </p>
+        )}
+        {puedeResolverParada && paradaActiva && (
+          <div style={{ marginTop: '10px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                disabled={procesandoParada}
+                onClick={() => void onConfirmarParada?.(paradaActiva)}
+                data-testid={`btn-confirmar-parada-${m.id}`}
+              >
+                {procesandoParada ? 'Guardando…' : '✓ Confirmar parada'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={procesandoParada}
+                onClick={() => {
+                  setMostrandoRechazo((v) => !v);
+                  setErrorRechazo(null);
+                }}
+                data-testid={`btn-rechazar-parada-${m.id}`}
+              >
+                ✕ Rechazar parada
+              </button>
+            </div>
+            {mostrandoRechazo && (
+              <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <input
+                  type="text"
+                  className="field-input"
+                  placeholder="Motivo del rechazo (el equipo vuelve a estado Normal)…"
+                  value={motivoRechazo}
+                  onChange={(e) => setMotivoRechazo(e.target.value)}
+                  data-testid={`input-motivo-rechazo-parada-${m.id}`}
+                />
+                {errorRechazo && (
+                  <small style={{ color: '#fca5a5' }} role="alert">
+                    {errorRechazo}
+                  </small>
+                )}
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-sm"
+                    disabled={procesandoParada}
+                    onClick={() => void enviarRechazo()}
+                    data-testid={`btn-enviar-rechazo-parada-${m.id}`}
+                  >
+                    Confirmar rechazo
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => {
+                      setMostrandoRechazo(false);
+                      setErrorRechazo(null);
+                    }}
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    )}
 
     <div className="maquina-actions">
       <button
@@ -105,6 +260,8 @@ export function PortalFirmante({
 }: PortalFirmanteProps) {
   const puedeFirmar = puedeFirmarComo({ rol });
   const [maquinas, setMaquinas] = useState<MaquinaAsignada[]>([]);
+  const [paradas, setParadas] = useState<ReporteParadaFirmante[]>([]);
+  const [procesandoParadaId, setProcesandoParadaId] = useState<string | null>(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [mensajeExito, setMensajeExito] = useState<string | null>(null);
@@ -113,13 +270,51 @@ export function PortalFirmante({
   const cargarDatos = async () => {
     setCargando(true);
     setError(null);
-    const res = await fetchMaquinasFirmante();
+    const [res, resParadas] = await Promise.all([fetchMaquinasFirmante(), fetchParadasFirmante()]);
     if (res.ok) {
       setMaquinas(res.data);
     } else {
       setError(res.error || 'Error al cargar máquinas');
     }
+    if (resParadas.ok) {
+      setParadas(resParadas.data);
+    }
     setCargando(false);
+  };
+
+  const paradaActivaDe = (maquinaId: string): ReporteParadaFirmante | null => {
+    const activas = paradas.filter(
+      (p) =>
+        p.maquinaId === maquinaId &&
+        (p.confirmacion === 'Pendiente de confirmación' || (p.confirmacion === 'Confirmado' && !p.normalizadoEn)),
+    );
+    return activas[0] ?? null;
+  };
+
+  const handleConfirmarParada = async (parada: ReporteParadaFirmante) => {
+    setProcesandoParadaId(parada.id);
+    setError(null);
+    const res = await confirmarParadaFirmante(parada.id);
+    setProcesandoParadaId(null);
+    if (!res.ok) {
+      setError(res.error || 'No se pudo confirmar la parada');
+      return;
+    }
+    setMensajeExito(`✓ Reporte de ${parada.estadoMarcado} confirmado para ${parada.codigoAGC} (${parada.edificio}).`);
+    await cargarDatos();
+  };
+
+  const handleRechazarParada = async (parada: ReporteParadaFirmante, motivo: string) => {
+    setProcesandoParadaId(parada.id);
+    setError(null);
+    const res = await rechazarParadaFirmante(parada.id, motivo);
+    setProcesandoParadaId(null);
+    if (!res.ok) {
+      setError(res.error || 'No se pudo rechazar la parada');
+      return;
+    }
+    setMensajeExito(`✓ Reporte de ${parada.estadoMarcado} rechazado para ${parada.codigoAGC}. El equipo volvió a estado Normal.`);
+    await cargarDatos();
   };
 
   useEffect(() => {
@@ -248,9 +443,21 @@ export function PortalFirmante({
         <div className="empty-box">No se encontraron máquinas asignadas para este mes.</div>
       ) : (
         <div className="maquinas-list" data-testid="maquinas-lista">
-          {maquinas.map((m) => (
-            <TarjetaMaquina key={m.id} m={m} puedeFirmar={puedeFirmar} onSeleccionar={setMaquinaSeleccionada} />
-          ))}
+          {maquinas.map((m) => {
+            const parada = paradaActivaDe(m.id);
+            return (
+              <TarjetaMaquina
+                key={m.id}
+                m={m}
+                puedeFirmar={puedeFirmar}
+                onSeleccionar={setMaquinaSeleccionada}
+                paradaActiva={parada}
+                procesandoParada={Boolean(parada && procesandoParadaId === parada.id)}
+                onConfirmarParada={handleConfirmarParada}
+                onRechazarParada={handleRechazarParada}
+              />
+            );
+          })}
         </div>
       )}
 

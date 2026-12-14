@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { fechaHora } from '../fechas/formato';
 import {
+  formatearTituloMaquina,
   type MaquinaAsignada,
   obtenerMotivoBloqueo,
   puedeAutorizar,
@@ -44,7 +45,7 @@ export function ModalAuditoria({ maquina, onClose, onAutorizar, puedeFirmar = tr
         <div className="modal-header">
           <div>
             <h2 id="modal-titulo" className="modal-title">
-              Auditoría Técnica — {maquina.codigoAGC}: {maquina.nombre}
+              Auditoría Técnica — {formatearTituloMaquina(maquina.codigoAGC, maquina.nombre)}
             </h2>
             <p className="modal-subtitle">{maquina.edificio.direccion} · {maquina.edificio.consorcio}</p>
           </div>
@@ -157,7 +158,22 @@ export function ModalAuditoria({ maquina, onClose, onAutorizar, puedeFirmar = tr
                   <span className="badge badge-advertencia">✗ Sin firma</span>
                 )}
               </div>
-              <div className="signature-preview">
+              <div
+                className="signature-preview"
+                data-testid="firma-preview-box"
+                style={
+                  visita?.firmaEncargado
+                    ? {
+                        background: '#ffffff',
+                        borderRadius: '8px',
+                        padding: '12px',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        border: '1px solid rgba(148, 163, 184, 0.35)',
+                      }
+                    : undefined
+                }
+              >
                 {visita?.firmaEncargado ? (
                   <img
                     src={visita.firmaEncargado}

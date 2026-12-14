@@ -286,7 +286,11 @@ export function AlertasCriticas({ maquinas, onAcuseRegistrado, puedeAcusar = tru
       <div className="alertas-summary-header">
         <span className="alertas-pulse-dot" />
         <h3 className="alertas-summary-title">
-          Alertas Críticas de Flota ({maquinasConAlerta.length} equipos requieren intervención inmediata)
+          Alertas Críticas de Flota (
+          {maquinasConAlerta.length === 1
+            ? '1 equipo requiere intervención inmediata'
+            : `${maquinasConAlerta.length} equipos requieren intervención inmediata`}
+          )
         </h3>
       </div>
 

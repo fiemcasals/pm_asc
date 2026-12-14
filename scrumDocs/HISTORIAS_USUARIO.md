@@ -1,6 +1,6 @@
 # Historias de Usuario -- mant_asc
 
-_Generado automaticamente el 2026-12-01T01:56:48.666Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-14T12:25:34.694Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -197,3 +197,14 @@ Como operario en la calle, ingeniero a cargo o empresa conservadora (ECA), quier
 5. El técnico puede elegir de una lista el edificio o ascensor donde está trabajando para que el mensaje aclare automáticamente la ubicación.
 6. Los mensajes quedan guardados con la hora, la fecha y el nombre de quién lo escribió, separando los mensajes propios de los recibidos.
 7. Las empresas conservadoras (ECA) entran al chat sólo en conversaciones privadas, nunca en el grupo general: una ECA habla con la Secretaría, el Administrador y los Firmantes y Técnicos de calle de los edificios en cuya terna figura su empresa, y ellos con ella. Nunca ve a otra ECA, ni sus mensajes, ni sus fotos. Las personas ajenas a la aplicación no tienen acceso a este chat interno.
+
+## HU-20: HU-20: OBSERVACIONES Y CORRECCIONES
+
+Como personal de Secretaría quiero elegir usuarios ya cargados del sistema al armar la terna de un edificio (tanto al dar de alta el consorcio como al editar roles), para que cada edificio aparezca automáticamente en la vista del RT de Calle, del Firmante y de la ECA asignados sin tener que escribir nombres a mano ni cometer errores de tipeo.
+
+### Criterios de Aceptacion
+
+1. Al asignar la terna de un edificio desde Secretaría, los desplegables de RT de Calle, Firmante AGC y ECA listan los usuarios reales creados en Usuarios y permisos sin tener que tipearlos a mano.
+2. Al dar de alta un nuevo consorcio desde Secretaría, se puede asignar la terna en el mismo formulario (de forma opcional) o dejarla vacía para completarla después.
+3. Al vincular usuarios reales en la terna, el edificio y sus máquinas aparecen de inmediato en el Mapa del RT, el Portal Firmante, el Portal ECA (en el mes vigente) y el Chat Operativo de las personas elegidas.
+4. Al reasignar un responsable en la terna, el usuario anterior deja de ver ese edificio y el nuevo responsable lo ve al instante.

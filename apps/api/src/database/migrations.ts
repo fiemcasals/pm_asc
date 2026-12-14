@@ -1279,4 +1279,14 @@ export const MIGRATIONS: Migration[] = [
         );
     `,
   },
+  {
+    id: '042_avisos_cerrados',
+    sql: `
+      -- HU-20 RF-10: la Secretaría puede cerrar sin enviar el aviso de una falla ya solucionada, así que \`estado\` admite un valor más:
+      -- «Cerrado sin enviar». Quién lo cerró y cuándo van dentro del aviso (\`aviso\`, jsonb), como el resto de sus datos.
+      ALTER TABLE avisos_falla DROP CONSTRAINT IF EXISTS avisos_falla_estado_check;
+      ALTER TABLE avisos_falla ADD CONSTRAINT avisos_falla_estado_check
+        CHECK (estado IN ('Pendiente de revisión', 'Enviado', 'Falló el envío', 'Cerrado sin enviar'));
+    `,
+  },
 ];

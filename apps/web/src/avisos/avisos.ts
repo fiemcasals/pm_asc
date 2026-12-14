@@ -1,6 +1,7 @@
 /** Bandeja de avisos de falla crítica de la Secretaría (HU-11 RF-05): lógica sin React. */
+import { fechaHora } from '../fechas/formato';
 
-export type EstadoAviso = 'Pendiente de revisión' | 'Enviado' | 'Falló el envío';
+export type EstadoAviso = 'Pendiente de revisión' | 'Enviado' | 'Falló el envío' | 'Cerrado sin enviar';
 
 export interface EnvioAviso {
   canal: 'chat_firmante' | 'chat_eca' | 'whatsapp_eca' | 'whatsapp_firmante' | 'email_eca';
@@ -46,6 +47,12 @@ export interface AvisoFalla {
   enlaceVenceEn: string | null;
   enlace: string | null;
   constanciaEmailLegal?: ConstanciaEmailLegal | null;
+  /** Quién cerró el aviso sin enviarlo y cuándo (HU-20 RF-10). */
+  cerradoPor?: string | null;
+  cerradoEn?: string | null;
+  /** Quién solucionó la falla y cuándo (HU-20 RF-10); `null` si todavía no está solucionada. */
+  solucionadaPor?: string | null;
+  solucionadaEn?: string | null;
   envios: EnvioAviso[];
 }
 
@@ -171,9 +178,34 @@ export function puedeAprobar(a: AvisoFalla): boolean {
   return a.estado === 'Pendiente de revisión' || a.estado === 'Falló el envío';
 }
 
-/** Primero los que esperan revisión, después los que fallaron y al final los enviados; dentro de cada grupo, los más viejos primero. */
+/** «Cerrar sin enviar» (HU-20 RF-10): sólo el aviso que todavía no salió y es de una falla ya solucionada. */
+export function puedeCerrarSinEnviar(a: AvisoFalla): boolean {
+  return puedeAprobar(a) && Boolean(a.solucionadaPor);
+}
+
+/** «Reintentar email PDF» sólo mientras el aviso sigue abierto: uno cerrado sin enviar no manda nada más (HU-20 RF-10). */
+export function puedeReintentarEmail(a: AvisoFalla): boolean {
+  return a.estado !== 'Cerrado sin enviar' && a.constanciaEmailLegal?.estado === 'Envío fallido';
+}
+
+/** «Falla solucionada por <usuario> el <día/mes/año hora:minutos>» (hora de Buenos Aires); `null` si la falla no está solucionada. */
+export function textoSolucion(a: AvisoFalla): string | null {
+  if (!a.solucionadaPor) return null;
+  const cuando = fechaHora(a.solucionadaEn);
+  return cuando ? `Falla solucionada por ${a.solucionadaPor} el ${cuando}` : `Falla solucionada por ${a.solucionadaPor}`;
+}
+
+/** «Cerrado sin enviar por <usuario> el <día/mes/año hora:minutos>»; `null` si el aviso no está cerrado. */
+export function textoCierre(a: AvisoFalla): string | null {
+  if (a.estado !== 'Cerrado sin enviar') return null;
+  const por = a.cerradoPor ? ` por ${a.cerradoPor}` : '';
+  const cuando = fechaHora(a.cerradoEn);
+  return `Cerrado sin enviar${por}${cuando ? ` el ${cuando}` : ''}`;
+}
+
+/** Primero los que esperan revisión, después los que fallaron, los enviados y al final los cerrados sin enviar; dentro de cada grupo, los más viejos primero. */
 export function ordenarBandeja(avisos: readonly AvisoFalla[]): AvisoFalla[] {
-  const peso: Record<EstadoAviso, number> = { 'Pendiente de revisión': 0, 'Falló el envío': 1, Enviado: 2 };
+  const peso: Record<EstadoAviso, number> = { 'Pendiente de revisión': 0, 'Falló el envío': 1, Enviado: 2, 'Cerrado sin enviar': 3 };
   return [...avisos].sort((a, b) => peso[a.estado] - peso[b.estado] || a.creadoEn.localeCompare(b.creadoEn));
 }
 
@@ -192,6 +224,18 @@ export async function aprobarAviso(id: string, enviar: Enviar): Promise<{ ok: tr
     const res = await enviar(`/api/avisos/${encodeURIComponent(id)}/aprobar`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
     const json = (await res.json()) as { message?: string | string[] } & AvisoFalla;
     if (!res.ok) return { ok: false, error: Array.isArray(json.message) ? json.message.join(' · ') : json.message || `No se pudo aprobar el aviso (error ${res.status})` };
+    return { ok: true, aviso: json };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : 'Error de conexión' };
+  }
+}
+
+/** Cierra sin enviar el aviso de una falla ya solucionada (HU-20 RF-10): la API devuelve el aviso cerrado, o el motivo si no se pudo. */
+export async function cerrarAvisoSinEnviar(id: string, enviar: Enviar): Promise<{ ok: true; aviso: AvisoFalla } | { ok: false; error: string }> {
+  try {
+    const res = await enviar(`/api/avisos/${encodeURIComponent(id)}/cerrar`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    const json = (await res.json()) as { message?: string | string[] } & AvisoFalla;
+    if (!res.ok) return { ok: false, error: Array.isArray(json.message) ? json.message.join(' · ') : json.message || `No se pudo cerrar el aviso (error ${res.status})` };
     return { ok: true, aviso: json };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'Error de conexión' };

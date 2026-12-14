@@ -8,6 +8,9 @@ import {
   WhatsAppDisparoResult,
 } from './whatsapp.types';
 
+/** HU-20 RF-10: un aviso que la Secretaría cerró sin enviar no manda ningún mensaje, tampoco por acá. */
+const MENSAJE_AVISO_CERRADO = (id: string): string => `El aviso de ${id} fue cerrado sin enviar: no sale ningún WhatsApp ni correo por él.`;
+
 @Injectable()
 export class WhatsAppTriggerService {
   private readonly logger = new Logger(WhatsAppTriggerService.name);
@@ -60,7 +63,9 @@ export class WhatsAppTriggerService {
     const inicioMs = Date.now();
     const idBusqueda = dto.alertaId || dto.maquinaId;
 
-    if (idBusqueda && this.avisos.estadoDe(idBusqueda) === 'Pendiente de revisión') {
+    const estadoDelAviso = idBusqueda ? this.avisos.estadoDe(idBusqueda) : null;
+    if (idBusqueda && estadoDelAviso === 'Cerrado sin enviar') throw new ConflictException(MENSAJE_AVISO_CERRADO(idBusqueda));
+    if (idBusqueda && estadoDelAviso === 'Pendiente de revisión') {
       throw new ConflictException(
         `El aviso de ${idBusqueda} está pendiente de revisión: la Secretaría tiene que aprobarlo («Aprobar y enviar») antes de que salga ningún WhatsApp ni correo.`,
       );
@@ -84,6 +89,7 @@ export class WhatsAppTriggerService {
     const alerta = maquina.alertaCritica;
     // HU-11 RF-05: ningún aviso sale sin la aprobación de la Secretaría. Si el aviso todavía no existe se crea pendiente.
     const aviso = this.avisos.paraAlertaDeMaquina(maquina);
+    if (aviso.estado === 'Cerrado sin enviar') throw new ConflictException(MENSAJE_AVISO_CERRADO(alerta.id));
     if (aviso.estado === 'Pendiente de revisión') {
       throw new ConflictException(
         `El aviso de la alerta ${alerta.id} está pendiente de revisión: la Secretaría tiene que aprobarlo («Aprobar y enviar») antes de que salga ningún WhatsApp ni correo.`,

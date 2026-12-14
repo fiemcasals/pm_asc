@@ -34,7 +34,7 @@ Sólo la web; la API no cambió. `ui/navegacion.ts`, `ui/GlobalSearch.tsx`, `App
 ## Qué quedó afuera
 
 - Los permisos de la API no cambian: ya negaban el acceso, ahora la interfaz no lo ofrece.
-- Con el cartel abierto, lo que esté en la esquina inferior derecha queda debajo hasta desplazar la página o apretar `Entendido`.
+- Con el cartel abierto, lo que esté en la esquina inferior derecha queda debajo hasta desplazar la página o apretar `Entendido` (desde [RF-07](RF-07-entrega.md) eso lo deja en un círculo 🚨 de 56 px).
 
 ## Cómo se levanta y se prueba
 

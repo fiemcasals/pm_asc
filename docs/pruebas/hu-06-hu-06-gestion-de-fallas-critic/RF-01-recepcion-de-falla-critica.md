@@ -73,5 +73,6 @@ registra ningún acuse de recibo legal.
 
 ![Paso 4: informe abierto](imagenes/RF-01-paso-4.png)
 
-De vuelta en Secretaría, `Entendido` cierra la notificación. Si llegaron varias, se muestra
-`1 de N` y `Entendido` pasa a la siguiente.
+De vuelta en Secretaría, apretá `Entendido`: el aviso queda minimizado en un círculo 🚨 abajo a la
+derecha. Si llegaron varias, se muestra `1 de N` y `Entendido` pasa a la siguiente. El círculo sigue
+hasta que la falla se marca como solucionada ([HU-20 RF-07](../hu-20-observaciones-y-correcciones/RF-07-aviso-hasta-solucionar.md)).

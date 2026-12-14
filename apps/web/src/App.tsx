@@ -25,6 +25,7 @@ import { puedeSalir } from './consorcios/roles';
 import { SecretariaView } from './consorcios/SecretariaView';
 import { PortalEca } from './eca/PortalEca';
 import { PortalFirmante } from './firmante/PortalFirmante';
+import { AlertaFallaCritica } from './fallas/AlertaFallaCritica';
 import { fetchHealth, type HealthState } from './health';
 import { type ThemeMode, type Vista } from './ui/command';
 import { GlobalSearch } from './ui/GlobalSearch';
@@ -400,6 +401,9 @@ function Escritorio({ usuario, sinSenal, onCerrarSesion }: EscritorioProps) {
           )}
           {vista === 'usuarios' && <AdminUsuarios />}
           {vista === 'mapa-sin-conexion' && <PanelMapaSinConexion />}
+          {/* El aviso de falla crítica acompaña todas las secciones (HU-20 RF-07). */}
+          {(usuario.rol === 'secretaria' || esAdmin) && <AlertaFallaCritica />}
+          {usuario.rol === 'firmante' && <AlertaFallaCritica rol="firmante" usuario={usuario.usuario} />}
         </main>
       </div>
 

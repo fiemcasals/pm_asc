@@ -1,6 +1,6 @@
 # Tareas -- mant_asc
 
-_Generado automaticamente el 2026-12-14T14:02:05.665Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-14T14:10:39.997Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -1547,22 +1547,23 @@ Cuando el RT de Calle registra un reporte de parada (POST /api/paradas) con esta
 2. Desde ese aviso generado por parada, Secretaría puede descargar el PDF Legal (HTTP 200 con %PDF-) y aprobar y enviar el aviso a la ECA y al Firmante.
 3. Reenviar el mismo reporte de parada con el mismo clientReportId es idempotente y no duplica el aviso en la bandeja.
 
-### RF-07: Mostrar la alerta de falla crítica minimizada y mantenerla visible hasta marcarla como solucionada (Funcional)
+### RF-07: Convertir el aviso de falla crítica en un círculo al apretar «Entendido», sin sonido, hasta marcarla como solucionada (Funcional)
 
-Surge de las pruebas de HU-20. Hoy el aviso de falla crítica es una tarjeta que «Entendido» oculta hasta recargar la página, aunque la falla no se haya arreglado. No hay forma de marcarla como solucionada (por eso reaparece en cada recarga), y la Secretaría sólo la ve y la escucha mientras está en la sección Secretaría.
+Surge de las pruebas de HU-20. Hoy «Entendido» oculta el aviso de falla crítica hasta recargar la página, aunque la falla no se haya arreglado. No hay forma de marcarla como solucionada, la Secretaría sólo lo ve mientras está en la sección Secretaría y además suena una alarma.
 
-El aviso pasa a mostrarse minimizado: únicamente un círculo abajo a la derecha con el emoji 🚨, presente en todas las secciones hasta que la falla se marque como solucionada. Al tocarlo se abre la tarjeta con el detalle. Lo ven quienes hoy reciben la alerta: Secretaría y Administrador (todas) y el Firmante (sólo las de sus edificios).
+El aviso sigue apareciendo como tarjeta, como hoy. Al apretar «Entendido», en vez de desaparecer se convierte en un círculo abajo a la derecha con el emoji 🚨, presente en todas las secciones hasta que la falla se marque como solucionada. Al tocar el círculo se vuelve a abrir la tarjeta. No emite ningún sonido. Lo ven quienes hoy reciben la alerta: Secretaría y Administrador (todas) y el Firmante (sólo las de sus edificios).
 
-Reemplaza el botón «Entendido» (HU-06 RF-01 y RF-04): actualizar las guías y scripts de entrega que lo citan, incluidos los de HU-20 RF-04.
+Atención: quitar el sonido deja sin efecto un pedido de MAICON (cuestionario del 06/11: la alarma sigue sonando hasta que alguien la abra). Hay que corregir el criterio 1 de HU-06 («visual y sonora») y el criterio 2 de HU-06 RF-04, y actualizar las guías y scripts de entrega de HU-06 y de HU-20 RF-04.
 
 **Condiciones de aprobación**
 
-1. Con al menos una falla crítica sin solucionar, Secretaría y Administrador ven un círculo con el emoji 🚨 abajo a la derecha en cualquier sección, y el Firmante lo ve sólo si la falla es de un edificio suyo; con más de una falla el círculo muestra la cantidad.
-2. El aviso aparece minimizado (sólo el círculo), también cuando la falla es nueva; al tocarlo se abre la tarjeta con el detalle («1 de N» si hay varias) y «Minimizar» la vuelve al círculo, sin botón «Entendido».
-3. El círculo sigue visible después de minimizar, cambiar de sección, recargar la página o volver a iniciar sesión, mientras la falla no esté solucionada.
-4. Para Secretaría y Administrador la alarma sonora se repite en cualquier sección hasta que alguien toca el círculo y abre la alerta, y queda registrado quién la abrió primero y cuándo.
-5. Secretaría o Administrador pueden apretar «Marcar como solucionada» y confirmar: quién y cuándo quedan registrados en el informe de la falla y sobreviven a un reinicio, y la falla desaparece del círculo en todas las pantallas abiertas sin recargar. El Firmante no puede marcarla (403).
-6. El círculo no tapa botones ni la barra inferior del celular en ninguna sección.
+1. Al reportarse una falla crítica, Secretaría y Administrador ven la tarjeta del aviso abajo a la derecha en cualquier sección, y el Firmante la ve sólo si la falla es de un edificio suyo.
+2. Al apretar «Entendido» la tarjeta se convierte en un círculo con el emoji 🚨 abajo a la derecha, y al tocar el círculo se vuelve a abrir la tarjeta.
+3. Con varias fallas, «Entendido» pasa a la siguiente como hoy («1 de N») y al confirmar la última queda el círculo con la cantidad de fallas sin solucionar.
+4. Después de «Entendido», el círculo sigue visible al cambiar de sección, recargar la página o volver a entrar con esa cuenta mientras la falla no esté solucionada, y una falla nueva vuelve a mostrar la tarjeta.
+5. El aviso no emite ningún sonido en ningún perfil: ni cuando llega, ni mientras está sin abrir, ni al volver la conexión.
+6. Secretaría o Administrador pueden apretar «Marcar como solucionada» y confirmar: quién y cuándo quedan registrados en el informe de la falla y sobreviven a un reinicio, y la falla desaparece en todas las pantallas abiertas sin recargar. El Firmante no puede marcarla (403).
+7. Ni la tarjeta ni el círculo impiden usar los botones ni la barra inferior del celular en ninguna sección.
 
 ## RO-01: RO-01: Setup del proyecto y entorno de desarrollo verificable
 

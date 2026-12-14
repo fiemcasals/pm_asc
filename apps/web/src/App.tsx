@@ -4,7 +4,7 @@ import { ConsentimientoUbicacion } from './auth/ConsentimientoUbicacion';
 import { Login } from './auth/Login';
 import { ChatOperativoView } from './chat/ChatOperativoView';
 import {
-  alRevocarse,
+  alCerrarseLaSesion,
   cerrarSesion,
   fetchConSesion,
   guardarPerfil,
@@ -68,8 +68,8 @@ export function App() {
     };
   }, []);
 
-  // Si en cualquier pedido el servidor informa que la sesión fue revocada, se vuelve al ingreso con el motivo.
-  useEffect(() => alRevocarse(() => setSesion({ kind: 'sin-sesion', aviso: MENSAJE_REVOCADA })), []);
+  // Si en cualquier pedido el servidor da la sesión por terminada (revocada o vencida), se vuelve al ingreso con el motivo.
+  useEffect(() => alCerrarseLaSesion((aviso) => setSesion({ kind: 'sin-sesion', aviso })), []);
 
   const salir = useCallback(async () => {
     if (!puedeSalir()) return;

@@ -1,6 +1,6 @@
 # Tareas -- mant_asc
 
-_Generado automaticamente el 2026-12-01T01:56:53.112Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-14T12:25:36.464Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -1484,6 +1484,47 @@ Pantalla de la Tarea anterior (HU-19, la ECA en el chat): el usuario ECA ve la s
 3. Dado un Firmante, un Técnico, la Secretaría o el Administrador, cuando abre sus contactos, entonces ve a los usuarios de ECA que le corresponden con el rótulo «ECA · nombre de la empresa», distinguidos de los internos.
 4. Dado el selector de edificio, cuando lo usa una ECA, entonces ofrece sólo los edificios de su empresa.
 5. La web compila, sus pruebas siguen en verde y una prueba con Playwright, en un celular de 360 px, con una ECA y un Firmante conversando (texto y foto) y una segunda ECA que no ve nada de eso, con capturas.
+
+## HU-20: HU-20: OBSERVACIONES Y CORRECCIONES
+
+### RF-01: Elegir usuarios reales del sistema en Asignación de Roles de Trabajo (Funcional)
+
+Conectar la pantalla Secretaría > Asignación de Roles de Trabajo con los usuarios activos de Usuarios y permisos mediante el endpoint GET /api/consorcios/responsables (restringido a secretaría y administrador). Los desplegables muestran primero Usuarios del sistema con Nombre y Apellido (usuario) para RT/Firmante y nombre de empresa para ECA, autocompletan contacto, muestran aviso de cuenta vinculada y conservan nombres históricos sin romper datos previos.
+
+**Condiciones de aprobación**
+
+1. GET /api/consorcios/responsables responde 200 solo a secretaría y administrador con RT de Calle, Firmantes y ECAs activos, y 403 a otros roles (como rt_calle).
+2. En Secretaría > Asignación de Roles de Trabajo, un usuario recién creado en Usuarios y permisos aparece de inmediato en el grupo Usuarios del sistema, autocompleta su contacto y muestra confirmación visual de cuenta vinculada.
+3. Si se escribe un nombre que no coincide con una cuenta activa o falta teléfono y email, la pantalla muestra un aviso claro sin perder compatibilidad con nombres históricos ya cargados.
+
+### RF-02: Asignar la terna al crear un consorcio y mostrar el mes actual y ECAs reales en Portal ECA (Funcional)
+
+Agregar la sección opcional 4. Terna de Responsables dentro de Secretaría > + Alta de Nuevo Consorcio reutilizando el selector de usuarios reales, bloqueando ternas incompletas antes de crear el edificio para no dejar edificios huérfanos. Además corregir Portal ECA para que abra en el mes actual de Buenos Aires (en vez de 2026-11 fijo) y liste todas las ECAs reales del sistema en la vista de Secretaría/Admin.
+
+**Condiciones de aprobación**
+
+1. En + Alta de Nuevo Consorcio se puede dejar la terna vacía y crear el edificio normalmente, o completarla entera con usuarios reales y guardarla en un solo paso.
+2. Si en + Alta de Nuevo Consorcio se carga la terna a medias, el formulario frena el envío con mensajes claros y no crea ningún edificio huérfano.
+3. Al crear un edificio con terna de usuarios reales, aparece de inmediato en el Mapa del RT, el Portal Firmante (con sus máquinas exactas) y el Portal ECA abriendo automáticamente en el mes vigente de Buenos Aires.
+4. En Portal ECA (vista Secretaría/Administrador), el desplegable de empresas incluye automáticamente todas las ECAs reales creadas en Usuarios y permisos.
+
+### RF-03: Permitir cargar y editar el teléfono en Usuarios y permisos (Funcional)
+
+Aunque la tabla usuarios en PostgreSQL ya tiene columna telefono, actualmente el alta y listado en Usuarios y permisos solo reciben email. Agregar el campo teléfono opcional en la API (POST /api/usuarios y respuesta pública) y en el formulario de Usuarios y permisos para que la terna autocomplete tanto teléfono como email desde la ficha real del usuario.
+
+**Condiciones de aprobación**
+
+1. En Administración > Usuarios y permisos se puede cargar el teléfono opcional al dar de alta un usuario y queda persistido en la columna telefono de PostgreSQL.
+2. GET /api/consorcios/responsables devuelve ese teléfono y el selector de terna en Secretaría lo autocompleta junto con el email al elegir al usuario.
+
+### RF-04: Ocultar en el menú lateral los portales de otros roles y reubicar el aviso flotante de alertas críticas (Funcional)
+
+Durante las pruebas de HU-20 se detectaron dos mejoras de usabilidad: (1) al entrar como Firmante o ECA el menú lateral sigue mostrando enlaces a otras secciones que luego dan 403 en el servidor; (2) cuando hay varias alertas críticas sin cerrar en Secretaría, el cartel flotante arriba a la derecha tapa el botón + Alta de Nuevo Consorcio. Ajustar el menú lateral según rol y posicionar el cartel flotante sin tapar acciones principales.
+
+**Condiciones de aprobación**
+
+1. Al iniciar sesión como Firmante o ECA, el menú lateral muestra únicamente las secciones permitidas para su rol (sin enlaces que respondan 403).
+2. Cuando existen alertas críticas activas en Secretaría, el cartel flotante no superpone ni bloquea los clicks sobre el botón + Alta de Nuevo Consorcio ni sobre las pestañas principales.
 
 ## RO-01: RO-01: Setup del proyecto y entorno de desarrollo verificable
 

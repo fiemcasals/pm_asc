@@ -262,7 +262,7 @@
       <div class="brand-badge">M</div>
       <div>
         mant_asc · Manual de Uso
-        <small>Guía práctica · Actualizada 01/12/2026</small>
+        <small>Guía práctica · Actualizada 14/12/2026</small>
       </div>
     </div>
     <div class="search-wrap">
@@ -389,17 +389,18 @@
         </div>
         <p>Es el centro de control para supervisar toda la operación mensual: <strong>Edificios y Máquinas</strong>, <strong>Asignación de Roles</strong>, <strong>Semáforo</strong>, <strong>Avisos a la ECA</strong> y <strong>Monitoreo</strong>.</p>
 
-        <h3>3.1 Edificios y Máquinas · Padrón, Alta automática en el mapa, Excel AGC y Vista Mapa</h3>
-        <p>Cargá consorcios de a uno (<strong>+ Alta de Nuevo Consorcio</strong>) o en lote desde la planilla oficial (<strong>Importar Excel AGC</strong>). Al escribir una calle y altura de CABA (o al importar un Excel sin coordenadas), el sistema <strong>ubica automáticamente el pin en la cuadra exacta</strong> del mapa — y siempre podés arrastrarlo a mano para ajustar la esquina o elegir entre sugerencias si hubiera más de una calle con el mismo nombre.</p>
+        <h3>3.1 Edificios y Máquinas · Padrón, Alta con Terna y Mapa automático, Excel AGC y Vista Mapa</h3>
+        <p>Cargá consorcios de a uno (<strong>+ Alta de Nuevo Consorcio</strong>) o en lote desde la planilla oficial (<strong>Importar Excel AGC</strong>). Al escribir una calle y altura de CABA (o al importar un Excel sin coordenadas), el sistema <strong>ubica automáticamente el pin en la cuadra exacta</strong> del mapa — y siempre podés arrastrarlo a mano para ajustar la esquina. Además, en la sección opcional <strong>4. Terna de Responsables</strong> podés asignar el RT de Calle, Firmante y ECA en el mismo paso (eligiendo usuarios reales ya creados) para que el edificio aparezca al instante en el portal de cada responsable.</p>
         <figure class="shot"><img src="imagenes/05-edificios-y-maquinas.png" alt="Edificios y Máquinas" /><figcaption><span>Lista de edificios empadronados y Ficha Oficial con ubicación en el mapa</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
         <div class="grid-2">
           <figure class="shot"><img src="imagenes/06-alta-consorcio.png" alt="Alta de consorcio con ubicación automática" /><figcaption><span>Alta de consorcio: el pin se coloca automáticamente al escribir la dirección en CABA</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
-          <figure class="shot"><img src="imagenes/07-vista-mapa.png" alt="Vista Mapa" /><figcaption><span>Vista Mapa de toda la cartera de edificios sobre CABA</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+          <figure class="shot"><img src="imagenes/06b-alta-consorcio-terna.png" alt="Alta de consorcio con Terna de Responsables" /><figcaption><span>Sección 4 Terna de Responsables: elegís usuarios reales del sistema y se vinculan al instante</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
         </div>
+        <figure class="shot"><img src="imagenes/07-vista-mapa.png" alt="Vista Mapa" /><figcaption><span>Vista Mapa de toda la cartera de edificios sobre CABA</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
 
         <h3>3.2 Asignación de Roles de Trabajo (Terna de responsables)</h3>
-        <p>Definí para cada edificio su <strong>RT de Calle</strong>, su <strong>Firmante AGC</strong> y su <strong>ECA</strong>. Al guardar, cada responsable ve automáticamente ese edificio en su pantalla.</p>
-        <figure class="shot"><img src="imagenes/08-asignacion-de-roles.png" alt="Asignación de Roles" /><figcaption><span>Terna de responsables asignada en cada edificio</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+        <p>Definí para cada edificio su <strong>RT de Calle</strong>, su <strong>Firmante AGC</strong> y su <strong>ECA</strong> eligiéndolos directamente desde el listado de <strong>Usuarios del sistema</strong> (sin escribir usuarios a mano). El teléfono y el correo se completan solos, se muestra confirmación verde (<strong>✓ Vinculado a la cuenta del sistema</strong>) y al guardar cada responsable ve al instante ese edificio en su pantalla.</p>
+        <figure class="shot"><img src="imagenes/08-asignacion-de-roles.png" alt="Asignación de Roles" /><figcaption><span>Asignación de Roles con selector de usuarios reales y autocompletado de contacto</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
 
         <h3>3.3 Semáforo mensual y reasignación rápida de RT</h3>
         <p>Controlá de un vistazo qué edificios faltan visitar: <strong>Verde</strong> (ya visitado o días 1 al 10), <strong>Amarillo</strong> (días 11 al 20) y <strong>Rojo</strong> (del día 21 en adelante). Si necesitás redistribuir trabajo entre técnicos, tocá <strong>Reasignar</strong>: el sistema te sugiere automáticamente al RT con menos edificios pendientes ese mes.</p>
@@ -410,7 +411,7 @@
         </div>
 
         <h3>3.4 Alertas críticas en tiempo real y Bandeja «Avisos a la ECA»</h3>
-        <p>Cuando un técnico reporta una falla grave en la calle, salta una <strong>alerta en tiempo real</strong> en Secretaría y en la pantalla del Firmante. Después, desde <strong>Avisos a la ECA</strong>, vos revisás el informe, podés bajar el <strong>PDF Legal MAICON S.R.L.</strong> y al tocar <strong>Aprobar y enviar</strong> el sistema dispara automáticamente:</p>
+        <p>Cuando un técnico reporta una falla grave en el checklist o deja un ascensor <strong>Fuera de Servicio / Reparación Urgente</strong>, salta una <strong>alerta en tiempo real</strong> abajo a la derecha (sin tapar los botones de trabajo) en Secretaría y en la pantalla del Firmante. Tanto las fallas críticas del checklist como las paradas de calle ingresan automáticamente en <strong>Avisos a la ECA</strong> como <em>Pendiente de revisión</em>: podés bajar el <strong>PDF Legal MAICON S.R.L.</strong> y al tocar <strong>Aprobar y enviar</strong> el sistema dispara automáticamente:</p>
         <ul>
           <li><strong>Mensaje privado por Chat Operativo al Firmante</strong> (con enlace directo al informe, válido por 7 días sin contraseña).</li>
           <li><strong>Mensaje privado por Chat Operativo a la ECA</strong> del edificio.</li>
@@ -470,9 +471,12 @@
           <h2>6. Portal Firmante (RT Legal)</h2>
           <div class="badges"><span class="badge">Firma AGC</span><span class="badge">Auditoría visual</span></div>
         </div>
-        <p>Es el panel de revisión rápida donde el profesional legal controla todas las máquinas asignadas del mes. Al tocar <strong>Auditar Informe y Fotos</strong> revisa en una sola ventana el estado de la visita, las <strong>fotos obligatorias (✓ PRESENTE)</strong> y la <strong>firma del encargado (✓ FIRMADO)</strong> para autorizar la firma AGC con un clic o devolverlo a Secretaría para corrección (plazo de 5 días hábiles).</p>
-        <figure class="shot"><img src="imagenes/13-portal-firmante.png" alt="Portal Firmante" /><figcaption><span>Resumen mensual y tarjetas de ascensores asignados al Firmante</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
-        <figure class="shot"><img src="imagenes/13b-firmante-auditoria.png" alt="Ventana de auditoría técnica" /><figcaption><span>Auditoría Técnica: fotos obligatorias, firma del consorcio y botón Autorizar Firma AGC</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+        <p>Es el panel de revisión rápida donde el profesional legal controla todas las máquinas asignadas del mes (con menú lateral limpio mostrando sólo sus secciones). Si un técnico reportó un equipo <strong>Fuera de Servicio</strong> o para <strong>Reparación Urgente</strong>, la tarjeta destaca el aviso en rojo/ámbar con el motivo y botones para <strong>Confirmar parada</strong> o <strong>Rechazar parada</strong>. Al tocar <strong>Auditar Informe y Fotos</strong> revisa en una sola ventana el estado de la visita, las <strong>fotos obligatorias (✓ PRESENTE)</strong> y la <strong>firma del encargado sobre fondo blanco (✓ FIRMADO)</strong> para autorizar la firma AGC con un clic o devolverlo a Secretaría para corrección (plazo de 5 días hábiles).</p>
+        <div class="grid-2">
+          <figure class="shot"><img src="imagenes/13c-firmante-alerta-parada.png" alt="Portal Firmante con alerta de parada" /><figcaption><span>Alerta de equipo Fuera de Servicio con botones Confirmar y Rechazar parada</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+          <figure class="shot"><img src="imagenes/13d-firmante-menu-rol.png" alt="Portal Firmante menú por rol y aviso de falla" /><figcaption><span>Menú lateral exclusivo del Firmante y aviso de falla crítica abajo a la derecha</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+        </div>
+        <figure class="shot"><img src="imagenes/13b-firmante-auditoria.png" alt="Ventana de auditoría técnica" /><figcaption><span>Auditoría Técnica: fotos obligatorias, firma del consorcio legible y botón Autorizar Firma AGC</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
       </section>
 
       <!-- 7. PORTAL ECA -->
@@ -481,7 +485,7 @@
           <h2>7. Portal ECA (Empresas Conservadoras)</h2>
           <div class="badges"><span class="badge">Sólo consulta</span><span class="badge new">Remito y Acuse Legal</span></div>
         </div>
-        <p>Cada conservadora accede únicamente a sus edificios y alertas:</p>
+        <p>Cada conservadora accede únicamente a sus edificios y alertas (con menú lateral limpio sólo con sus secciones) y el portal abre automáticamente en el <strong>mes vigente</strong>. Cuando entra Secretaría o el Administrador, el selector incluye todas las conservadoras reales creadas en <em>Usuarios y permisos</em>:</p>
         <ul>
           <li><strong>Alertas Críticas de Flota:</strong> aparecen automáticamente cuando un ascensor queda <em>Fuera de Servicio</em> o en <em>Reparación Urgente</em>, mostrando la foto de la cabina y el botón <strong>Descargar Remito de Notificación</strong> (que deja asentado el <strong>Acuse de Recibo Legal</strong>; sin acuse el sistema recuerda a las 24 h y avisa a Secretaría a las 48 h).</li>
           <li><strong>Medidor de Cobertura Mensual:</strong> porcentaje de flota certificada ante AGC y contadores de Inspeccionadas, Firmadas, Pendientes y Con Advertencia.</li>
@@ -529,8 +533,8 @@
           <h2>10. Administración de usuarios y permisos</h2>
           <div class="badges"><span class="badge">Solo Administrador</span><span class="badge green">Cierre remoto</span></div>
         </div>
-        <p>Creá cuentas para cada integrante del equipo y asigná a qué empresa pertenece cada cuenta de ECA. Recomendamos dejar la contraseña vacía al crear un usuario para que elija su propia clave desde <em>Olvidé mi contraseña</em>. Si un técnico pierde o le roban el celular, tocá <strong>Cerrar sesiones</strong> para bloquear su acceso en el acto.</p>
-        <figure class="shot"><img src="imagenes/17-usuarios-y-permisos.png" alt="Usuarios y permisos" /><figcaption><span>Alta de cuentas, asignación de perfiles y cierre remoto de sesiones</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+        <p>Creá cuentas para cada integrante del equipo cargando su <strong>Email</strong> y <strong>Teléfono (opcional)</strong> —ambos se autocompletan después al armar la terna de cada edificio— y asigná a qué empresa pertenece cada cuenta de ECA. También podés editar el teléfono de cualquier cuenta existente con el botón <strong>Editar</strong>. Recomendamos dejar la contraseña vacía al crear un usuario para que elija su propia clave desde <em>Olvidé mi contraseña</em>. Si un técnico pierde o le roban el celular, tocá <strong>Cerrar sesiones</strong> para bloquear su acceso en el acto.</p>
+        <figure class="shot"><img src="imagenes/17-usuarios-y-permisos.png" alt="Usuarios y permisos" /><figcaption><span>Alta de cuentas con campo Teléfono opcional, edición de contacto y cierre remoto de sesiones</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
       </section>
 
       <!-- 11. CANALES DE AVISO -->

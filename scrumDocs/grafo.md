@@ -1,6 +1,6 @@
 # Grafo de Dependencias -- mant_asc
 
-_Generado automaticamente el 2026-12-15T01:32:24.586Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-15T13:05:14.518Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ```mermaid
 graph TD
@@ -180,6 +180,7 @@ graph TD
     REQ_1797258032370["RF-08: Ampliar los mapas de la Capital Federal a toda la provincia de Buenos Aires"]
     REQ_1797267160714["RF-09: Mostrar en formato de 24 horas y hora de Buenos Aires las fechas del informe de falla crítica"]
     REQ_1797267290872["RF-10: Señalar en «Avisos a la ECA» las fallas ya solucionadas y permitir cerrar su aviso sin enviarlo"]
+    REQ_1797339907870["RF-11: [FIX] Mantener visible el campo para escribir del Chat por encima de la barra inferior en el celular"]
   end
   REQ_1791560828605 --> REQ_1791909582859
   REQ_1791909582859 --> REQ_1791910394885

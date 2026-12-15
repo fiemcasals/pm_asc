@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-15T16:32:51.337Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-15T16:37:57.574Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -46,7 +46,7 @@ Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indi
 | 38 | RF-04 | [FIX] Cerrar la sesión y volver al ingreso cuando la sesión vence con la app abierta | HU-14 | — | — | production ✓✓ | germanG | — | — |
 | 39 | RF-11 | [FIX] Mantener visible el campo para escribir del Chat por encima de la barra inferior en el celular | HU-20 | — | — | production ✓✓ | gonza | — | — |
 | 40 | RF-01 | Preparar en el servidor la carpeta de los archivos del mapa | RO-02 | — | — | Hacer | germanG | — | — |
-| 41 | RNF-02 | Generar los dos archivos del mapa: la provincia en línea y el paquete sin señal | HU-20 | — | — | Hacer | germanG | — | — |
+| 41 | RNF-02 | Generar los dos archivos del mapa: la provincia en línea y el paquete sin señal | HU-20 | — | — | Haciendo | germanG | — | — |
 | 42 | RF-01 | API y Modelo de Datos de Consorcios y Máquinas | HU-01 | — | — | production ✓✓ | germanG | RF-01 | — |
 | 43 | RF-01 | API de autenticación y roles | HU-14 | — | — | production ✓✓ | germanG | RF-01 | — |
 | 44 | RF-02 | FIX: Corregir contraste de textos y contenedores en Modo Oscuro | HU-12 | M1: Administración y Asignaciones (Secretaría) | — | production ✓✓ | gonza | RF-01 | — |
@@ -300,6 +300,7 @@ PR #163 contra dev (commit 9a6a73f2). 5 criterios probados: npm run verify (API 
 - Estimado: 3h
 
 ### RNF-02 — Generar los dos archivos del mapa: la provincia en línea y el paquete sin señal
+Inicio de desarrollo de la tarea. Alcance: script npm run mapa:provincia con el CLI oficial pmtiles (extract y merge), sus verificaciones, .gitignore, documentación y pruebas. Fuera de alcance: subir los archivos al servidor (RO-02) y cambiar la app web (RF-08).
 - Estimado: 7h
 
 ### RF-01 — API y Modelo de Datos de Consorcios y Máquinas

@@ -1,6 +1,6 @@
 # Tareas -- mant_asc
 
-_Generado automaticamente el 2026-12-15T13:44:37.015Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-15T13:50:20.980Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -1645,6 +1645,19 @@ Hoy el archivo del mapa sale de apps/web/public/mapa/, junto con la web (RF-06 d
 4. Un nombre con ../, barras o %2e%2e, o que no termine en .pmtiles, no entrega nada fuera de MAPA_DIR.
 5. Con MAPA_DIR sin definir, la API arranca igual y el endpoint responde 404 con un mensaje claro, sin romper el resto.
 6. Un Range fuera del archivo responde 416 con Content-Range: bytes */<tamaño>.
+
+### RNF-02: Generar los dos archivos del mapa: la provincia en línea y el paquete sin señal (No funcional)
+
+Hoy el mapa se genera con npm run mapa:generar, que baja mosaico por mosaico; para la provincia entera serían unos 750 mil pedidos. Esta tarea agrega un script que usa el CLI oficial pmtiles (extract y merge, versión 1.31.2) para producir dos archivos fuera del repositorio. En línea: la provincia (recuadro -63.40,-41.10,-56.60,-33.20), zoom 0 a 15, unos 265 MB. Sin señal: la provincia hasta zoom 10 más el detalle de zoom 11 a 15 en conurbano y Gran La Plata (recuadro -58.95,-35.05,-57.80,-34.35), unos 52 MB. No sube los archivos a ningún servidor ni cambia la app web.
+
+**Condiciones de aprobación**
+
+1. Un solo comando, npm run mapa:provincia, genera en una carpeta indicada provincia-ba.pmtiles y sin-senal.pmtiles, y deja junto a ellos un LEEME.txt con la fecha de la compilación de Protomaps usada y la atribución de OpenStreetMap (ODbL).
+2. provincia-ba.pmtiles tiene en su encabezado zoom 0 a 15 y el recuadro de la provincia, y pesa menos de 300 MB.
+3. sin-senal.pmtiles pesa 60 MB o menos, medido en MiB, el mismo cálculo que usa la app.
+4. El script comprueba los mosaicos y falla si algo no está: en línea, hay mosaicos de zoom 14 con contenido en La Plata, Mar del Plata y Bahía Blanca; sin señal, CABA y La Plata tienen contenido a zoom 15, y Mar del Plata lo tiene a zoom 10 y no a zoom 11.
+5. Si no hay red, si falta el CLI o si la compilación pedida ya no existe, el script se detiene con un mensaje claro que dice qué hacer. Protomaps solo conserva compilaciones recientes y el script acepta --build AAAAMMDD.
+6. Los archivos generados nunca entran a git: .gitignore los cubre y el script no escribe dentro de apps/web/public/.
 
 ## RO-01: RO-01: Setup del proyecto y entorno de desarrollo verificable
 

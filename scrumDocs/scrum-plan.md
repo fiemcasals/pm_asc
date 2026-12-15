@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-15T13:50:16.985Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-15T13:51:42.605Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -52,16 +52,16 @@ Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indi
 | 44 | RF-01 | API de autenticación y roles | HU-14 | — | — | production ✓✓ | germanG | RF-01 | — |
 | 45 | RF-02 | FIX: Corregir contraste de textos y contenedores en Modo Oscuro | HU-12 | M1: Administración y Asignaciones (Secretaría) | — | production ✓✓ | gonza | RF-01 | — |
 | 46 | RF-04 | Componente de mapa con pines por estado, zoom y nombres que no se pisan | HU-16 | — | — | production ✓✓ | germanG | RF-03 | — |
-| 47 | RF-08 | Ampliar los mapas de la Capital Federal a toda la provincia de Buenos Aires | HU-20 | — | — | Hacer | germanG | RF-03 | — |
-| 48 | RF-02 | El informe cerrado exige y sella las fotos obligatorias de cada equipo en uso | HU-18 | — | — | production ✓✓ | germanG | RF-11 | — |
-| 49 | RF-04 | La API del chat rechaza con un mensaje claro lo que no corresponde en vez de fallar o guardarlo | HU-19 | — | — | production ✓✓ | dev-ma-2 | RF-03 | — |
-| 50 | RF-09 | El chat marca lo que no leíste: contador por conversación, en el menú y en el título de la pestaña | HU-19 | — | — | production ✓✓ | dev-ma-2 | RF-02, RF-03 | — |
-| 51 | RF-16 | Los avisos aprobados por la Secretaría llegan al Firmante por el chat interno | HU-11 | — | — | production ✓✓ | germanG | RF-07 | — |
-| 52 | RF-12 | La ECA entra al chat: sólo conversaciones privadas con la Secretaría, el Administrador y la gente de sus edificios, nunca el grupo general ni otra ECA | HU-19 | — | — | production ✓✓ | germanG | RF-07 | — |
-| 53 | RF-09 | [FIX] Las alertas dejan de llevar la foto adentro: el remito, el aviso y el backoffice la piden por la ruta | HU-10 | — | — | production ✓✓ | dev-ma-2 | RF-12 | — |
-| 54 | RF-11 | [FIX] Las pruebas de integración que todavía usan máquinas de ejemplo prueban con un edificio propio | HU-08 | — | — | production ✓✓ | dev-ma-2 | RF-10, RF-08 | — |
-| 55 | RF-02 | Asignar la terna al crear un consorcio y mostrar el mes actual y ECAs reales en Portal ECA | HU-20 | — | — | production ✓✓ | gonza | RF-01 | — |
-| 56 | RF-03 | Permitir cargar y editar el teléfono en Usuarios y permisos | HU-20 | — | — | production ✓✓ | germanG | RF-01 | — |
+| 47 | RF-02 | El informe cerrado exige y sella las fotos obligatorias de cada equipo en uso | HU-18 | — | — | production ✓✓ | germanG | RF-11 | — |
+| 48 | RF-04 | La API del chat rechaza con un mensaje claro lo que no corresponde en vez de fallar o guardarlo | HU-19 | — | — | production ✓✓ | dev-ma-2 | RF-03 | — |
+| 49 | RF-09 | El chat marca lo que no leíste: contador por conversación, en el menú y en el título de la pestaña | HU-19 | — | — | production ✓✓ | dev-ma-2 | RF-02, RF-03 | — |
+| 50 | RF-16 | Los avisos aprobados por la Secretaría llegan al Firmante por el chat interno | HU-11 | — | — | production ✓✓ | germanG | RF-07 | — |
+| 51 | RF-12 | La ECA entra al chat: sólo conversaciones privadas con la Secretaría, el Administrador y la gente de sus edificios, nunca el grupo general ni otra ECA | HU-19 | — | — | production ✓✓ | germanG | RF-07 | — |
+| 52 | RF-09 | [FIX] Las alertas dejan de llevar la foto adentro: el remito, el aviso y el backoffice la piden por la ruta | HU-10 | — | — | production ✓✓ | dev-ma-2 | RF-12 | — |
+| 53 | RF-11 | [FIX] Las pruebas de integración que todavía usan máquinas de ejemplo prueban con un edificio propio | HU-08 | — | — | production ✓✓ | dev-ma-2 | RF-10, RF-08 | — |
+| 54 | RF-02 | Asignar la terna al crear un consorcio y mostrar el mes actual y ECAs reales en Portal ECA | HU-20 | — | — | production ✓✓ | gonza | RF-01 | — |
+| 55 | RF-03 | Permitir cargar y editar el teléfono en Usuarios y permisos | HU-20 | — | — | production ✓✓ | germanG | RF-01 | — |
+| 56 | RF-08 | Ampliar los mapas de la Capital Federal a toda la provincia de Buenos Aires | HU-20 | — | — | Hacer | germanG | RF-03, RF-01, RNF-01, RNF-02 | — |
 | 57 | RF-02 | UI de Secretaría: Carga y Ficha de Edificios y Máquinas | HU-01 | — | — | production ✓✓ | gonza | RF-01 | — |
 | 58 | RF-01 | API de Asignación Tripartita de Roles por Edificio | HU-02 | — | — | production ✓✓ | germanG | RF-01 | — |
 | 59 | RNF-01 | Rechazar con 400 los textos que la base no puede guardar (carácter NUL) | HU-01 | — | — | production ✓✓ | germanG | RF-01 | — |
@@ -321,9 +321,6 @@ PR #23 abierto contra dev (https://github.com/fiemcasals/pm_asc/pull/23). Commit
 PR #93 contra dev. MapaEdificios (MapLibre) sobre el mapa base propio, con el mismo contrato de datos que el dibujo anterior: pines por latitud y longitud reales (error de 0,11 % a 0,52 % en el navegador), zoom y desplazamiento, encuadre de todos los edificios, nombres que no se pisan (rojos primero, y a la izquierda del pin si a la derecha no entran), pines accesibles con teclado, tema claro y oscuro, modo editable con 6 decimales y pin arrastrable, y celular de 360 px sin conexión. marcadores.test.ts 26/26, verify API 1143 y web 565, test:int 188, build OK, RF-04-entrega.sh 7/7. Guía visual con 6 capturas de Playwright. Mínimo necesario fuera de lo pedido: el tipo MarcadorMapa pasó a mapa/marcadores.ts y el componente viejo lo reexporta. Al probar en el navegador aparecieron y se corrigieron 3 defectos: nombres sin dibujar en tema claro, edificios sin reencuadrar al bajar el mapa, y nombres cortados en el borde derecho. No se probó el pellizco con dos dedos ni un celular físico. Nada usa el componente hasta HU-16/RF-05: mergear antes.
 - Estimado: 12h
 
-### RF-08 — Ampliar los mapas de la Capital Federal a toda la provincia de Buenos Aires
-- Estimado: 0h
-
 ### RF-02 — El informe cerrado exige y sella las fotos obligatorias de cada equipo en uso
 PR #110 contra dev. POST /api/informes-visita exige las fotos obligatorias de cada equipo en uso: el frente de cabina y botonera (obligatoria:frente) y, si es de tracción o montavehículos, los cables (obligatoria:cables); el hidráulico lleva sólo la del frente y un equipo fuera de servicio no las necesita. Si falta alguna, o no es una imagen en data URL (jpeg, png o webp) de hasta 2 MB, responde 400 «Datos inválidos» con un mensaje por foto que nombra el equipo y la foto, y no guarda nada. Las fotos viajan en `fotos` del equipo, así que ya quedan dentro del contenido sellado (SHA-256): no cambió el cálculo del hash y alterar una por fuera de la API se detecta en la verificación. La regla se aplica sólo al cerrar: los informes anteriores se siguen leyendo, listando y verificando. Se actualizaron los datos de prueba de la API y los scripts de entrega de HU-18 (RF-01, RNF-01, RNF-02), que armaban informes sin fotos. Pruebas: npm run verify con tipos bien, API 1278/1278 (28 nuevas) y web 621/621; test:int de informes contra PostgreSQL real 23/23 (3 nuevas); RF-02-entrega.sh 23 ok y con --carga 50, 50 informes válidos y 50 rechazados sin respuestas inesperadas (válidos p95 62 ms, rechazados p95 14 ms); los scripts viejos de HU-18 siguen en verde (RF-01 24, RNF-01 18, RNF-02 15). Límites: se mergea después de HU-17 RF-11 (PR #109); con sólo este cambio en dev la pantalla actual del RT no hace sacar las fotos y no podría cerrar informes; la decisión es de German (23/11/2026) y falta confirmarla con MAICON; la API controla que haya una imagen, no que sea del frente o de los cables. Es una tarea de API: no cambia ninguna pantalla, así que la guía es un recorrido por la API sin capturas. Detalle en docs/pruebas/hu-18-hu-18-cierre-firma-y-envio-del/RF-02-entrega.md y RF-02-fotos-obligatorias-del-informe.md.
 - Estimado: 6h
@@ -356,6 +353,9 @@ PR #137 contra dev. Al aprobar un aviso de falla crítica, el Firmante del edifi
 ### RF-03 — Permitir cargar y editar el teléfono en Usuarios y permisos
 PR #152 contra dev, commit eb3a8260. El alta acepta teléfono opcional (hasta 50 caracteres) y queda en usuarios.telefono; se edita o borra con PUT /api/usuarios/:id/telefono (nuevo, solo Administrador); la terna lo completa junto con el email. PUT /api/usuarios/:id/contacto no cambió. Se actualizó un test existente (usuarios-listado) porque el listado ahora trae telefono. npm run verify: API 1821 y web 1087 tests en verde; test:int: 338 en verde. RF-03-entrega.sh --carga 200: 0 errores, p95 10,1 ms. Fuera de esta Tarea y previo a ella: POST /api/usuarios responde 500 si el email ya existe.
 - Estimado: 2h
+
+### RF-08 — Ampliar los mapas de la Capital Federal a toda la provincia de Buenos Aires
+- Estimado: 16h
 
 ### RF-02 — UI de Secretaría: Carga y Ficha de Edificios y Máquinas
 PR #7 abierto contra dev. Implementados FormularioConsorcio con grilla dinamica, FichaConsorcio, SecretariaView (layout Master-Detail) y 6 tests Vitest en verde.

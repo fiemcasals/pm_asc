@@ -1,6 +1,6 @@
 # Tareas -- mant_asc
 
-_Generado automaticamente el 2026-12-15T13:42:40.399Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-15T13:42:58.556Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -1655,4 +1655,8 @@ El mapa de toda la provincia (RF-08 de HU-20) pesa unos 265 MB en línea y unos 
 
 **Condiciones de aprobación**
 
-_Sin condiciones de aprobación cargadas: pedíselas al Project Manager o al Scrum Master antes de darlo por terminado._
+1. El volumen donde va la carpeta tiene al menos 1 GB libre: df -h sobre esa ruta lo muestra.
+2. La carpeta está fuera de la carpeta del despliegue: tras un redeploy de la app, un archivo de prueba puesto ahí sigue existiendo.
+3. El usuario con el que corre la API puede leer la carpeta: listar su contenido con ese usuario muestra el archivo de prueba sin error.
+4. MAPA_DIR está definida en la configuración del servicio de la API, junto a sus otras variables, y apunta a esa carpeta.
+5. Quedó escrito en docs/ cómo subir un archivo nuevo sin que alguien lo lea a medio escribir: se copia con nombre temporal y se renombra al terminar.

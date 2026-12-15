@@ -7,7 +7,7 @@ import { PanelMapaSinConexion } from '../mapa/PanelMapaSinConexion';
 import { filterCommandItems, type Vista } from './command';
 import { IconMapa } from './Icons';
 import { IndicadorEstado, textoDelIndicador } from './IndicadorEstado';
-import { NAV_ITEMS, NAV_RT, comandosDeNavegacion, itemsDeNavegacion } from './navegacion';
+import { NAV_ITEMS, NAV_RT, comandosDeNavegacion, filasBarraMovil, itemsDeNavegacion } from './navegacion';
 
 // HU-12 RF-04 — se retira la telemetría de «Estado del sistema»; la pestaña pasa a ser «Mapa sin conexión».
 const TEXTOS_DE_LA_TELEMETRIA = /estado del sistema|telemetr|salud|postgis|service worker|backend|nestjs/i;
@@ -130,6 +130,39 @@ describe('el cartel de falla crítica no tapa el encabezado (HU-20 RF-04)', () =
   it('deja lugar al final de la página, con la especificidad que le gana al relleno de .neo-main.page', () => {
     expect(estilos).toContain('.neo-main.page:has(.falla-toast) {');
     expect(neo).toContain('.neo-main.page:has(.falla-toast) {');
+  });
+});
+
+describe('el campo de escritura del Chat queda por encima de la barra inferior en el celular (HU-20 RF-11)', () => {
+  const leer = (ruta: string) => readFileSync(fileURLToPath(new URL(ruta, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
+  const neo = leer('../neo.css');
+  const chat = leer('../chat/chat.css');
+
+  it.each([
+    ['rt_calle', 1],
+    ['firmante', 1],
+    ['eca', 1],
+    ['secretaria', 2],
+    ['administrador', 2],
+  ] as const)('la barra inferior del rol %s ocupa %i fila(s)', (rol, filasEsperadas) => {
+    expect(filasBarraMovil(itemsDeNavegacion(rol).length)).toBe(filasEsperadas);
+  });
+
+  it('en pantallas de celular el contenedor del Chat se ajusta entre el encabezado y la barra inferior sin min-height de 550px', () => {
+    expect(neo).toContain('.neo-main.page:has(.chat-contenedor) {');
+    expect(neo).toContain('var(--neo-mobile-nav-h, var(--neo-mobile-nav-fallback, 124px))');
+    expect(neo).toContain('.neo-main.page:has(.chat-contenedor) .chat-contenedor {');
+    expect(neo).toContain('min-height: 220px;');
+  });
+
+  it('mantiene compatibilidad con el círculo flotante y la tarjeta expandida de falla crítica (RF-07)', () => {
+    expect(neo).toContain('.neo-main.page:has(.chat-contenedor):has(.falla-circulo) {');
+    expect(neo).toContain('.neo-main.page:has(.chat-contenedor):has(.falla-toast) {');
+  });
+
+  it('los paneles internos del Chat permiten achicarse (min-height: 0) para desplazar solo el área de mensajes', () => {
+    expect(chat).toMatch(/\.chat-canales-panel \{[^}]*min-height: 0;/);
+    expect(chat).toMatch(/\.chat-conversacion-panel \{[^}]*min-height: 0;/);
   });
 });
 

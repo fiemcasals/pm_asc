@@ -1,6 +1,6 @@
 # Tareas -- mant_asc
 
-_Generado automaticamente el 2026-12-15T14:13:40.857Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-15T16:14:47.590Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -1684,12 +1684,43 @@ Inicializar el monorepo (web React+Vite PWA, API NestJS, PostgreSQL+PostGIS en D
 
 ### RF-01: Preparar en el servidor la carpeta de los archivos del mapa (Funcional)
 
-El mapa de toda la provincia (RF-08 de HU-20) pesa unos 265 MB en línea y unos 52 MB el paquete sin señal, y no entran en el repositorio. Esta tarea deja lista, dentro del volumen del VPS, la carpeta de donde la API los va a servir, y la variable de entorno MAPA_DIR que apunta a ella.
+El mapa de toda la provincia (RF-08 de HU-20) pesa unos 265 MB en línea y unos 52 MB el paquete sin señal. No entran en el repositorio ni conviene hornearlos en la imagen de Docker: cada deploy cargaría 320 MB más. Esta tarea deja en el VPS una carpeta fuera de git, montada en el contenedor web de maicon, desde donde su nginx sirve los archivos por rangos (HTTP Range), como ya se hace con el manual de uso. No hace falta ningún servicio nuevo.
+
+Quién la hace: quien administra el VPS (el desarrollador no tiene acceso por SSH). QA comprueba las condiciones 3, 4 y 5 desde afuera, con las URL públicas; la 1 y la 2 se comprueban con la salida de los comandos, que se deja como evidencia.
+
+Decisión de diseño: la carpeta se monta en una subcarpeta, /mapa/archivos/, y NO sobre /mapa. En /mapa/fuentes/ y /mapa/sprites/ viven las tipografías y los íconos que la app sirve desde su propia imagen: montar encima las taparía y el mapa quedaría sin letras. /mapa/caba.pmtiles queda donde está, para los celulares que todavía tienen la versión vieja de la app.
+
+Pasos (la ruta del compose y la de nginx salen del primer paso; no escribir acá IP, puertos ni claves):
+
+1. Mirar, sin cambiar nada:
+   docker inspect maico-web --format '{{json .Mounts}}'      (cómo se monta hoy el manual de uso)
+   docker exec maico-web cat /etc/nginx/conf.d/default.conf  (location /mapa, try_files, gzip)
+   df -h /
+
+2. Crear la carpeta, junto al compose que usa el deploy automático:
+   mkdir -p deploy/mapa && chmod 755 deploy/mapa
+
+3. En el servicio web de ese compose agregar el volumen (ruta de la derecha a confirmar con el paso 1) y confirmar que tenga restart: unless-stopped:
+   volumes:
+     - ./deploy/mapa:/usr/share/nginx/html/mapa/archivos:ro
+   docker compose up -d web
+
+4. Probar con un archivo cualquiera:
+   head -c 2000000 /dev/urandom > deploy/mapa/prueba.pmtiles
+   curl -sI -H "Range: bytes=0-99" https://<dominio>/mapa/archivos/prueba.pmtiles   (esperar 206 y Content-Range, sin Content-Encoding)
+   curl -sI https://<dominio>/mapa/archivos/no-existe.pmtiles                        (esperar 404, no 200)
+   curl -sI https://<dominio>/mapa/caba.pmtiles                                      (esperar 200)
+   rm deploy/mapa/prueba.pmtiles
+
+5. Los archivos reales los genera RNF-02 y se suben después de esta tarea. Se copian con extensión .tmp y se renombran al terminar, para que nadie lea un archivo a medio escribir.
+
+Conviene guardar una copia de los dos archivos ya generados fuera del servidor: Protomaps solo conserva compilaciones recientes y regenerarlos da una versión más nueva de los datos.
 
 **Condiciones de aprobación**
 
-1. El volumen donde va la carpeta tiene al menos 1 GB libre: df -h sobre esa ruta lo muestra.
-2. La carpeta está fuera de la carpeta del despliegue: tras un redeploy de la app, un archivo de prueba puesto ahí sigue existiendo.
-3. El usuario con el que corre la API puede leer la carpeta: listar su contenido con ese usuario muestra el archivo de prueba sin error.
-4. MAPA_DIR está definida en la configuración del servicio de la API, junto a sus otras variables, y apunta a esa carpeta.
-5. Quedó escrito en docs/ cómo subir un archivo nuevo sin que alguien lo lea a medio escribir: se copia con nombre temporal y se renombra al terminar.
+1. Existe la carpeta deploy/mapa/ en el servidor, fuera de git, y el disco tiene al menos 1 GB libre: df -h lo muestra.
+2. La carpeta está montada en solo lectura en el contenedor web, en /mapa/archivos/, desde el compose que usa el deploy automático (un redeploy no la pierde), y el servicio web tiene restart: unless-stopped.
+3. Un archivo de prueba puesto en la carpeta, pedido por el dominio público con Range: bytes=0-99, responde 206 con Content-Range y sin Content-Encoding.
+4. Un archivo que no existe en /mapa/archivos/ responde 404, nunca 200 con la página de la app.
+5. Después del montaje, /mapa/caba.pmtiles, una tipografía (/mapa/fuentes/Noto%20Sans%20Regular/0-255.pbf) y un ícono (/mapa/sprites/light.json) siguen respondiendo 200.
+6. Quedó escrito en docs/, sin IP, puertos ni claves: dónde está la carpeta, cómo se sube un archivo sin que alguien lo lea a medio escribir (copiar con nombre temporal y renombrar), dónde está el original, cómo se regenera (RNF-02) y que hay una copia de los archivos generados fuera del servidor.

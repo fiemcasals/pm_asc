@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-15T13:42:36.051Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-15T13:42:54.699Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 

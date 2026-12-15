@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-15T13:51:42.605Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-15T14:07:44.260Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -44,7 +44,7 @@ Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indi
 | 36 | RF-03 | [FIX] El Portal ECA y la vista de firma usan el mes actual en hora de Buenos Aires, no noviembre fijo ni el mes en UTC | HU-09 | — | — | production ✓✓ | dev-ma-2 | — | — |
 | 37 | RF-01 | Elegir usuarios reales del sistema en Asignación de Roles de Trabajo | HU-20 | — | — | production ✓✓ | gonza | — | — |
 | 38 | RF-04 | [FIX] Cerrar la sesión y volver al ingreso cuando la sesión vence con la app abierta | HU-14 | — | — | production ✓✓ | germanG | — | — |
-| 39 | RF-11 | [FIX] Mantener visible el campo para escribir del Chat por encima de la barra inferior en el celular | HU-20 | — | — | tested ✓ | gonza | — | — |
+| 39 | RF-11 | [FIX] Mantener visible el campo para escribir del Chat por encima de la barra inferior en el celular | HU-20 | — | — | production ✓✓ | gonza | — | — |
 | 40 | RF-01 | Preparar en el servidor la carpeta de los archivos del mapa | RO-02 | — | — | Hacer | germanG | — | — |
 | 41 | RNF-01 | La API sirve los archivos del mapa desde la carpeta del servidor, con rangos | HU-20 | — | — | Hacer | germanG | — | — |
 | 42 | RNF-02 | Generar los dos archivos del mapa: la provincia en línea y el paquete sin señal | HU-20 | — | — | Hacer | germanG | — | — |

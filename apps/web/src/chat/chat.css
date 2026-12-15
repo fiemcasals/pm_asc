@@ -15,6 +15,7 @@
 .chat-canales-panel {
   width: 320px;
   min-width: 280px;
+  min-height: 0;
   border-right: 1px solid var(--border-subtle, #2e3440);
   background: var(--bg-sidebar, #181b22);
   display: flex;
@@ -151,6 +152,7 @@
 /* Columna Derecha: Ventana de Conversación */
 .chat-conversacion-panel {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   background: var(--bg-surface, #1e222b);

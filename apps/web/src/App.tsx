@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AdminUsuarios } from './admin/AdminUsuarios';
 import { ConsentimientoUbicacion } from './auth/ConsentimientoUbicacion';
 import { Login } from './auth/Login';
@@ -31,7 +31,7 @@ import { type ThemeMode, type Vista } from './ui/command';
 import { GlobalSearch } from './ui/GlobalSearch';
 import { IconBrand, IconMoon, IconPanelLeft, IconSalir, IconSun } from './ui/Icons';
 import { IndicadorEstado } from './ui/IndicadorEstado';
-import { itemsDeNavegacion } from './ui/navegacion';
+import { filasBarraMovil, itemsDeNavegacion } from './ui/navegacion';
 import { textoContador } from './chat/noLeidos';
 import { useAvisosDelChat } from './chat/useAvisosDelChat';
 import { useNoLeidosChat } from './chat/useNoLeidosChat';
@@ -244,9 +244,37 @@ function Escritorio({ usuario, sinSenal, onCerrarSesion }: EscritorioProps) {
   }, [usuario.rol]);
 
   const currentNav = navItems.find((item) => item.id === vista) ?? navItems[0];
+  const shellRef = useRef<HTMLDivElement>(null);
+  const mobileNavRef = useRef<HTMLElement>(null);
+  const filasMovil = filasBarraMovil(navItems.length);
+
+  // HU-20 RF-11: medir la altura real de la barra inferior en el celular para que el Chat no quede detrás de ella.
+  useEffect(() => {
+    const nav = mobileNavRef.current;
+    const shell = shellRef.current;
+    if (!nav || !shell) return;
+    const actualizar = () => {
+      const alto = Math.ceil(nav.getBoundingClientRect().height);
+      if (alto > 0) shell.style.setProperty('--neo-mobile-nav-h', `${alto}px`);
+      else shell.style.removeProperty('--neo-mobile-nav-h');
+    };
+    actualizar();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(actualizar) : null;
+    ro?.observe(nav);
+    window.addEventListener('resize', actualizar);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', actualizar);
+      shell.style.removeProperty('--neo-mobile-nav-h');
+    };
+  }, [navItems.length]);
 
   return (
-    <div className={`neo-shell ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
+    <div
+      ref={shellRef}
+      className={`neo-shell ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}
+      data-mobile-nav-rows={filasMovil}
+    >
       {/* Sidebar Desktop estilo Linear */}
       <aside className="neo-sidebar" aria-label="Navegación principal">
         <div className="neo-sidebar-top">
@@ -408,7 +436,7 @@ function Escritorio({ usuario, sinSenal, onCerrarSesion }: EscritorioProps) {
       </div>
 
       {/* Barra inferior mobile PWA */}
-      <nav className="neo-mobile-nav" aria-label="Navegación móvil">
+      <nav ref={mobileNavRef} className="neo-mobile-nav" aria-label="Navegación móvil">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = vista === item.id;

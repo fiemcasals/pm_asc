@@ -1,6 +1,6 @@
 # Tareas -- mant_asc
 
-_Generado automaticamente el 2026-12-15T16:32:17.024Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-15T16:32:56.004Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -1584,10 +1584,11 @@ Actualizar las guías y scripts de entrega de HU-06 y de HU-20 RF-04 que dicen q
 Surge de las pruebas de HU-20. Hoy todos los mapas muestran únicamente la Capital Federal y no dejan desplazarse más allá: el archivo del mapa (caba.pmtiles, 11 MB) sólo trae esas calles y la app limita el arrastre a ese recuadro. Se quiere poder recorrer toda la provincia de Buenos Aires.
 
 Decisiones, medidas con la compilación de Protomaps del 14/12/2026:
-- En línea, la app lee un archivo de la provincia entera con todo el detalle (unos 265 MB, zoom 0 a 15), que sirve la API desde el volumen del servidor (RO-02 y RNF-01) y se genera con RNF-02. No entra en el repositorio, porque GitHub admite 100 MB por archivo.
+- En línea, la app lee un archivo de la provincia entera con todo el detalle (unos 265 MB, zoom 0 a 15), que el servidor web sirve por rangos desde una carpeta del servidor, /mapa/archivos/ (RO-02), y se genera con RNF-02. No entra en el repositorio, porque GitHub admite 100 MB por archivo.
 - Sin señal, «Descargar mapa para usar sin señal» baja un paquete de unos 52 MB: la provincia hasta zoom 10 más el detalle completo de CABA, conurbano y Gran La Plata.
 - Fuera de esa zona de detalle, sin señal, el mapa usa dos capas: la base de zoom 10 estirada por debajo y el detalle desde zoom 11 encima. En un prototipo, con una sola fuente el mapa queda gris desde zoom 11; con dos capas se ven rutas, costa, parques y nombres. Pasa de 71 a 141 capas, así que hay que medirlo en un celular de gama baja.
 - Los límites de arrastre tienen que coincidir con el recuadro del archivo (-63.40,-41.10,-56.60,-33.20), o aparece una franja gris.
+- Los dos archivos nuevos se piden en /mapa/archivos/provincia-ba.pmtiles y /mapa/archivos/sin-senal.pmtiles. /mapa/caba.pmtiles se deja donde está, para los celulares que todavía tienen la versión vieja de la app.
 
 Actualizar también los textos de pantalla y las guías que dicen «CABA».
 

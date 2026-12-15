@@ -1,6 +1,6 @@
 # Tareas -- mant_asc
 
-_Generado automaticamente el 2026-12-15T13:51:46.328Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-15T14:07:48.640Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 

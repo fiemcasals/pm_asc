@@ -20,6 +20,8 @@ export type ResultadoLogin =
 export const MENSAJE_SIN_CONEXION =
   'No hay conexión con el servidor. Para el primer ingreso hace falta señal.';
 export const MENSAJE_REVOCADA = 'Tu sesión fue cerrada por un Administrador. Volvé a ingresar.';
+/** Respaldo cuando el servidor rechaza la cookie sin decir por qué (venció, o la sesión ya no está). */
+export const MENSAJE_SESION_TERMINADA = 'Tu sesión terminó. Volvé a ingresar.';
 
 /** Clave del perfil guardado en el dispositivo. Nunca se guarda el token. */
 export const CLAVE_PERFIL = 'mant_asc_sesion';
@@ -40,24 +42,25 @@ export function getAccessToken(): string | null {
   return accessToken;
 }
 
-// ---- Aviso de revocación: la app se suscribe para cerrar la sesión y mostrar el motivo.
-type OyenteRevocacion = () => void;
-const oyentesRevocacion = new Set<OyenteRevocacion>();
+// ---- Aviso de cierre: la app se suscribe para volver al ingreso y mostrar el motivo.
+type OyenteCierre = (aviso: string) => void;
+const oyentesCierre = new Set<OyenteCierre>();
 
-/** Se llama cuando el servidor informa que un Administrador revocó la sesión. Devuelve cómo desuscribirse. */
-export function alRevocarse(oyente: OyenteRevocacion): () => void {
-  oyentesRevocacion.add(oyente);
-  return () => oyentesRevocacion.delete(oyente);
+/** Se llama cuando el servidor da la sesión por terminada (la revocaron o venció). Devuelve cómo desuscribirse. */
+export function alCerrarseLaSesion(oyente: OyenteCierre): () => void {
+  oyentesCierre.add(oyente);
+  return () => oyentesCierre.delete(oyente);
 }
 
 /**
- * Cierra la sesión en el dispositivo por revocación. Sólo borra el perfil y el token:
- * lo que el RT tenga pendiente de enviar queda guardado y no sale hasta un nuevo ingreso válido.
+ * Cierra la sesión en el dispositivo porque el servidor la dio por terminada. Sólo borra el perfil y
+ * el token: lo que el RT tenga pendiente de enviar queda guardado y no sale hasta un nuevo ingreso
+ * válido. Nunca se llama por falta de señal ni por un 5xx: ahí la sesión sigue valiendo.
  */
-function sesionRevocada(): void {
+function cerrarSesionTerminada(aviso: string): void {
   accessToken = null;
   borrarPerfil();
-  oyentesRevocacion.forEach((o) => o());
+  oyentesCierre.forEach((o) => o(aviso));
 }
 
 /** Pantalla inicial de cada rol. */
@@ -108,7 +111,8 @@ type RespuestaSesion =
   | { kind: 'rechazo'; status: number; message: string; motivo?: string }
   | { kind: 'sin-red' };
 
-async function pedirSesion(url: string, init: RequestInit): Promise<RespuestaSesion> {
+/** `porDefecto` es el mensaje cuando el servidor rechaza sin cuerpo: el del refresco lo lee un usuario. */
+async function pedirSesion(url: string, init: RequestInit, porDefecto?: string): Promise<RespuestaSesion> {
   let res: Response;
   try {
     res = await fetch(url, { ...init, credentials: 'same-origin' });
@@ -116,7 +120,7 @@ async function pedirSesion(url: string, init: RequestInit): Promise<RespuestaSes
     return { kind: 'sin-red' };
   }
   if (!res.ok) {
-    return { kind: 'rechazo', status: res.status, ...(await leerError(res, `Error ${res.status}`)) };
+    return { kind: 'rechazo', status: res.status, ...(await leerError(res, porDefecto ?? `Error ${res.status}`)) };
   }
   const body = (await res.json()) as { accessToken?: unknown; usuario?: unknown };
   if (typeof body.accessToken !== 'string' || !esUsuario(body.usuario)) {
@@ -175,7 +179,7 @@ export function restablecerPassword(token: string, password: string): Promise<Re
 let renovando: Promise<RespuestaSesion> | null = null;
 
 function renovar(): Promise<RespuestaSesion> {
-  renovando ??= pedirSesion('/api/auth/refresh', { method: 'POST' }).finally(() => {
+  renovando ??= pedirSesion('/api/auth/refresh', { method: 'POST' }, MENSAJE_SESION_TERMINADA).finally(() => {
     renovando = null;
   });
   return renovando;
@@ -210,9 +214,14 @@ export async function restaurarSesion(): Promise<SesionInicial> {
   return r.motivo === 'revocada' ? { kind: 'revocada' } : { kind: 'sin-sesion' };
 }
 
+/**
+ * La sesión se terminó del lado del servidor: la revocaron o venció. Quien lo recibe no reintenta el
+ * pedido y deja lo pendiente para después del próximo ingreso. El nombre quedó de la revocación, que
+ * fue el primer caso; `message` dice cuál de los dos fue.
+ */
 export class SesionRevocadaError extends Error {
-  constructor() {
-    super(MENSAJE_REVOCADA);
+  constructor(mensaje: string = MENSAJE_REVOCADA) {
+    super(mensaje);
     this.name = 'SesionRevocadaError';
   }
 }
@@ -234,22 +243,29 @@ export async function fetchConSesion(url: string, init: RequestInit = {}): Promi
 
   const error = await leerError(res.clone(), 'Error 401');
   if (error.motivo === 'revocada') {
-    sesionRevocada();
-    throw new SesionRevocadaError();
+    cerrarSesionTerminada(error.message);
+    throw new SesionRevocadaError(error.message);
   }
 
   const r = await renovar();
-  if (r.kind === 'rechazo' && r.motivo === 'revocada') {
-    sesionRevocada();
-    throw new SesionRevocadaError();
+  // El servidor rechazó la cookie: esa sesión ya no existe (la revocaron, venció, o el token de
+  // refresco —que sirve una sola vez— lo gastó otra pestaña). Cerrarla también acá, si no cada
+  // poller late contra un 401 para siempre y nadie vuelve nunca al ingreso.
+  if (r.kind === 'rechazo' && r.status < 500) {
+    cerrarSesionTerminada(r.message);
+    throw new SesionRevocadaError(r.message);
   }
+  // Sin señal o servidor caído (5xx): la sesión sigue valiendo y el RT sigue trabajando offline.
   if (r.kind !== 'ok') return res;
   guardarPerfil(r.usuario);
 
   res = await enviar();
-  if (res.status === 401 && (await leerError(res.clone(), '')).motivo === 'revocada') {
-    sesionRevocada();
-    throw new SesionRevocadaError();
+  if (res.status === 401) {
+    const segundo = await leerError(res.clone(), '');
+    if (segundo.motivo === 'revocada') {
+      cerrarSesionTerminada(segundo.message);
+      throw new SesionRevocadaError(segundo.message);
+    }
   }
   return res;
 }

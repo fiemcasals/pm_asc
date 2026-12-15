@@ -17,9 +17,11 @@
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm test --workspaces",
     "test:int": "npm run test:int -w apps/api",
-    "verify": "npm run typecheck && npm test",
+    "test:scripts": "node --test \"scripts/**/*.test.mjs\"",
+    "verify": "npm run typecheck && npm test && npm run test:scripts",
     "mapa:assets": "node scripts/mapa/descargar-assets.mjs",
-    "mapa:generar": "node scripts/mapa/generar-mapa-caba.mjs"
+    "mapa:generar": "node scripts/mapa/generar-mapa-caba.mjs",
+    "mapa:provincia": "node scripts/mapa/provincia.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.2.5",

@@ -41,12 +41,16 @@ describe('el archivo del mapa de CABA está en el repositorio (criterio 1)', () 
     });
   });
 
-  it('git no lo ignora: no hay ninguna regla activa en .gitignore para el archivo del mapa', () => {
+  it('git no lo ignora: la única regla activa de .gitignore sobre el mapa es la de la carpeta de archivos generados', () => {
+    // HU-20 RNF-02: `npm run mapa:provincia` deja los archivos de la provincia (~320 MB) en public/mapa/archivos/, y esa carpeta sí se ignora.
+    const carpetaGenerada = 'apps/web/public/mapa/archivos/';
     const reglas = readFileSync(`${raiz}.gitignore`, 'utf8')
       .split(/\r?\n/)
       .map((l) => l.trim())
       .filter((l) => l && !l.startsWith('#'));
-    expect(reglas.filter((r) => /pmtiles|public\/mapa/.test(r))).toEqual([]);
+    expect(reglas.filter((r) => /pmtiles|public\/mapa/.test(r))).toEqual([carpetaGenerada]);
+    // y esa carpeta no puede alcanzar al archivo de CABA, que está un nivel más arriba
+    expect(archivo.replaceAll('\\', '/')).not.toContain(`/${carpetaGenerada}`);
   });
 
   it('git lo trata como binario (no le cambia los saltos de línea)', () => {

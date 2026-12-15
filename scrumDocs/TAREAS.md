@@ -1,6 +1,6 @@
 # Tareas -- mant_asc
 
-_Generado automaticamente el 2026-12-15T13:50:20.980Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-15T13:51:46.328Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -1583,19 +1583,26 @@ Actualizar las guías y scripts de entrega de HU-06 y de HU-20 RF-04 que dicen q
 
 Surge de las pruebas de HU-20. Hoy todos los mapas muestran únicamente la Capital Federal y no dejan desplazarse más allá: el archivo del mapa (caba.pmtiles, 11 MB) sólo trae esas calles y la app limita el arrastre a ese recuadro. Se quiere poder recorrer toda la provincia de Buenos Aires.
 
-Peso estimado sobre la compilación actual de Protomaps: CABA y conurbano con todo el detalle, unos 51 MB; toda la provincia con todo el detalle, unos 280 MB; toda la provincia hasta zoom 10, unos 7 MB. El mapa completo no entra en el repositorio (GitHub admite hasta 100 MB por archivo), así que hay que servirlo de otra forma (ver HU-16 RF-06). Actualizar también los textos de pantalla y las guías que dicen «CABA».
+Decisiones, medidas con la compilación de Protomaps del 14/12/2026:
+- En línea, la app lee un archivo de la provincia entera con todo el detalle (unos 265 MB, zoom 0 a 15), que sirve la API desde el volumen del servidor (RO-02 y RNF-01) y se genera con RNF-02. No entra en el repositorio, porque GitHub admite 100 MB por archivo.
+- Sin señal, «Descargar mapa para usar sin señal» baja un paquete de unos 52 MB: la provincia hasta zoom 10 más el detalle completo de CABA, conurbano y Gran La Plata.
+- Fuera de esa zona de detalle, sin señal, el mapa usa dos capas: la base de zoom 10 estirada por debajo y el detalle desde zoom 11 encima. En un prototipo, con una sola fuente el mapa queda gris desde zoom 11; con dos capas se ven rutas, costa, parques y nombres. Pasa de 71 a 141 capas, así que hay que medirlo en un celular de gama baja.
+- Los límites de arrastre tienen que coincidir con el recuadro del archivo (-63.40,-41.10,-56.60,-33.20), o aparece una franja gris.
 
-En la documentación del cliente que está en el repositorio no hay ninguna definición que limite el mapa a la Capital ni que pida la provincia.
+Actualizar también los textos de pantalla y las guías que dicen «CABA».
 
 Fuera de alcance: el buscador de direcciones sigue encontrando sólo direcciones de CABA (HU-01 RF-07); fuera de la Capital el pin se marca a mano.
 
 **Condiciones de aprobación**
 
-1. En el Mapa del RT, el Semáforo de la Secretaría, el alta y la ficha del edificio y «Mapa sin conexión», el mapa se puede arrastrar y alejar hasta recorrer toda la provincia de Buenos Aires.
+1. En el Mapa del RT, el Semáforo de la Secretaría, el alta y la ficha del edificio y «Mapa sin conexión», el mapa se puede arrastrar y alejar hasta recorrer toda la provincia de Buenos Aires, y no se puede arrastrar más allá de su borde: no aparece ninguna franja gris.
 2. Con conexión, al acercarse en cualquier punto de la provincia (por ejemplo La Plata, Mar del Plata y Bahía Blanca) se ven las calles con sus nombres, sin zonas en blanco.
 3. Los mapas siguen abriendo donde abren hoy (la Capital o los edificios a mostrar), sin arrancar alejados a toda la provincia.
 4. En el alta de un consorcio se puede fijar a mano el pin en un punto de la provincia fuera de la Capital, y el edificio aparece en ese lugar en los demás mapas.
-5. La descarga para usar sin señal pesa 60 MB o menos, y en modo avión se ven CABA y el conurbano con calles, y el resto de la provincia con rutas y localidades.
+5. La descarga para usar sin señal pesa 60 MB o menos, medida en MiB. En modo avión se ven CABA, conurbano y Gran La Plata con todas sus calles, y el resto de la provincia con rutas, localidades y costa, sin zonas en blanco al acercarse.
+6. Quien ya había bajado el mapa de CABA de 10,7 MB ve el aviso de versión nueva. Mientras no baje el nuevo, el mapa que tiene sigue funcionando en CABA; al bajarlo, sin señal ve la provincia.
+7. En un Android de gama baja, moviendo el mapa 10 segundos seguidos en el conurbano a zoom 13, el promedio es de 30 cuadros por segundo o más. Si da menos, la doble capa se reemplaza por un cartel «Sin señal: calles con detalle solo en CABA, conurbano y La Plata», y queda anotado en la entrega.
+8. Ninguna pantalla de mapa dice «Mapa de CABA» ni «Mapa base de CABA», y el README, el manual de uso y la guía de Android hablan de la provincia.
 
 ### RF-09: Mostrar en formato de 24 horas y hora de Buenos Aires las fechas del informe de falla crítica (Funcional)
 

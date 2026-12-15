@@ -1,6 +1,6 @@
 # Tareas -- mant_asc
 
-_Generado automaticamente el 2026-12-15T16:15:09.648Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-15T16:29:08.246Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -1655,7 +1655,7 @@ Hoy el archivo del mapa sale de apps/web/public/mapa/, junto con la web (RF-06 d
 
 ### RNF-02: Generar los dos archivos del mapa: la provincia en línea y el paquete sin señal (No funcional)
 
-Hoy el mapa se genera con npm run mapa:generar, que baja mosaico por mosaico; para la provincia entera serían unos 750 mil pedidos. Esta tarea agrega un script que usa el CLI oficial pmtiles (extract y merge, versión 1.31.2) para producir dos archivos fuera del repositorio. En línea: la provincia (recuadro -63.40,-41.10,-56.60,-33.20), zoom 0 a 15, unos 265 MB. Sin señal: la provincia hasta zoom 10 más el detalle de zoom 11 a 15 en conurbano y Gran La Plata (recuadro -58.95,-35.05,-57.80,-34.35), unos 52 MB. No sube los archivos a ningún servidor ni cambia la app web.
+Hoy el mapa se genera con npm run mapa:generar, que baja mosaico por mosaico; para la provincia entera serían unos 750 mil pedidos. Esta tarea agrega un script que usa el CLI oficial pmtiles (extract y merge, versión 1.31.2) para producir dos archivos fuera del repositorio. En línea: la provincia (recuadro -63.40,-41.10,-56.60,-33.20), zoom 0 a 15, unos 265 MB. Sin señal: la provincia hasta zoom 10 más el detalle de zoom 11 a 15 en conurbano y Gran La Plata (recuadro -58.95,-35.05,-57.80,-34.35), unos 52 MB. No sube los archivos a ningún servidor ni cambia la app web. Por defecto los deja en apps/web/public/mapa/archivos/, carpeta que git ignora: el servidor de desarrollo de la web los sirve en /mapa/archivos/ igual que lo hará el servidor en producción (RO-02), y esa misma carpeta es la que se sube al servidor.
 
 **Condiciones de aprobación**
 
@@ -1664,7 +1664,8 @@ Hoy el mapa se genera con npm run mapa:generar, que baja mosaico por mosaico; pa
 3. sin-senal.pmtiles pesa 60 MB o menos, medido en MiB, el mismo cálculo que usa la app.
 4. El script comprueba los mosaicos y falla si algo no está: en línea, hay mosaicos de zoom 14 con contenido en La Plata, Mar del Plata y Bahía Blanca; sin señal, CABA y La Plata tienen contenido a zoom 15, y Mar del Plata lo tiene a zoom 10 y no a zoom 11.
 5. Si no hay red, si falta el CLI o si la compilación pedida ya no existe, el script se detiene con un mensaje claro que dice qué hacer. Protomaps solo conserva compilaciones recientes y el script acepta --build AAAAMMDD.
-6. Los archivos generados nunca entran a git: .gitignore los cubre y el script no escribe dentro de apps/web/public/.
+6. Los archivos generados nunca entran a git: .gitignore cubre la carpeta de salida (git status queda limpio después de generarlos) y el script no escribe en ningún otro lugar dentro de apps/web/public/.
+7. Sin indicar carpeta, el script deja los archivos en apps/web/public/mapa/archivos/ y, con el servidor de desarrollo de la web, /mapa/archivos/provincia-ba.pmtiles responde 206 a un pedido con Range. Con --salida <carpeta> los deja en esa otra.
 
 ## RO-01: RO-01: Setup del proyecto y entorno de desarrollo verificable
 

@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-15T16:32:12.556Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-15T16:32:51.337Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -60,7 +60,7 @@ Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indi
 | 52 | RF-11 | [FIX] Las pruebas de integración que todavía usan máquinas de ejemplo prueban con un edificio propio | HU-08 | — | — | production ✓✓ | dev-ma-2 | RF-10, RF-08 | — |
 | 53 | RF-02 | Asignar la terna al crear un consorcio y mostrar el mes actual y ECAs reales en Portal ECA | HU-20 | — | — | production ✓✓ | gonza | RF-01 | — |
 | 54 | RF-03 | Permitir cargar y editar el teléfono en Usuarios y permisos | HU-20 | — | — | production ✓✓ | germanG | RF-01 | — |
-| 55 | RF-08 | Ampliar los mapas de la Capital Federal a toda la provincia de Buenos Aires | HU-20 | — | — | Hacer | germanG | RF-03, RF-01, REQ-1797342272462, RNF-02 | — |
+| 55 | RF-08 | Ampliar los mapas de la Capital Federal a toda la provincia de Buenos Aires | HU-20 | — | — | Hacer | germanG | RF-03, RF-01, RNF-02 | — |
 | 56 | RF-02 | UI de Secretaría: Carga y Ficha de Edificios y Máquinas | HU-01 | — | — | production ✓✓ | gonza | RF-01 | — |
 | 57 | RF-01 | API de Asignación Tripartita de Roles por Edificio | HU-02 | — | — | production ✓✓ | germanG | RF-01 | — |
 | 58 | RNF-01 | Rechazar con 400 los textos que la base no puede guardar (carácter NUL) | HU-01 | — | — | production ✓✓ | germanG | RF-01 | — |

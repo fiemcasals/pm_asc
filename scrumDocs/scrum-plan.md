@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-15T14:13:36.938Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-15T16:14:44.000Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -298,7 +298,7 @@ PR #163 contra dev (commit 9a6a73f2). 5 criterios probados: npm run verify (API 
 - Estimado: 1h
 
 ### RF-01 — Preparar en el servidor la carpeta de los archivos del mapa
-- Estimado: 2h
+- Estimado: 3h
 
 ### RNF-01 — La API sirve los archivos del mapa desde la carpeta del servidor, con rangos
 - Estimado: 5h

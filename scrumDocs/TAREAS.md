@@ -1,6 +1,6 @@
 # Tareas -- mant_asc
 
-_Generado automaticamente el 2026-12-15T13:24:15.327Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-15T13:42:40.399Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -1646,3 +1646,13 @@ Inicializar el monorepo (web React+Vite PWA, API NestJS, PostgreSQL+PostGIS en D
 3. Con la configuración de producción, la API no devuelve encabezados CORS.
 4. docker compose up levanta PostgreSQL con PostGIS, y /api/health informa la versión de PostGIS.
 5. https://localhost:8050 carga la app web y registra el service worker.
+
+## RO-02: Preparar en el servidor la carpeta de los archivos del mapa
+
+### RF-01: Preparar en el servidor la carpeta de los archivos del mapa (Funcional)
+
+El mapa de toda la provincia (RF-08 de HU-20) pesa unos 265 MB en línea y unos 52 MB el paquete sin señal, y no entran en el repositorio. Esta tarea deja lista, dentro del volumen del VPS, la carpeta de donde la API los va a servir, y la variable de entorno MAPA_DIR que apunta a ella.
+
+**Condiciones de aprobación**
+
+_Sin condiciones de aprobación cargadas: pedíselas al Project Manager o al Scrum Master antes de darlo por terminado._

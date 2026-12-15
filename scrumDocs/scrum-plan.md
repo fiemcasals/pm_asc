@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-15T13:21:27.651Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-15T13:23:17.254Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -291,6 +291,7 @@ Hecho: se trajo al circuito el arreglo del PR #157 (commit 58616d19, autor origi
 - Estimado: 2h
 
 ### RF-11 — [FIX] Mantener visible el campo para escribir del Chat por encima de la barra inferior en el celular
+PR #163 contra dev (commit 9a6a73f2). 5 criterios probados: npm run verify (API 1852, web 1127) en verde; RF-11-entrega.sh en Chrome (Playwright) 13/13 OK; regresión RF-07-entrega.sh 100% en verde.
 - Estimado: 1h
 
 ### RF-01 — API y Modelo de Datos de Consorcios y Máquinas

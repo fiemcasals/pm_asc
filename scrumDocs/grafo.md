@@ -1,6 +1,6 @@
 # Grafo de Dependencias -- mant_asc
 
-_Generado automaticamente el 2026-12-15T13:44:39.783Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-15T13:50:23.190Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ```mermaid
 graph TD
@@ -182,6 +182,7 @@ graph TD
     REQ_1797267290872["RF-10: Señalar en «Avisos a la ECA» las fallas ya solucionadas y permitir cerrar su aviso sin enviarlo"]
     REQ_1797339907870["RF-11: [FIX] Mantener visible el campo para escribir del Chat por encima de la barra inferior en el celular"]
     REQ_1797342272462["RNF-01: La API sirve los archivos del mapa desde la carpeta del servidor, con rangos"]
+    REQ_1797342616931["RNF-02: Generar los dos archivos del mapa: la provincia en línea y el paquete sin señal"]
   end
   subgraph US_1797342156015["RO-02: Preparar en el servidor la carpeta de los archivos del mapa"]
     REQ_1797342156027["RF-01: Preparar en el servidor la carpeta de los archivos del mapa"]

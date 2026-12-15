@@ -1,6 +1,6 @@
 # Manual de uso de mant_asc — Guía práctica para el Ingeniero en Jefe y su equipo
 
-> **Última actualización:** 14/12/2026
+> **Última actualización:** 15/12/2026
 
 Este manual explica, en palabras simples y sin tecnicismos, **cómo usar todas las funciones de `mant_asc`** para organizar y controlar el trabajo diario de mantenimiento e inspecciones de ascensores en CABA: desde la coordinación de los **RT de Calle** hasta el control de **fallas críticas**, la **auditoría de fotos** y la **certificación ante la AGC**.
 
@@ -132,10 +132,11 @@ Arriba a la derecha tenés un **buscador general** (también podés abrirlo toca
 
 ![Buscador rápido superior encontrando un edificio](imagenes/03b-buscador-global.png)
 
-### Paso 5 · Cambiar entre tema oscuro y claro, y Cerrar sesión
+### Paso 5 · Cambiar entre tema oscuro y claro, sesión vencida y Cerrar sesión
 Abajo a la izquierda, junto a tu nombre:
 - El botón del **sol / luna** cambia al instante entre **modo oscuro** y **modo claro** (también adapta los colores del mapa).
 - El ícono de **salida** cierra tu sesión. Usalo siempre que compartas una computadora o celular.
+- **Cierre automático por vencimiento de sesión:** si tu sesión vence mientras dejaste la aplicación abierta (o si el Administrador la cierra de forma remota), el sistema vuelve solo a la pantalla de ingreso indicándote el motivo para que vuelvas a entrar. Si un RT de Calle está trabajando **sin señal**, la sesión **no se cierra** y todo lo que tenga cargado queda resguardado en el celular.
 
 ![Modo claro activado con el botón de tema resaltado](imagenes/04-cambiar-tema.png)
 
@@ -230,19 +231,28 @@ Si un RT se atrasa, se enferma o está sobrecargado:
 ### 4.6 Alertas críticas en tiempo real y Bandeja «Avisos a la ECA»
 Cuando un RT de Calle detecta una **falla crítica** en el checklist o deja un ascensor **Fuera de Servicio / Reparación Urgente** desde el reporte de parada:
 
-1. **Aviso inmediato en pantalla:** aparece una alerta urgente abajo a la derecha (sin tapar los botones ni pestañas de trabajo) tanto en Secretaría como en el portal del Firmante del edificio. Quien la abre primero queda registrado y silencia el aviso en las demás pantallas.
+1. **Aviso inmediato en pantalla y círculo flotante 🚨:**
+   - Aparece una tarjeta roja urgente abajo a la derecha (sin tapar botones ni pestañas) en **Secretaría**, **Administrador** (todas las fallas) y en el **Portal Firmante** (sólo las de sus edificios).
+   - La **alarma sonora** avisa hasta que alguien abre la alerta con **Entendido** o **Ver informe técnico**; al abrirla se silencia en todas las pantallas y las fechas del informe se muestran siempre en **hora de Buenos Aires y formato de 24 horas** (por ejemplo `15/12/2026 11:10`).
+   - Al tocar **Entendido**, el aviso **no se pierde**: se achica en un **círculo flotante 🚨** abajo a la derecha con la cantidad de fallas pendientes, que te acompaña en todas las secciones (y al tocarlo vuelve a abrir la tarjeta).
+   - Cuando la falla ya se resolvió, **Secretaría** o el **Administrador** tocan **Marcar como solucionada** y confirman: queda registrado **quién y cuándo** la resolvió y desaparece en vivo de todas las pantallas sin recargar. *(El Firmante puede consultar el círculo de sus edificios, pero sólo Secretaría o el Administrador pueden marcarla como solucionada).*
 
-![Alerta de falla crítica en tiempo real en Secretaría](imagenes/11b-alerta-falla-tiempo-real.png)
+![Alerta de falla crítica en tiempo real con botones Ver informe técnico, Entendido y Marcar como solucionada](imagenes/11b-alerta-falla-tiempo-real.png)
 
-2. **Revisión y aprobación en «Avisos a la ECA»:** tanto las fallas críticas del checklist como las **paradas Fuera de Servicio** ingresan automáticamente en esta bandeja como *Pendiente de revisión* (ningún aviso formal sale sin tu aprobación):
+![Círculo flotante de falla crítica abajo a la derecha después de tocar Entendido](imagenes/11c-alerta-circulo-flotante.png)
+
+2. **Revisión, aprobación o cierre sin enviar en «Avisos a la ECA»:** tanto las fallas críticas del checklist como las **paradas Fuera de Servicio** ingresan automáticamente en esta bandeja como *Pendiente de revisión* (ningún aviso formal sale sin tu aprobación):
    - Podés abrir el detalle con **Ver informe** y bajar el documento formal con **Descargar PDF Legal** (con membrete oficial **MAICON S.R.L.** y código de verificación de autenticidad).
    - Al tocar **Aprobar y enviar**, el sistema realiza todo automáticamente:
      1. Envía un **mensaje privado por Chat Operativo al Firmante** asignado (con etiqueta del edificio y un enlace al informe válido por 7 días sin contraseña).
      2. Envía un **mensaje privado por Chat Operativo a la ECA** del edificio con el mismo enlace seguro.
      3. Envía el **correo electrónico con el PDF Legal adjunto** a la ECA (si el correo de la empresa está conectado; si hubiera un error de envío, podés reintentarlo con un clic).
-   - Debajo de cada aviso queda el registro exacto de qué salió (**Chat al Firmante: enviado**, **Chat a la ECA: enviado**, **Correo a la ECA**).
+   - **Si la falla ya fue marcada como solucionada antes de enviar el aviso:** en la bandeja se señala claramente **«Falla solucionada por [usuario] el [fecha y hora de Buenos Aires]»** y Secretaría decide libremente entre enviarlo igual (**Aprobar y enviar**) o tocar **Cerrar sin enviar** (pide confirmación, registra quién lo cerró y cuándo, no envía mensajes ni correos, y mantiene siempre disponible **Descargar PDF Legal**).
+   - Debajo de cada aviso enviado queda el registro exacto de qué salió (**Chat al Firmante: enviado**, **Chat a la ECA: enviado**, **Correo a la ECA**).
 
 ![Bandeja Avisos a la ECA con aviso pendiente y aviso enviado por Chat](imagenes/11-avisos-a-la-eca.png)
+
+![Aviso de falla ya solucionada en Avisos a la ECA con el botón Cerrar sin enviar resaltado](imagenes/11d-avisos-falla-solucionada-cerrar.png)
 
 ---
 
@@ -263,7 +273,7 @@ Al tocar **Ver fotos e informe** se abre la ventana de auditoría visual donde v
 <details>
 <summary>✅ <strong>Resumen de control diario para el Ingeniero en Jefe / Secretaría</strong></summary>
 
-- [ ] Revisar si saltó alguna **alerta crítica** y aprobar el aviso correspondiente en *Avisos a la ECA*.
+- [ ] Revisar si hay alguna **alerta crítica** (tarjeta o círculo flotante 🚨), aprobar o cerrar sin enviar en *Avisos a la ECA* y marcarla como solucionada al resolverla.
 - [ ] Mirar el **Semáforo** del mes y reasignar edificios en amarillo o rojo al técnico con menor carga.
 - [ ] Controlar en **Monitoreo** las visitas en **Advertencia** y gestionar el reclamo con la administración.
 - [ ] Revisar las fotos obligatorias y respuestas en el **Chat Operativo**.
@@ -417,9 +427,9 @@ Cada vez que Secretaría aprueba una falla crítica en *Avisos a la ECA*, el **F
 ![Aviso crítico aprobado recibido por el Firmante en el Chat privado](imagenes/22-chat-aviso-privado-firmante.png)
 
 ### 9.3 El Chat desde el celular del RT de Calle
-En el celular el Chat se adapta a pantalla chica: primero ves tus conversaciones con los avisos de mensajes pendientes y al tocar una entrás directo al hilo.
+En el celular el Chat se adapta a pantalla chica: primero ves tus conversaciones con los avisos de mensajes pendientes y al tocar una entrás directo al hilo. El **cuadro para escribir, el botón de foto y «Enviar» quedan siempre visibles por encima de la barra inferior** sin tener que desplazar la página (sólo se deslizan los mensajes de la conversación).
 
-![Chat Operativo desde el celular del RT de Calle](imagenes/24-celular-chat-rt.png)
+![Chat Operativo desde el celular del RT de Calle con el cuadro de escritura siempre visible encima de la barra inferior](imagenes/24-celular-chat-rt.png)
 
 ### 9.4 Privacidad del Chat para las ECA
 Las empresas conservadoras también usan el **Chat Operativo**, pero con reglas estrictas de confidencialidad:
@@ -518,6 +528,13 @@ Es normal: cada perfil ve únicamente las pantallas que usa en su tarea diaria. 
 <summary>📱 <strong>Un técnico perdió el celular con la sesión abierta</strong></summary>
 
 Avisale de inmediato al Administrador para que entre a **Usuarios y permisos** y toque **Cerrar sesiones** en esa cuenta. El acceso queda bloqueado al instante en todos los equipos.
+
+</details>
+
+<details>
+<summary>🔒 <strong>La aplicación volvió sola a la pantalla de ingreso</strong></summary>
+
+Si tu sesión venció por tiempo de inactividad o fue cerrada por el Administrador mientras tenías la pestaña abierta, la aplicación te devuelve automáticamente a la pantalla de ingreso explicándote el motivo. Volvé a entrar con tu usuario y clave. *(Si un RT de Calle está sin señal en un sótano, su sesión no se cierra y sus borradores siguen guardados en el celular).*
 
 </details>
 

@@ -60,6 +60,11 @@ export function itemsDeNavegacion(rol: string): ItemNavegacion[] {
   });
 }
 
+/** La barra inferior del celular tiene 4 columnas: con hasta 4 pestañas ocupa 1 fila; con más, 2 filas (HU-20 RF-11). */
+export function filasBarraMovil(cantidadItems: number): 1 | 2 {
+  return cantidadItems > 4 ? 2 : 1;
+}
+
 /** Los comandos de «Navegación» del buscador global: llevan a cada portal. Con `vistas`, sólo a las secciones del menú de quien busca. */
 export function comandosDeNavegacion(onNavigate: (vista: Vista) => void, vistas?: readonly Vista[]): CommandItem[] {
   const comandos: CommandItem[] = [

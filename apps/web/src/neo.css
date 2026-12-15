@@ -495,6 +495,29 @@ body {
     padding: 16px 14px 88px;
   }
 
+  .neo-shell[data-mobile-nav-rows='1'] {
+    --neo-mobile-nav-fallback: calc(68px + env(safe-area-inset-bottom));
+  }
+
+  .neo-shell[data-mobile-nav-rows='2'] {
+    --neo-mobile-nav-fallback: calc(124px + env(safe-area-inset-bottom));
+  }
+
+  /* HU-20 RF-11: en el celular el Chat entra completo entre la barra superior y la inferior para que el campo de texto y «Enviar» se vean sin desplazar. */
+  .neo-main.page:has(.chat-contenedor) {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 52px);
+    height: calc(100dvh - 52px);
+    padding: 8px 10px calc(var(--neo-mobile-nav-h, var(--neo-mobile-nav-fallback, 124px)) + 8px);
+  }
+
+  .neo-main.page:has(.chat-contenedor) .chat-contenedor {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 220px;
+  }
+
   /* El cartel de falla crítica va por encima de la barra de pestañas (hasta dos filas), sin taparla (HU-20 RF-04). */
   .falla-toast {
     bottom: calc(128px + env(safe-area-inset-bottom));
@@ -505,11 +528,31 @@ body {
     padding-bottom: calc(35vh + 144px);
   }
 
+  /* Con la tarjeta expandida de falla crítica, el Chat conserva el desplazamiento de página para despejar sus controles por encima del cartel. */
+  .neo-main.page:has(.chat-contenedor):has(.falla-toast) {
+    height: auto;
+    min-height: calc(100vh - 52px);
+    min-height: calc(100dvh - 52px);
+    padding-bottom: calc(35vh + 144px);
+  }
+
+  .neo-main.page:has(.chat-contenedor):has(.falla-toast) .chat-contenedor {
+    flex: 0 0 auto;
+    height: calc(100vh - 52px - var(--neo-mobile-nav-h, var(--neo-mobile-nav-fallback, 124px)) - 16px);
+    height: calc(100dvh - 52px - var(--neo-mobile-nav-h, var(--neo-mobile-nav-fallback, 124px)) - 16px);
+    min-height: 280px;
+  }
+
   .falla-circulo {
     bottom: calc(128px + env(safe-area-inset-bottom));
   }
 
   .neo-main.page:has(.falla-circulo) {
+    padding-bottom: calc(196px + env(safe-area-inset-bottom));
+  }
+
+  /* Con el círculo minimizado de falla crítica (HU-20 RF-07), el Chat termina por encima del círculo para no tapar «Enviar». */
+  .neo-main.page:has(.chat-contenedor):has(.falla-circulo) {
     padding-bottom: calc(196px + env(safe-area-inset-bottom));
   }
 

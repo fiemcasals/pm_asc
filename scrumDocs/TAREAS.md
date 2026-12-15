@@ -1,6 +1,6 @@
 # Tareas -- mant_asc
 
-_Generado automaticamente el 2026-12-15T01:32:22.152Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-15T13:05:12.227Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -1620,6 +1620,18 @@ Surge del QA de HU-20 RF-07. Hoy, al marcar una falla como solucionada, su aviso
 4. Al confirmar, el aviso pasa a «Cerrado sin enviar», muestra quién lo cerró y cuándo, se ordena después de los pendientes y de los fallidos, y todo eso sigue igual después de reiniciar la API.
 5. Un aviso cerrado no ofrece enviar ni reintentar, la API rechaza aprobarlo, y ni la ECA ni el Firmante reciben mensaje ni correo por él. «Descargar PDF Legal» sigue disponible.
 6. Sólo Secretaría y Administrador pueden cerrar un aviso; los demás roles reciben 403.
+
+### RF-11: [FIX] Mantener visible el campo para escribir del Chat por encima de la barra inferior en el celular (Funcional)
+
+Surge de las observaciones de HU-20 RF-07. En pantallas de celular (hasta 840 px de ancho), el contenedor del Chat tiene una altura fija pensada para escritorio (100vh - 120px y mínimo 550px), por lo que el cuadro para escribir, el botón de foto y «Enviar» quedan escondidos detrás de la barra inferior fija de navegación hasta desplazar la página. El Chat en el celular debe ajustarse exactamente al espacio libre entre el encabezado superior y la barra inferior (ya sea de 1 fila para RT/Firmante/ECA o de 2 filas para Secretaría/Administrador), dejando siempre visibles los controles de envío sin tener que desplazar y sin chocar con el aviso de falla crítica.
+
+**Condiciones de aprobación**
+
+1. Al abrir una conversación del Chat en el celular (por ejemplo 390x844 y 360x640), el campo para escribir, el botón de adjuntar foto y «Enviar» quedan completamente visibles y clickeables por encima de la barra de navegación inferior sin desplazar la pantalla.
+2. Funciona tanto para roles con barra inferior de 1 fila (RT de calle, Firmante, ECA) como de 2 filas (Secretaría, Administrador).
+3. Con muchos mensajes o con el aviso de sin señal visible, el desplazamiento ocurre dentro del área de mensajes y el campo para escribir sigue visible por encima de la barra inferior.
+4. Si está visible el círculo flotante de falla crítica (RF-07) o la tarjeta expandida, ningún botón del Chat (incluido «Enviar») ni de la barra inferior queda tapado ni inutilizable.
+5. En escritorio (> 840 px) el Chat conserva su diseño y proporciones actuales sin regresiones.
 
 ## RO-01: RO-01: Setup del proyecto y entorno de desarrollo verificable
 

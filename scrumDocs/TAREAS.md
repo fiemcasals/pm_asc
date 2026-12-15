@@ -1,6 +1,6 @@
 # Tareas -- mant_asc
 
-_Generado automaticamente el 2026-12-15T16:29:08.246Z -- no editar a mano, se sobreescribe en cada publicacion._
+_Generado automaticamente el 2026-12-15T16:32:17.024Z -- no editar a mano, se sobreescribe en cada publicacion._
 
 ## HU-01: HU-01: Gestión y Alta de ECA y Máquinas
 
@@ -1639,19 +1639,6 @@ Surge de las observaciones de HU-20 RF-07. En pantallas de celular (hasta 840 px
 3. Con muchos mensajes o con el aviso de sin señal visible, el desplazamiento ocurre dentro del área de mensajes y el campo para escribir sigue visible por encima de la barra inferior.
 4. Si está visible el círculo flotante de falla crítica (RF-07) o la tarjeta expandida, ningún botón del Chat (incluido «Enviar») ni de la barra inferior queda tapado ni inutilizable.
 5. En escritorio (> 840 px) el Chat conserva su diseño y proporciones actuales sin regresiones.
-
-### RNF-01: La API sirve los archivos del mapa desde la carpeta del servidor, con rangos (No funcional)
-
-Hoy el archivo del mapa sale de apps/web/public/mapa/, junto con la web (RF-06 de HU-16). El mapa de la provincia (RF-08 de HU-20) no entra en el repositorio. Esta tarea agrega a la API un endpoint de solo lectura y sin sesión, bajo /api/mapa/, que entrega los archivos .pmtiles de la carpeta indicada en la variable MAPA_DIR, para que el mapa los lea por rangos. No incluye cambiar la app web ni generar los archivos: eso es de otras tareas.
-
-**Condiciones de aprobación**
-
-1. GET /api/mapa/<archivo>.pmtiles con Range: bytes=0-6 responde 206, con Content-Range y los 7 bytes «PMTiles». Sin Range responde 200 con el archivo entero.
-2. La respuesta trae Accept-Ranges: bytes, ETag y Cache-Control, y no viene comprimida. Si el archivo se reemplaza, el ETag cambia.
-3. Un archivo que no existe responde 404 con un error en JSON, nunca 200 con la página de la app.
-4. Un nombre con ../, barras o %2e%2e, o que no termine en .pmtiles, no entrega nada fuera de MAPA_DIR.
-5. Con MAPA_DIR sin definir, la API arranca igual y el endpoint responde 404 con un mensaje claro, sin romper el resto.
-6. Un Range fuera del archivo responde 416 con Content-Range: bytes */<tamaño>.
 
 ### RNF-02: Generar los dos archivos del mapa: la provincia en línea y el paquete sin señal (No funcional)
 

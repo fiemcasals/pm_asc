@@ -1,6 +1,6 @@
 # Plan de Tareas — mant_asc
 
-_Generado automáticamente el 2026-12-14T23:54:18.370Z — no editar a mano, se sobreescribe en cada publicación._
+_Generado automáticamente el 2026-12-15T01:32:18.627Z — no editar a mano, se sobreescribe en cada publicación._
 
 Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indica de qué Tareas depende, si tiene.
 
@@ -43,7 +43,7 @@ Orden sugerido de desarrollo (respeta dependencias entre Tareas). Cada fila indi
 | 35 | RF-08 | [FIX] Una visita fallida deja las máquinas del edificio en «Advertencia» en el backoffice, la vista de firma y el Portal ECA | HU-07 | — | — | production ✓✓ | dev-ma-2 | — | — |
 | 36 | RF-03 | [FIX] El Portal ECA y la vista de firma usan el mes actual en hora de Buenos Aires, no noviembre fijo ni el mes en UTC | HU-09 | — | — | production ✓✓ | dev-ma-2 | — | — |
 | 37 | RF-01 | Elegir usuarios reales del sistema en Asignación de Roles de Trabajo | HU-20 | — | — | production ✓✓ | gonza | — | — |
-| 38 | RF-04 | [FIX] Cerrar la sesión y volver al ingreso cuando la sesión vence con la app abierta | HU-14 | — | — | testing | germanG | — | — |
+| 38 | RF-04 | [FIX] Cerrar la sesión y volver al ingreso cuando la sesión vence con la app abierta | HU-14 | — | — | production ✓✓ | germanG | — | — |
 | 39 | RF-01 | API y Modelo de Datos de Consorcios y Máquinas | HU-01 | — | — | production ✓✓ | germanG | RF-01 | — |
 | 40 | RF-01 | API de autenticación y roles | HU-14 | — | — | production ✓✓ | germanG | RF-01 | — |
 | 41 | RF-02 | FIX: Corregir contraste de textos y contenedores en Modo Oscuro | HU-12 | M1: Administración y Asignaciones (Secretaría) | — | production ✓✓ | gonza | RF-01 | — |

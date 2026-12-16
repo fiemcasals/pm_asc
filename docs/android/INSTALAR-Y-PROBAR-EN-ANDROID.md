@@ -3,7 +3,7 @@
 Guía para abrir la app que corre en una PC de desarrollo desde el Chrome de un celular Android, instalarla como app y probar lo que el RT necesita en la calle: **que funcione sin wifi y sin señal**.
 
 - **Para quién:** quien vaya a probar en un celular (desarrollo y QA). No hace falta saber de Android.
-- **Última revisión:** 28/11/2026, con el mapa de CABA sin conexión (HU-16 RF-03) y el mapa nuevo en las 8 pantallas donde se usa (HU-16 RF-04 y RF-05). En el 5.1 se corrigió la ruta a la pantalla del mapa: «Estado del Sistema» ya no existe, ahora es **Mapa sin conexión**.
+- **Última revisión:** 16/12/2026, con los mapas de toda la provincia de Buenos Aires (HU-20 RF-08; todavía sin probar en un Android real). La anterior, del 28/11/2026, fue cuando el mapa sin conexión cubría solo la Capital (HU-16 RF-03) y el mapa nuevo en las 8 pantallas donde se usa (HU-16 RF-04 y RF-05). En el 5.1 se corrigió la ruta a la pantalla del mapa: «Estado del Sistema» ya no existe, ahora es **Mapa sin conexión**.
 - **Estado:** todo lo de esta guía se probó en Chromium de escritorio con Playwright. **Todavía no se corrió en un Android real**: los pasos del celular (certificado, `adb`, gestos táctiles) están escritos a partir de cómo funciona Android y hay que confirmarlos en la primera prueba. Al final hay una tabla para anotar el resultado.
 
 ## 1. Por qué hay que hacer todo esto
@@ -20,7 +20,7 @@ Guía para abrir la app que corre en una PC de desarrollo desde el Chrome de un 
 | El repo clonado, con `npm install` hecho | Android con Chrome actualizado |
 | Docker prendido (la base de datos) | Cable USB que transmita datos (no solo carga) |
 | mkcert instalado y el certificado generado (`npm run certs`) | Bloqueo de pantalla configurado (Android lo exige para instalar un certificado) |
-| El archivo del mapa (viene en el repositorio: no hace falta generarlo) | |
+| Los dos archivos del mapa de la provincia, generados con `npm run mapa:provincia` (necesita el programa `pmtiles` 1.31.2) | |
 | `adb` (ver 3.1) | |
 
 ## 3. Preparación (una sola vez)
@@ -35,10 +35,10 @@ Guía para abrir la app que corre en una PC de desarrollo desde el Chrome de un 
 
 ```bash
 npm run certs            # una vez; genera certs/localhost.pem con mkcert
-# el mapa de CABA (apps/web/public/mapa/caba.pmtiles, ~11 MB) ya viene en el repositorio: no hace falta generarlo
+npm run mapa:provincia   # una vez, antes de compilar: deja los mapas en apps/web/public/mapa/archivos/ (~320 MB)
 ```
 
-El archivo del mapa **viene en el repositorio** (pesa 10,7 MB). Si por algún motivo falta, la app compila igual pero los mapas no se dibujan: avisan «El mapa no está disponible» y la descarga para usar sin señal falla; en ese caso `git pull` lo trae, o `npm run mapa:generar` lo vuelve a armar.
+Los mapas de la provincia **no vienen en el repositorio**. Sin ellos la app compila igual pero los mapas no se dibujan: avisan «El mapa no está disponible» y la descarga para usar sin señal falla. El programa `pmtiles` se baja de https://github.com/protomaps/go-pmtiles/releases (ver `npm run mapa:provincia -- --ayuda`).
 
 ### 3.3 En el celular: activar la depuración USB
 
@@ -62,7 +62,7 @@ El archivo del mapa **viene en el repositorio** (pesa 10,7 MB). Si por algún mo
 ```bash
 npm run db:up                      # la base de datos
 npm run dev                        # la API (:3050); también levanta la web de desarrollo en :8050
-npm run build -w apps/web          # compila la app y copia public/mapa/ (incluye caba.pmtiles)
+npm run build -w apps/web          # compila la app y copia public/mapa/ (incluye los mapas de la provincia)
 npm run preview -w apps/web        # sirve lo compilado en https://localhost:4173
 ```
 
@@ -90,11 +90,11 @@ Si querés probar el servidor de desarrollo en lugar de lo compilado: `.\adb.exe
 
 Usuario de desarrollo: `admin` / `Admin-Desarrollo-2026` (solo existe en la base local).
 
-### 5.1 Mapa de CABA sin señal (RF-03)
+### 5.1 El mapa de la provincia sin señal
 
-1. Entrá a la app e iniciá sesión. Andá a la pestaña **Mapa sin conexión** (en el menú de la izquierda; en el celular, la barra de abajo la llama **Sin conexión**): ahí está la tarjeta **«Mapa de CABA para usar sin señal»**.
+1. Entrá a la app e iniciá sesión. Andá a la pestaña **Mapa sin conexión** (en el menú de la izquierda; en el celular, la barra de abajo la llama **Sin conexión**): ahí está la tarjeta **«Mapa de la provincia para usar sin señal»**.
 2. **Mapa en línea:** tiene que dibujarse con calles, parques y nombres. Un dedo mueve la página; **dos dedos** mueven y acercan el mapa («Usá dos dedos para mover el mapa»). Probá el pellizco para acercar hasta ver una cuadra.
-3. Tocá **«Descargar mapa para usar sin señal»** (~11 MB). Tiene que mostrar la barra de avance y terminar en **«Mapa guardado»**. Si se corta, **Cancelar** y reintentar tiene que dejar todo consistente.
+3. Tocá **«Descargar mapa para usar sin señal»** (~50 MB). Tiene que mostrar la barra de avance y terminar en **«Mapa guardado»**. Si se corta, **Cancelar** y reintentar tiene que dejar todo consistente.
 4. **Cortá la conexión de verdad:**
    - Frená el `preview` en la PC (Ctrl+C) **o** desenchufá el cable. El **modo avión no alcanza**: el túnel USB sigue andando.
    - En el celular, **recargá la página** (deslizá hacia abajo o el botón de recarga).
@@ -112,7 +112,7 @@ Usuarios de demo (los carga `bash docs/pruebas/hu-04-hu-04-semaforo-de-control-m
 |---|---|---|
 | 1 | **Ficha del edificio, en lectura.** Secretaría › elegir «DEMO Santa Fe 3200» en la lista | El mapa de la zona, con 1 pin: el edificio |
 | 2 | **Ficha, en edición.** En la ficha, **✏️ Editar Datos Operativos y Equipos** | El mapa con 1 pin que se puede arrastrar; abajo, «Punto PostGIS: …» cambia con el pin. **No guardes** |
-| 3 | **Alta de consorcio.** Secretaría › **+ Alta de Nuevo Consorcio** | El mapa de CABA **sin pin**; al tocarlo se fija un pin y aparece el punto. **No guardes** |
+| 3 | **Alta de consorcio.** Secretaría › **+ Alta de Nuevo Consorcio** | El mapa sobre la Capital **sin pin**; al tocarlo se fija un pin y aparece el punto. **No guardes** |
 | 4 | **Vista de mapa.** Secretaría › **🗺️ Vista Mapa** | Un pin por edificio con su nombre (con los datos de demo, 4), y un aviso de los edificios sin ubicación |
 | 5 | **Monitoreo.** Secretaría › solapa **Monitoreo** | El mismo mapa (4 pines) arriba de la tabla de visitas |
 | 6 | **Semáforo.** Secretaría › solapa **Semáforo**, fecha **25/11/2026** | 4 pines con su nombre: **3 rojos y 1 verde** (DEMO Santa Fe 3200). Leyenda: **verde** = inspeccionado este mes, o pendiente del día 1 al 10; **amarillo** = pendiente del día 11 al 20; **rojo** = pendiente del día 21 en adelante. Abajo: «1 edificio no tiene ubicación cargada y no aparece en el mapa, pero sí en la lista» |
@@ -132,7 +132,7 @@ Usuarios de demo (los carga `bash docs/pruebas/hu-04-hu-04-semaforo-de-control-m
 
 **La prueba importante: el Mapa del RT sin señal, con el mapa ya bajado**
 
-1. Con conexión, entrá como `rt.beto` y esperá a que se dibuje el mapa con sus pines. Tocá **«Descargar mapa para usar sin señal»** (debajo del mapa) hasta ver **«✓ Mapa guardado en este celular · 10,7 MB · …»**.
+1. Con conexión, entrá como `rt.beto` y esperá a que se dibuje el mapa con sus pines. Tocá **«Descargar mapa para usar sin señal»** (debajo del mapa) hasta ver **«✓ Mapa guardado en este celular · 49,7 MB · …»**.
 2. **Cortá la conexión de verdad** (el paso 4 del 5.1: frená el `preview` o desenchufá el cable; el modo avión solo no alcanza con el USB) y **recargá la página**.
 3. Tiene que verse el cartel amarillo **«Sin conexión: los edificios son los últimos datos descargados, de las HH:MM del DD/MM/AAAA.»**, el **mapa dibujado desde el celular** con las calles y los **pines con sus nombres**, y la leyenda. El color de cada pin se calcula con la hora que marca el celular.
 
@@ -188,7 +188,7 @@ Para la prueba sin conexión por Wi-Fi alcanza con frenar el `preview` o apagar 
 | `ERR_CONNECTION_REFUSED` en el celular | El `preview` está apagado, o se perdió el `adb reverse` | Revisar que el `preview` responda en la PC y repetir `adb reverse tcp:4173 tcp:4173` |
 | `adb devices` no muestra el celular o dice `unauthorized` | Cable solo de carga, depuración USB apagada o cartel sin aceptar | Cambiar de cable, revisar 3.3 y aceptar el cartel; si hace falta, «Revocar autorizaciones de depuración USB» y reconectar |
 | El login falla o vuelve a pedir sesión | Se entró por `http://` o por una IP que no está en el certificado | Entrar siempre por `https://localhost:4173` (o la IP incluida en el certificado) |
-| «Descargar mapa» da error o dice «El mapa no está disponible» | Falta `apps/web/public/mapa/caba.pmtiles` al compilar (viene en el repositorio: el repo está desactualizado o se borró) | `git pull` (o, si querés actualizarlo, `npm run mapa:generar`), volver a compilar y reiniciar el `preview` |
+| «Descargar mapa» da error o dice «El mapa no está disponible» | Faltan los archivos de `apps/web/public/mapa/archivos/` al compilar (no vienen en el repositorio) | `npm run mapa:provincia`, volver a compilar y reiniciar el `preview` |
 | Recargué sin conexión y la app no abre | El service worker no llegó a instalarse antes de cortar la red | Abrirla una vez con conexión, esperar unos segundos y recién ahí cortar |
 | Se muestra una versión vieja de la app | El service worker sirve la versión anterior hasta que se actualice | Cerrar y abrir la app; si sigue, Ajustes del sitio › Borrar datos de `localhost` |
 | El mapa dice que no hay WebGL | El celular o el navegador no lo soportan o lo tienen desactivado | Probar con otro Chrome actualizado; registrar el modelo |
@@ -202,6 +202,7 @@ Para la prueba sin conexión por Wi-Fi alcanza con frenar el `preview` o apagar 
 - **Las 8 pantallas del mapa (5.2) se recorrieron en un navegador de escritorio que emula 360 px, no en un Android real**: la tabla dice qué tiene que verse, pero el tacto (arrastrar el pin de la ficha, tocar el mapa del alta, el pellizco) y la fluidez en un celular concreto siguen sin confirmar.
 - **El Mapa del RT sin señal con el mapa ya bajado** (5.2) anda en el navegador de escritorio (recargando sin red, el mapa con sus pines se dibujó entre 1,4 y 1,7 s en 4 de 4 corridas), pero no se midió en un celular. Es el tiempo que más conviene anotar en el registro.
 - El mapa llega hasta el zoom 15: acercando más se agranda, no agrega calles ni números de puerta.
+- **Fluidez del paquete sin señal en un Android de gama baja: sin medir.** Ese mapa dibuja dos capas superpuestas. Con el mapa bajado y en modo avión, mové el mapa 10 segundos seguidos en el conurbano a zoom 13 y anotá los cuadros por segundo (desde la PC: `chrome://inspect` › **inspect** › ⋮ › Más herramientas › Rendering › *Frame rendering stats*). Tiene que promediar 30 o más.
 - Si el celular se queda sin espacio, Chrome puede borrar el mapa guardado. La app lo detecta y vuelve a ofrecer la descarga.
 - Las pruebas contra `testing` y producción (los entornos reales) todavía no están configuradas: esta guía sirve solo para la PC de desarrollo.
 

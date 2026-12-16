@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLAVE_CACHE, CLAVE_CACHE_NUEVO, STORAGE_MAPA } from './config';
+import { CLAVE_CACHE, CLAVE_CACHE_NUEVO, STORAGE_MAPA, URL_PAQUETE } from './config';
 import {
   borrarMapa,
   descargarMapa,
@@ -9,6 +9,7 @@ import {
   leerInfo,
   leerMapaGuardado,
   mapaDescargado,
+  tamanoRemoto,
   type Dependencias,
 } from './descarga';
 
@@ -207,6 +208,37 @@ describe('hayVersionNueva', () => {
     expect(await hayVersionNueva(guardado.dep)).toBe(false);
     guardado.dep.fetchFn = (async () => new Response(null, { status: 503 })) as typeof fetch;
     expect(await hayVersionNueva(guardado.dep)).toBe(false);
+  });
+});
+
+describe('qué archivo se baja (HU-20 RF-08)', () => {
+  it('la descarga, el tamaño y el aviso de versión nueva miran el paquete sin señal, no el archivo en línea', async () => {
+    const urls: string[] = [];
+    const { dep } = armar(() => ({ cuerpo: pmtiles('provincia'), etag: '"v1"' }));
+    const original = dep.fetchFn;
+    dep.fetchFn = (async (url: RequestInfo | URL, init?: RequestInit) => {
+      urls.push(String(url));
+      return original(url, init);
+    }) as typeof fetch;
+
+    await tamanoRemoto(dep);
+    await descargarMapa(dep);
+    await hayVersionNueva(dep);
+
+    expect(urls).toEqual([URL_PAQUETE, URL_PAQUETE, URL_PAQUETE]);
+    expect(URL_PAQUETE).toBe('/mapa/archivos/sin-senal.pmtiles');
+  });
+
+  it('quien tenía el mapa de CABA ve que hay una versión nueva y lo conserva hasta bajarla', async () => {
+    const { dep, cache, almacen } = armar(() => ({ cuerpo: pmtiles('provincia'), etag: '"provincia"' }));
+    await cache.put(CLAVE_CACHE, new Response('mapa de CABA'));
+    almacen.setItem(STORAGE_MAPA, JSON.stringify({ version: '"caba"', bytes: 11190165, fecha: '2026-11-19T00:00:00.000Z' }));
+
+    expect(await hayVersionNueva(dep)).toBe(true);
+    expect(await (await leerMapaGuardado(dep))!.text()).toBe('mapa de CABA');
+
+    await descargarMapa(dep);
+    expect(await (await leerMapaGuardado(dep))!.text()).toContain('provincia');
   });
 });
 

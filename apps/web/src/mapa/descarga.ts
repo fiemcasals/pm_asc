@@ -1,4 +1,4 @@
-import { CACHE_MAPA, CLAVE_CACHE, CLAVE_CACHE_NUEVO, STORAGE_MAPA, URL_MAPA } from './config';
+import { CACHE_MAPA, CLAVE_CACHE, CLAVE_CACHE_NUEVO, STORAGE_MAPA, URL_MAPA, URL_PAQUETE } from './config';
 
 /** Qué versión del mapa quedó guardada en el celular. */
 export interface InfoMapa {
@@ -63,7 +63,7 @@ async function leerInicio(res: Response, n: number): Promise<string> {
   return texto.slice(0, n);
 }
 
-/** Lo que hay en el servidor en la dirección del mapa: un PMTiles, nada (o una página en su lugar), o no se pudo preguntar (sin red). */
+/** Lo que hay en el servidor en la dirección del mapa en línea: un PMTiles, nada (o una página en su lugar), o no se pudo preguntar (sin red). */
 export type EstadoArchivo = 'valido' | 'ausente' | 'sin-red';
 
 /**
@@ -132,7 +132,7 @@ export async function descargarMapa(
   dep: Dependencias,
   opciones: { onProgreso?: (p: Progreso) => void; signal?: AbortSignal } = {},
 ): Promise<InfoMapa> {
-  const res = await dep.fetchFn(URL_MAPA, { cache: 'no-store', signal: opciones.signal });
+  const res = await dep.fetchFn(URL_PAQUETE, { cache: 'no-store', signal: opciones.signal });
   if (!res.ok) throw new ErrorMapa(`El servidor no entregó el mapa (HTTP ${res.status}).`);
 
   const largo = Number(res.headers.get('content-length'));
@@ -193,7 +193,7 @@ export async function hayVersionNueva(dep: Dependencias): Promise<boolean> {
   const info = leerInfo(dep);
   if (!info) return false;
   try {
-    const res = await dep.fetchFn(URL_MAPA, { method: 'HEAD', cache: 'no-store' });
+    const res = await dep.fetchFn(URL_PAQUETE, { method: 'HEAD', cache: 'no-store' });
     if (!res.ok || esPagina(res)) return false;
     const remota = versionDe(res);
     if (remota) return remota !== info.version;
@@ -207,7 +207,7 @@ export async function hayVersionNueva(dep: Dependencias): Promise<boolean> {
 /** Tamaño del archivo en el servidor, para decirlo antes de bajarlo; null si no se pudo saber. */
 export async function tamanoRemoto(dep: Dependencias): Promise<number | null> {
   try {
-    const res = await dep.fetchFn(URL_MAPA, { method: 'HEAD', cache: 'no-store' });
+    const res = await dep.fetchFn(URL_PAQUETE, { method: 'HEAD', cache: 'no-store' });
     const largo = Number(res.headers.get('content-length'));
     return res.ok && !esPagina(res) && Number.isFinite(largo) && largo > 0 ? largo : null;
   } catch {

@@ -242,7 +242,7 @@ export function FormularioConsorcio({ onConsorcioCreado, onCancelar }: Formulari
 
           <div className="form-field">
             <label htmlFor="direccion-consorcio" className="field-label">
-              Dirección (CABA) *
+              Dirección *
             </label>
             <input
               id="direccion-consorcio"

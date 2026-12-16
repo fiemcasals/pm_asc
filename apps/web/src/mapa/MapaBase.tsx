@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import type { Map as MapaMapLibre } from 'maplibre-gl';
-import { CENTRO_CABA, CLAVE_FUENTE, LIMITES_DEL_MAPA, TEXTOS_DEL_MAPA, URL_MAPA, ZOOM } from './config';
+import type { Map as MapaMapLibre, VectorTileSource } from 'maplibre-gl';
+import { CENTRO_CABA, CLAVE_COMBINADA, CLAVE_FUENTE, LIMITES_CABA, LIMITES_DEL_MAPA, TEXTOS_DEL_MAPA, URL_MAPA, ZOOM } from './config';
 import { ControlDescargaMapa } from './ControlDescargaMapa';
 import { AvisoDelMapa, type EstadoMapaBase } from './AvisoDelMapa';
 import { archivoDelServidor, dependenciasDelNavegador, leerMapaGuardado } from './descarga';
 import { estiloMapa, temaDelDocumento } from './estilo';
 import { BlobSource } from './fuenteBlob';
+import { combinarArchivos, cubreLaProvincia, type Archivo } from './fuenteCombinada';
 import { cargarMapLibre } from './maplibre';
 import { soportaWebGL } from './webgl';
 import './mapa.css';
@@ -33,23 +34,24 @@ export interface MapaBaseProps {
 }
 
 // El protocolo `pmtiles://` se registra una sola vez por página.
-let protocoloRegistrado: { agregar: (clave: string, fuente: import('pmtiles').Source) => void } | null = null;
+let protocoloRegistrado: { agregar: (archivo: Archivo) => void } | null = null;
 
 async function registrarProtocolo(): Promise<NonNullable<typeof protocoloRegistrado>> {
   if (protocoloRegistrado) return protocoloRegistrado;
   const [ml, pm] = await Promise.all([cargarMapLibre(), import('pmtiles')]);
   const protocolo = new pm.Protocol();
   ml.addProtocol('pmtiles', protocolo.tile);
-  protocoloRegistrado = { agregar: (_clave, fuente) => protocolo.add(new pm.PMTiles(fuente)) };
+  protocoloRegistrado = { agregar: (archivo) => protocolo.add(archivo as import('pmtiles').PMTiles) };
   return protocoloRegistrado;
 }
 
 /**
- * El mapa base de CABA: calles, manzanas, parques y nombres, con zoom y desplazamiento. Se dibuja sin conexión cuando el
- * mapa está guardado en el celular (ver ControlDescargaMapa); si no lo está y hay red, lee los mosaicos del servidor de
- * la app a medida que hacen falta. Sin red y sin mapa guardado, lo dice en lugar de dejar un recuadro roto.
+ * El mapa base de la provincia de Buenos Aires: calles, manzanas, parques y nombres, con zoom y desplazamiento. Abre en la
+ * Capital. Con el paquete guardado en el celular (ver ControlDescargaMapa) lee de ahí y le pide al servidor solo lo que no
+ * tiene; sin guardar y con red, lee del servidor a medida que hace falta. Sin red y sin mapa guardado, lo dice en lugar de
+ * dejar un recuadro roto.
  */
-export function MapaBase({ testId = 'mapa-base', alto = 360, centro, zoom, ariaLabel = 'Mapa de CABA', descarga = true, gestosCooperativos = false, onMapaListo }: MapaBaseProps): React.JSX.Element {
+export function MapaBase({ testId = 'mapa-base', alto = 360, centro, zoom, ariaLabel = 'Mapa de la provincia de Buenos Aires', descarga = true, gestosCooperativos = false, onMapaListo }: MapaBaseProps): React.JSX.Element {
   const lienzo = useRef<HTMLDivElement | null>(null);
   const alListo = useRef(onMapaListo);
   alListo.current = onMapaListo;
@@ -68,6 +70,7 @@ export function MapaBase({ testId = 'mapa-base', alto = 360, centro, zoom, ariaL
     let mapa: MapaMapLibre | null = null;
     let observadorTema: MutationObserver | null = null;
     let observadorTamano: ResizeObserver | null = null;
+    let alVolverLaRed: (() => void) | null = null;
 
     setEstado('cargando');
     void (async () => {
@@ -94,27 +97,37 @@ export function MapaBase({ testId = 'mapa-base', alto = 360, centro, zoom, ariaL
         if (cancelado) return;
 
         const origenApp = window.location.origin;
+        const urlServidor = new URL(URL_MAPA, origenApp).href;
+        const delServidor = () => new pm.PMTiles(new pm.FetchSource(urlServidor));
         let urlFuente: string;
+        let urlDetalle: string | undefined;
+        /** El guardado es el de antes, que llega solo hasta el borde de CABA. */
+        let soloCaba = false;
         if (guardado) {
-          protocolo.agregar(CLAVE_FUENTE, new BlobSource(guardado, CLAVE_FUENTE));
-          urlFuente = CLAVE_FUENTE;
+          const local = new pm.PMTiles(new BlobSource(guardado, CLAVE_FUENTE));
+          soloCaba = !cubreLaProvincia(await local.getHeader());
+          if (cancelado) return;
+          protocolo.agregar(local);
+          protocolo.agregar(combinarArchivos(local, delServidor, CLAVE_COMBINADA));
+          // El paquete de la provincia va en doble capa; el de CABA, en una sola, como siempre.
+          urlFuente = soloCaba ? CLAVE_COMBINADA : CLAVE_FUENTE;
+          urlDetalle = soloCaba ? undefined : CLAVE_COMBINADA;
           setOrigen('guardado');
         } else {
-          const fuente = new pm.FetchSource(new URL(URL_MAPA, origenApp).href);
-          protocolo.agregar(fuente.getKey(), fuente);
-          urlFuente = fuente.getKey();
+          protocolo.agregar(delServidor());
+          urlFuente = urlServidor;
           setOrigen('servidor');
         }
 
         let tema = temaDelDocumento();
         mapa = new ml.Map({
           container: contenedor,
-          style: estiloMapa(tema, origenApp, urlFuente),
+          style: estiloMapa(tema, origenApp, urlFuente, urlDetalle),
           center: lon !== undefined && lat !== undefined ? [lon, lat] : CENTRO_CABA,
           zoom: zoom ?? ZOOM.inicial,
           minZoom: ZOOM.min,
           maxZoom: ZOOM.max,
-          maxBounds: LIMITES_DEL_MAPA,
+          maxBounds: soloCaba && !navigator.onLine ? LIMITES_CABA : LIMITES_DEL_MAPA,
           attributionControl: false,
           dragRotate: false,
           pitchWithRotate: false,
@@ -126,6 +139,22 @@ export function MapaBase({ testId = 'mapa-base', alto = 360, centro, zoom, ariaL
         mapa.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right');
 
         const mapaActual = mapa;
+        // Con el mapa de antes solo se puede salir de CABA si el servidor tiene la provincia para completarlo.
+        if (soloCaba && navigator.onLine) {
+          void archivoDelServidor(dep).then((e) => {
+            if (e !== 'valido' && !cancelado) mapaActual.setMaxBounds(LIMITES_CABA);
+          });
+        }
+        // Lo que se pidió sin señal quedó en blanco: al volver la red se piden de nuevo los mosaicos que no estaban guardados.
+        if (guardado) {
+          alVolverLaRed = () => {
+            for (const id of ['protomaps', 'detalle']) {
+              const fuente = mapaActual.getSource(id) as VectorTileSource | undefined;
+              if (fuente?.url === `pmtiles://${CLAVE_COMBINADA}`) fuente.setUrl(fuente.url);
+            }
+          };
+          window.addEventListener('online', alVolverLaRed);
+        }
         // El centro y el zoom quedan en el DOM (data-centro, data-zoom): las pruebas los leen sin tocar el canvas.
         const publicarVista = () => {
           const caja = contenedor.parentElement;
@@ -152,7 +181,7 @@ export function MapaBase({ testId = 'mapa-base', alto = 360, centro, zoom, ariaL
           const nuevo = temaDelDocumento();
           if (nuevo === tema || !mapa) return;
           tema = nuevo;
-          mapa.setStyle(estiloMapa(nuevo, origenApp, urlFuente));
+          mapa.setStyle(estiloMapa(nuevo, origenApp, urlFuente, urlDetalle));
           const m = mapa;
           m.once('style.load', () => alListo.current?.(m, 'tema'));
         });
@@ -169,6 +198,7 @@ export function MapaBase({ testId = 'mapa-base', alto = 360, centro, zoom, ariaL
       cancelado = true;
       observadorTema?.disconnect();
       observadorTamano?.disconnect();
+      if (alVolverLaRed) window.removeEventListener('online', alVolverLaRed);
       mapa?.remove();
     };
   }, [lon, lat, zoom, gestosCooperativos, intento]);

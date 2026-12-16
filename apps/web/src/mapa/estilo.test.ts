@@ -62,6 +62,35 @@ describe('estilo del mapa', () => {
   });
 });
 
+describe('doble capa del paquete sin señal (HU-20 RF-08)', () => {
+  const doble = estiloMapa('light', ORIGEN, 'guardado', 'guardado-y-servidor');
+  const simple = estiloMapa('light', ORIGEN, 'guardado');
+  type Capa = { id: string; type: string; source?: string; minzoom?: number; maxzoom?: number };
+  const capas = doble.layers as Capa[];
+
+  it('la base se estira desde el zoom 10 y el detalle entra del 11 en adelante', () => {
+    expect(doble.sources.protomaps).toMatchObject({ url: 'pmtiles://guardado', maxzoom: 10 });
+    expect(doble.sources.detalle).toMatchObject({ url: 'pmtiles://guardado-y-servidor', minzoom: 11 });
+    const detalle = capas.filter((c) => c.source === 'detalle');
+    expect(detalle.length).toBeGreaterThan(50);
+    for (const c of detalle) {
+      expect(c.minzoom, c.id).toBeGreaterThanOrEqual(11);
+      expect(c.maxzoom ?? 24, c.id).toBeGreaterThan(11);
+    }
+  });
+
+  it('el detalle va encima, sin repetir el fondo ni los nombres de capa', () => {
+    expect(capas.slice(0, simple.layers.length)).toEqual(simple.layers);
+    expect(capas.filter((c) => c.type === 'background')).toHaveLength(1);
+    expect(new Set(capas.map((c) => c.id)).size).toBe(capas.length);
+  });
+
+  it('sin segunda fuente el estilo es el de una sola capa', () => {
+    expect(Object.keys(simple.sources)).toEqual(['protomaps']);
+    expect(simple.sources.protomaps).not.toHaveProperty('maxzoom');
+  });
+});
+
 describe('temaDelDocumento', () => {
   it('sigue el data-theme de la app y, sin él, usa el claro', () => {
     expect(temaDelDocumento({ dataset: { theme: 'dark' } })).toBe('dark');

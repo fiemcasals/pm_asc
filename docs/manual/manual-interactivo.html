@@ -390,13 +390,13 @@
         <p>Es el centro de control para supervisar toda la operación mensual: <strong>Edificios y Máquinas</strong>, <strong>Asignación de Roles</strong>, <strong>Semáforo</strong>, <strong>Avisos a la ECA</strong> y <strong>Monitoreo</strong>.</p>
 
         <h3>3.1 Edificios y Máquinas · Padrón, Alta con Terna y Mapa automático, Excel AGC y Vista Mapa</h3>
-        <p>Cargá consorcios de a uno (<strong>+ Alta de Nuevo Consorcio</strong>) o en lote desde la planilla oficial (<strong>Importar Excel AGC</strong>). Al escribir una calle y altura de CABA (o al importar un Excel sin coordenadas), el sistema <strong>ubica automáticamente el pin en la cuadra exacta</strong> del mapa — y siempre podés arrastrarlo a mano para ajustar la esquina. Además, en la sección opcional <strong>4. Terna de Responsables</strong> podés asignar el RT de Calle, Firmante y ECA en el mismo paso (eligiendo usuarios reales ya creados) para que el edificio aparezca al instante en el portal de cada responsable.</p>
+        <p>Cargá consorcios de a uno (<strong>+ Alta de Nuevo Consorcio</strong>) o en lote desde la planilla oficial (<strong>Importar Excel AGC</strong>). Al escribir una calle y altura de CABA (o al importar un Excel sin coordenadas), el sistema <strong>ubica automáticamente el pin en la cuadra exacta</strong> del mapa — y siempre podés arrastrarlo a mano para ajustar la esquina. La búsqueda automática solo conoce direcciones de CABA: a un edificio de fuera de la Capital se le marca el punto con un clic. Además, en la sección opcional <strong>4. Terna de Responsables</strong> podés asignar el RT de Calle, Firmante y ECA en el mismo paso (eligiendo usuarios reales ya creados) para que el edificio aparezca al instante en el portal de cada responsable.</p>
         <figure class="shot"><img src="imagenes/05-edificios-y-maquinas.png" alt="Edificios y Máquinas" /><figcaption><span>Lista de edificios empadronados y Ficha Oficial con ubicación en el mapa</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
         <div class="grid-2">
           <figure class="shot"><img src="imagenes/06-alta-consorcio.png" alt="Alta de consorcio con ubicación automática" /><figcaption><span>Alta de consorcio: el pin se coloca automáticamente al escribir la dirección en CABA</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
           <figure class="shot"><img src="imagenes/06b-alta-consorcio-terna.png" alt="Alta de consorcio con Terna de Responsables" /><figcaption><span>Sección 4 Terna de Responsables: elegís usuarios reales del sistema y se vinculan al instante</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
         </div>
-        <figure class="shot"><img src="imagenes/07-vista-mapa.png" alt="Vista Mapa" /><figcaption><span>Vista Mapa de toda la cartera de edificios sobre CABA</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+        <figure class="shot"><img src="imagenes/07-vista-mapa.png" alt="Vista Mapa" /><figcaption><span>Vista Mapa de toda la cartera de edificios</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
 
         <h3>3.2 Asignación de Roles de Trabajo (Terna de responsables)</h3>
         <p>Definí para cada edificio su <strong>RT de Calle</strong>, su <strong>Firmante AGC</strong> y su <strong>ECA</strong> eligiéndolos directamente desde el listado de <strong>Usuarios del sistema</strong> (sin escribir usuarios a mano). El teléfono y el correo se completan solos, se muestra confirmación verde (<strong>✓ Vinculado a la cuenta del sistema</strong>) y al guardar cada responsable ve al instante ese edificio en su pantalla.</p>
@@ -524,11 +524,12 @@
       <!-- 9. MAPA SIN CONEXIÓN -->
       <section class="chapter" data-roles="all" id="mapa-offline">
         <div class="chapter-head">
-          <h2>9. Mapa sin conexión (CABA sin gastar datos)</h2>
-          <div class="badges"><span class="badge green">~10,7 MB una sola vez</span></div>
+          <h2>9. Mapa sin conexión (la provincia, sin señal)</h2>
+          <div class="badges"><span class="badge green">~50 MB una sola vez</span></div>
         </div>
-        <p>Para que los mapas funcionen incluso en sótanos o sin señal, conectate una vez a Wi-Fi, entrá a <strong>Mapa sin conexión</strong> y tocá <strong>Descargar mapa para usar sin señal</strong>. A partir de ese momento, todos los mapas de la aplicación cargan al instante sin necesitar internet.</p>
-        <figure class="shot"><img src="imagenes/16-mapa-sin-conexion.png" alt="Mapa sin conexión" /><figcaption><span>Pantalla Mapa sin conexión con descarga única del mapa de CABA</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
+        <p>Para que los mapas funcionen incluso en sótanos o sin señal, conectate una vez a Wi-Fi, entrá a <strong>Mapa sin conexión</strong> y tocá <strong>Descargar mapa para usar sin señal</strong>. A partir de ese momento los mapas funcionan sin internet: con todas las calles en CABA, el conurbano y La Plata, y con rutas, localidades y costa en el resto de la provincia de Buenos Aires. Con conexión, las calles que faltan se completan solas y lo ya guardado no gasta datos.</p>
+        <p>Si ya habías bajado el mapa anterior, el de la Capital, vas a ver «Hay una versión más nueva del mapa»: tocá <strong>Actualizar el mapa</strong> con Wi-Fi. Mientras tanto, el que tenés sigue funcionando en CABA.</p>
+        <figure class="shot"><img src="imagenes/16-mapa-sin-conexion.png" alt="Mapa sin conexión" /><figcaption><span>Pantalla Mapa sin conexión con descarga única del mapa de la provincia</span><span class="zoom-hint">🔍 Ampliar</span></figcaption></figure>
       </section>
 
       <!-- 10. ADMINISTRADOR -->
@@ -600,7 +601,7 @@
         </details>
         <details class="faq">
           <summary>¿Cómo hace el técnico para usar el mapa sin señal?</summary>
-          <p>Con Wi-Fi, entra a <strong>Mapa sin conexión</strong> (o toca el botón debajo del Mapa del RT) y aprieta <strong>Descargar mapa para usar sin señal</strong> una sola vez (~10,7 MB). Después funciona sin internet.</p>
+          <p>Con Wi-Fi, entra a <strong>Mapa sin conexión</strong> (o toca el botón debajo del Mapa del RT) y aprieta <strong>Descargar mapa para usar sin señal</strong> una sola vez (~50 MB). Después funciona sin internet, con todas las calles en CABA, el conurbano y La Plata.</p>
         </details>
         <details class="faq">
           <summary>Un técnico perdió el celular con la aplicación abierta</summary>
@@ -675,7 +676,7 @@
       },
       {
         title: 'Paso 2 · El RT llega al edificio con su celular',
-        desc: 'El Mapa del RT le muestra en verde los edificios abiertos en ese momento (incluso sin señal si descargó el mapa de CABA). Al tocar el pin confirma llegada o registra una Visita Fallida.',
+        desc: 'El Mapa del RT le muestra en verde los edificios abiertos en ese momento (incluso sin señal si descargó el mapa). Al tocar el pin confirma llegada o registra una Visita Fallida.',
         img: 'imagenes/19-celular-tarjeta-del-edificio.png',
         link: '#rt-celular',
       },

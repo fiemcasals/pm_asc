@@ -43,7 +43,24 @@ npm run test:int   # integración contra la base real (requiere npm run db:up)
 
 Cómo abrir la app desde el Chrome de un Android, instalarla y probarla sin conexión (cable USB con
 `adb reverse`, certificado de mkcert en el celular, o por Wi-Fi): [docs/android/INSTALAR-Y-PROBAR-EN-ANDROID.md](docs/android/INSTALAR-Y-PROBAR-EN-ANDROID.md).
-El mapa de CABA viene en el repositorio (`apps/web/public/mapa/caba.pmtiles`, 10,7 MB): no hace falta generarlo. Para actualizarlo: `npm run mapa:generar` (~1 minuto, necesita Internet) y subir el archivo nuevo.
+
+## El mapa (provincia de Buenos Aires)
+
+Los mapas cubren toda la provincia y necesitan dos archivos que **no están en el repositorio** (unos 320 MB). Se generan una vez, antes de levantar o
+compilar la web:
+
+```bash
+npm run mapa:provincia   # ~1 minuto, necesita Internet y el programa pmtiles 1.31.2 (https://github.com/protomaps/go-pmtiles/releases)
+```
+
+| Archivo (en `apps/web/public/mapa/archivos/`) | Para qué | Peso |
+|---|---|---|
+| `provincia-ba.pmtiles` | La provincia entera con todas las calles. No se baja: la app pide solo los pedazos que muestra | ~254 MB |
+| `sin-senal.pmtiles` | Lo que se baja al celular: todas las calles de CABA, conurbano y La Plata; rutas, localidades y costa del resto | ~50 MB |
+
+Sin ellos los mapas avisan «El mapa no está disponible». En el servidor no van dentro de la imagen: se generan con `--salida deploy/mapa` y esa
+carpeta se publica en `/mapa/archivos/` (Tarea RO-02 de HU-20). El `apps/web/public/mapa/caba.pmtiles` que sigue en el repositorio es solo para los
+celulares con la versión anterior de la app.
 
 ## CORS (sólo desarrollo)
 

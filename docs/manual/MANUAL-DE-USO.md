@@ -51,7 +51,7 @@ En CABA los ascensores de cada edificio se inspeccionan todos los meses. En ese 
 
 **mant_asc** reúne todo ese seguimiento en un solo lugar, accesible desde la computadora y desde el celular:
 
-- **Padrón completo de edificios y ascensores:** dirección, administración, encargado, horarios de atención, pisos, tipo de cada ascensor y ubicación exacta en el mapa de CABA.
+- **Padrón completo de edificios y ascensores:** dirección, administración, encargado, horarios de atención, pisos, tipo de cada ascensor y ubicación exacta en el mapa de la provincia de Buenos Aires.
 - **Responsables claros por edificio (Terna):** cada consorcio tiene asignado su **RT de Calle**, su **Firmante AGC** y su **ECA**.
 - **Seguimiento mensual con Semáforo:** sabés al instante qué edificios ya se visitaron, cuáles están pendientes y cuáles vienen atrasados, y podés **reasignar un edificio a otro técnico** en segundos.
 - **Control en calle desde el celular (incluso sin señal):** el técnico ve en el mapa qué edificios están abiertos en ese momento, confirma su presencia al llegar, deja constancia con foto si no lo dejaron pasar y completa la inspección con **fotos obligatorias** y **firma digital del encargado**.
@@ -154,8 +154,8 @@ Esta es la pantalla central para coordinar edificios y monitorear a los RT de Ca
 2. Al elegir un edificio, a la derecha se abre su **Ficha Oficial**: datos de la administración, encargado y teléfono, pisos, horarios de acceso, ubicación en el mapa y listado de ascensores (`M1`, `M2`…).
 3. Tocando **✏️ Editar Datos Operativos y Equipos** podés actualizar cualquier dato, modificar horarios o arrastrar el pin en el mapa.
 4. Arriba a la derecha tenés tres botones clave:
-   - **🗺️ Vista Mapa**: ubica todos los consorcios sobre el mapa de CABA.
-   - **Importar Excel AGC**: carga varios edificios y máquinas de una sola vez desde la planilla oficial de la AGC. **Si la planilla no trae coordenadas, el sistema ubica automáticamente cada dirección de CABA en el mapa.**
+   - **🗺️ Vista Mapa**: ubica todos los consorcios sobre el mapa.
+   - **Importar Excel AGC**: carga varios edificios y máquinas de una sola vez desde la planilla oficial de la AGC. **Si la planilla no trae coordenadas, el sistema ubica automáticamente cada dirección de CABA en el mapa.** A los edificios de fuera de la Capital se les marca el punto a mano.
    - **+ Alta de Nuevo Consorcio**: agrega un edificio nuevo manualmente.
 
 ![Pestaña Edificios y Máquinas con lista de consorcios y ficha oficial](imagenes/05-edificios-y-maquinas.png)
@@ -165,22 +165,23 @@ Esta es la pantalla central para coordinar edificios y monitorear a los RT de Ca
 ### 4.2 Dar de alta un edificio nuevo
 1. Tocá **+ Alta de Nuevo Consorcio**.
 2. Completá el formulario (los campos con `*` son obligatorios):
-   - **Datos del inmueble y consorcio:** nombre`*` y dirección en CABA`*`.
+   - **Datos del inmueble y consorcio:** nombre`*` y dirección`*`.
    - **Datos de la administración:** razón social, teléfono y correo para notificaciones.
    - **Datos operativos para la calle:** nombre y teléfono del encargado, pisos del edificio y **horarios de atención** por día (esto le indica al RT en su mapa si el edificio está abierto o cerrado).
    - **Ubicación automática en el mapa:** apenas escribís la calle y altura en CABA (o tocás **Ubicar dirección en el mapa**), el sistema **coloca solo el pin rojo en la cuadra exacta** y centra el mapa. Si hay varias calles posibles te muestra opciones para elegir con un clic, y siempre podés arrastrar el pin a mano si querés ajustar la esquina (lo mismo funciona al editar un consorcio existente).
+   - **Edificios fuera de la Capital:** la búsqueda automática solo conoce direcciones de CABA. Para un edificio de la provincia, mové y acercá el mapa hasta la cuadra y **hacé clic para poner el pin**.
    - **Máquinas AGC:** agregá cada ascensor con su referencia (`M1`, `M2`…), tipo (**Tracción**, **Hidráulico** o **Montavehículos**) e indicá si comparten sala de máquinas.
    - **4. Terna de Responsables (Opcional):** podés elegir desde el mismo formulario al **RT de Calle**, al **Firmante AGC** y a la **ECA** directamente de la lista de **Usuarios del sistema** ya creados. El teléfono y el correo se completan solos y aparece una confirmación verde (**✓ Vinculado a la cuenta del sistema**). Así, apenas guardás el edificio, ya aparece de inmediato en el mapa del técnico, en el portal del Firmante y en el portal de la conservadora. *(Si preferís, podés dejar los tres campos vacíos y asignar la terna después; si la empezás a cargar a medias, el sistema te avisa qué falta antes de guardar).*
 3. Tocá el botón final para guardar.
 
-![Alta de consorcio ubicando automáticamente el pin en el mapa de CABA](imagenes/06-alta-consorcio.png)
+![Alta de consorcio ubicando automáticamente el pin en el mapa](imagenes/06-alta-consorcio.png)
 
 ![Sección 4 Terna de Responsables en el Alta de Consorcio con cuentas vinculadas](imagenes/06b-alta-consorcio-terna.png)
 
 ---
 
 ### 4.3 Vista Mapa de toda la cartera
-Al tocar **Vista Mapa** ves todos tus edificios ubicados en CABA.
+Al tocar **Vista Mapa** ves todos tus edificios ubicados en el mapa.
 - El botón indica cuántos edificios tienen ubicación cargada (por ejemplo `4/5`).
 - Usá **+** y **−** para acercar o alejar. Si hay varios edificios muy cerca, acercá el mapa para leer todos los nombres con claridad.
 
@@ -324,7 +325,7 @@ Si el técnico llega al edificio y no puede realizar la inspección (encargado a
 ![Constancia de visita fallida en el celular](imagenes/19b-celular-visita-fallida.png)
 
 ### 5.5 Trabajar sin señal
-Si el técnico descargó el mapa de CABA una vez con Wi-Fi (tocando **Descargar mapa para usar sin señal**):
+Si el técnico descargó el mapa una vez con Wi-Fi (tocando **Descargar mapa para usar sin señal**):
 - Aunque se quede sin señal, **sigue viendo las calles, sus pines y la lista de edificios** con un aviso claro indicando de qué hora son los últimos datos guardados.
 - Si ya inició una inspección, puede completar toda la planilla y sacar las fotos **sin internet**: todo se guarda en el celular y se envía solo al recuperar señal.
 
@@ -443,12 +444,14 @@ Las empresas conservadoras también usan el **Chat Operativo**, pero con reglas 
 
 ## 10. Mapa sin conexión (para trabajar sin señal)
 
-La sección **Mapa sin conexión** permite guardar el mapa completo de calles de CABA una sola vez en el celular o la computadora:
+Los mapas de la aplicación cubren **toda la provincia de Buenos Aires**. La sección **Mapa sin conexión** permite guardarlo una sola vez en el celular o la computadora:
 
 1. Con **Wi-Fi**, entrá a **Mapa sin conexión** (en el celular también está el botón debajo del Mapa del RT).
-2. Tocá **Descargar mapa para usar sin señal** (ocupa unos **10,7 MB**).
+2. Tocá **Descargar mapa para usar sin señal** (ocupa unos **50 MB**).
 3. Cuando termina, queda confirmado con el tamaño y la fecha.
-4. Desde ese momento, **todos los mapas de la aplicación** funcionan al instante **sin gastar datos móviles y aunque no tengas señal**.
+4. Desde ese momento los mapas funcionan **aunque no tengas señal**: con todas las calles en **CABA, el conurbano y La Plata**, y con rutas, localidades y costa en el resto de la provincia. Con conexión, las calles que faltan se completan solas, y lo que ya está guardado no gasta datos.
+
+> Si ya habías bajado el mapa anterior, el de la Capital (10,7 MB), vas a ver **«Hay una versión más nueva del mapa»**: tocá **Actualizar el mapa** con Wi-Fi. Mientras no lo hagas, el que tenés sigue funcionando en CABA.
 
 ![Pantalla Mapa sin conexión con el botón de descarga resaltado](imagenes/16-mapa-sin-conexion.png)
 

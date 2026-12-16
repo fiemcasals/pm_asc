@@ -104,7 +104,7 @@ export function comandosDeNavegacion(onNavigate: (vista: Vista) => void, vistas?
       id: 'nav-mapa-sin-conexion',
       group: 'Navegación',
       title: 'Mapa sin conexión',
-      subtitle: 'Mapa de CABA para bajar al celular y usar sin señal',
+      subtitle: 'Mapa de la provincia para bajar al celular y usar sin señal',
       keywords: 'mapa sin conexion offline senal descargar celular caba',
       action: () => onNavigate('mapa-sin-conexion'),
     },

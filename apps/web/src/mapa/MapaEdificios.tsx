@@ -69,7 +69,7 @@ function instalarEtiquetas(mapa: MapaMapLibre, datos: ReturnType<typeof aGeoJSON
 }
 
 /**
- * El mapa de edificios (HU-16 RF-04): MapLibre sobre el mapa base de CABA propio. Lo usan la ficha del edificio, el alta de consorcio,
+ * El mapa de edificios (HU-16 RF-04): MapLibre sobre el mapa base propio de la provincia. Lo usan la ficha del edificio, el alta de consorcio,
  * Secretaría, el Semáforo y el Mapa del RT. Los pines se ubican por latitud y longitud reales; el mapa
  * se acerca, se aleja y se desplaza; al abrirse encuadra todos los edificios; y los nombres que se pisan se ocultan (rojos primero)
  * y reaparecen al acercar.
@@ -301,7 +301,7 @@ export function MapaEdificios({
   return (
     <div className="mapa-edificios" data-testid={testId}>
       <div className="mapa-edificios__lienzo">
-        <MapaBase testId={`${testId}-base`} alto={alto} descarga={descarga} ariaLabel={editable ? 'Mapa para fijar la ubicación del edificio' : 'Mapa de edificios en CABA'} onMapaListo={alMapaListo} />
+        <MapaBase testId={`${testId}-base`} alto={alto} descarga={descarga} ariaLabel={editable ? 'Mapa para fijar la ubicación del edificio' : 'Mapa de edificios'} onMapaListo={alMapaListo} />
         {sinNada && (
           <p className="mapa-edificios__vacio" data-testid={`${testId}-vacio`}>
             {editable ? 'Hacé clic en el mapa para fijar el punto del edificio' : 'Sin punto geográfico asignado'}

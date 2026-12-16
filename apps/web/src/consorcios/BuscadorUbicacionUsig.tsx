@@ -116,7 +116,7 @@ export function BuscadorUbicacionUsig({
           {buscando ? 'Buscando en CABA…' : '📍 Ubicar dirección en el mapa'}
         </button>
         <span className="text-muted" style={{ fontSize: '12.5px' }}>
-          Al escribir calle y altura se ubica automáticamente; también podés hacer clic o arrastrar el pin en el mapa.
+          La búsqueda automática es solo para direcciones de CABA. Fuera de la Capital, marcá el punto con un clic en el mapa.
         </span>
       </div>
 

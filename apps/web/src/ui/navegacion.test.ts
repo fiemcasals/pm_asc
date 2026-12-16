@@ -205,7 +205,7 @@ describe('el panel del mapa sin conexión sigue en su pestaña (criterio 2)', ()
     const html = renderToString(React.createElement(PanelMapaSinConexion));
 
     expect(html).toContain('data-testid="panel-mapa-sin-conexion"');
-    expect(html).toContain('Mapa de CABA para usar sin señal');
+    expect(html).toContain('Mapa de la provincia para usar sin señal');
     expect(html).toContain('Bajalo una vez con wifi');
   });
 

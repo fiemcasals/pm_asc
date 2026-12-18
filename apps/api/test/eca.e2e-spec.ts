@@ -174,6 +174,8 @@ describe('EcaController (e2e)', () => {
       const res = await request(app.getHttpServer()).get('/api/eca/remito/ALT-MAICON-001/informe').expect(200);
 
       expect(res.headers['content-type']).toContain('text/html');
+      expect(res.headers['content-security-policy']).toContain("default-src 'none'");
+      expect(res.headers['x-content-type-options']).toBe('nosniff');
       expect(res.text).toContain('<!DOCTYPE html>');
       expect(res.text).toContain('MAICON S.R.L.');
       expect(res.text).toContain('viewport');

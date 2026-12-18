@@ -137,6 +137,7 @@ export class ConsorciosController {
 
   /** Registra un consorcio con sus máquinas y referencias AGC. Devuelve la ficha creada. */
   @Post()
+  @Roles('secretaria', 'administrador')
   @HttpCode(201)
   async crear(@Body() cuerpo: unknown): Promise<Consorcio> {
     const datos = this.validar(cuerpo);
@@ -231,6 +232,7 @@ export class ConsorciosController {
 
   /** Reemplaza los datos del consorcio y su lista completa de máquinas. */
   @Put(':id')
+  @Roles('secretaria', 'administrador')
   async reemplazar(@Param('id') id: string, @Body() cuerpo: unknown): Promise<Consorcio> {
     exigirId(id);
     const datos = this.validar(cuerpo);
@@ -241,6 +243,7 @@ export class ConsorciosController {
   }
 
   @Delete(':id')
+  @Roles('secretaria', 'administrador')
   @HttpCode(204)
   async eliminar(@Param('id') id: string): Promise<void> {
     exigirId(id);
@@ -263,6 +266,7 @@ export class ConsorciosController {
    * si cambió, responde 409 con la versión vigente y no modifica nada. Sin `actualizadoEn` guarda como siempre.
    */
   @Put(':id/roles')
+  @Roles('secretaria', 'administrador')
   async asignarRoles(@Param('id') id: string, @Body() cuerpo: unknown): Promise<RolesEdificio> {
     exigirId(id);
     const resultado = validarRoles(cuerpo);
@@ -289,6 +293,7 @@ export class ConsorciosController {
 
   /** Quita la asignación vigente de roles en el edificio (revoca acceso de RT/Firmante de inmediato). */
   @Delete(':id/roles')
+  @Roles('secretaria', 'administrador')
   @HttpCode(204)
   async quitarRoles(@Param('id') id: string): Promise<void> {
     exigirId(id);

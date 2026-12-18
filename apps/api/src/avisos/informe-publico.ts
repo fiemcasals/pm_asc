@@ -22,7 +22,7 @@ const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;'
 export const escaparHtml = (t: string): string => t.replace(/[&<>"']/g, (c) => ESCAPES[c]);
 
 /** Fotos válidas: URL http/https, ruta de la API (/api/...) o data URL de imagen. Otro esquema (javascript:, etc.) no se muestra. */
-const FOTO_VALIDA = /^(https?:\/\/[^\s"'<>]+|\/api\/[^\s"'<>]+|data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$/;
+export const FOTO_VALIDA = /^(https?:\/\/[^\s"'<>]+|\/api\/[^\s"'<>]+|data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$/;
 
 const PAGINA = (titulo: string, cuerpo: string) => `<!DOCTYPE html>
 <html lang="es">

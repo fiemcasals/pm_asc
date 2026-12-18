@@ -32,8 +32,11 @@ export class VisitasFallidasController {
   /**
    * Criterio 1: Registra y valida el reporte de visita fallida con foto del frente y GPS congelado.
    * Criterio 2: Al confirmarse Advertencia 1 o 2, despacha email formal a la administración del consorcio.
+   *
+   * La registra el RT de Calle en su recorrido, o la Secretaría y el Administrador desde la ficha del edificio.
    */
   @Post()
+  @Roles('rt_calle', 'secretaria', 'administrador')
   async registrar(
     @Body() dto: ReporteVisitaFallidaDto,
     @UsuarioActual() usuario: UsuarioAutenticado,

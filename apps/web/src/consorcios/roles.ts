@@ -218,6 +218,23 @@ export function validarTernaOpcional(formulario: FormularioRoles): {
   return errores.length === 0 ? { estado: 'completa', errores: [] } : { estado: 'incompleta', errores };
 }
 
+/**
+ * Aviso para el desplegable de un rol cuando no hay ningún usuario del sistema para elegir (HU-20):
+ * sin esto el select queda con la sola opción de escribir a mano y nadie se entera de por qué, así que
+ * el responsable termina sin vincular y no ve el edificio en su portal.
+ */
+export function avisoDirectorioVacio(
+  etiqueta: string,
+  hayUsuarios: boolean,
+  errorCatalogo: string | null,
+): string | null {
+  if (hayUsuarios) return null;
+  const consecuencia =
+    'Si lo escribís a mano no se vincula a ninguna cuenta y no va a ver este edificio en su portal.';
+  if (errorCatalogo) return `${errorCatalogo}. Reintentá antes de cargar la terna. ${consecuencia}`;
+  return `No hay ninguna cuenta activa para ${etiqueta} en «Usuarios y permisos». ${consecuencia}`;
+}
+
 export async function fetchCatalogoResponsables(): Promise<FetchResult<CatalogoResponsables>> {
   try {
     const res = await fetchConSesion('/api/consorcios/responsables');

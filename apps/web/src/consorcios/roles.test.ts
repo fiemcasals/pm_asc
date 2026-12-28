@@ -12,6 +12,7 @@ import {
   RolesEdificio,
   combinarDirectorioConUsuarios,
   directorioPorRol,
+  avisoDirectorioVacio,
   fetchCatalogoResponsables,
   fetchRoles,
   fetchTodasLasTernas,
@@ -373,6 +374,25 @@ describe('roles de trabajo', () => {
       global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 403 } as Response);
       const res = await fetchCatalogoResponsables();
       expect(res.ok).toBe(false);
+    });
+  });
+  describe('avisoDirectorioVacio (HU-20: el desplegable vacío tiene que avisar)', () => {
+    it('no avisa nada si hay usuarios para elegir', () => {
+      expect(avisoDirectorioVacio('RT de Calle', true, null)).toBeNull();
+      expect(avisoDirectorioVacio('RT de Calle', true, 'Error 401')).toBeNull();
+    });
+
+    it('con el catálogo caído avisa el error y la consecuencia', () => {
+      const aviso = avisoDirectorioVacio('RT de Calle', false, 'Error 401: no se pudieron cargar los usuarios disponibles');
+      expect(aviso).toContain('Error 401');
+      expect(aviso).toContain('no va a ver este edificio en su portal');
+    });
+
+    it('sin cuentas de ese rol avisa dónde darlas de alta', () => {
+      const aviso = avisoDirectorioVacio('Firmante AGC', false, null);
+      expect(aviso).toContain('Firmante AGC');
+      expect(aviso).toContain('Usuarios y permisos');
+      expect(aviso).toContain('no va a ver este edificio en su portal');
     });
   });
 });

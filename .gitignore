@@ -7,3 +7,6 @@ coverage/
 .env
 certs/
 
+# Mapa de la provincia (HU-20 RNF-02): los archivos de `npm run mapa:provincia` pesan ~320 MB y viven en el servidor, no en git
+apps/web/public/mapa/archivos/
+

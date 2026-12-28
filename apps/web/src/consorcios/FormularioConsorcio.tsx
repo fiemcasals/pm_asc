@@ -56,6 +56,7 @@ export function FormularioConsorcio({ onConsorcioCreado, onCancelar }: Formulari
   const [exito, setExito] = useState(false);
   const [terna, setTerna] = useState<FormularioRoles>(() => formularioRolesVacio());
   const [catalogoResponsables, setCatalogoResponsables] = useState<CatalogoResponsables | null>(null);
+  const [errorCatalogo, setErrorCatalogo] = useState<string | null>(null);
   const [ternasPrevias, setTernasPrevias] = useState<RolesEdificio[]>([]);
 
   useEffect(() => {
@@ -63,6 +64,7 @@ export function FormularioConsorcio({ onConsorcioCreado, onCancelar }: Formulari
     void Promise.all([fetchCatalogoResponsables(), fetchTodasLasTernas()]).then(([cat, ternas]) => {
       if (!activo) return;
       if (cat.ok && cat.data) setCatalogoResponsables(cat.data);
+      else setErrorCatalogo(cat.error ?? 'No se pudieron cargar los usuarios del sistema');
       if (ternas.ok && ternas.data) setTernasPrevias(ternas.data);
     });
     return () => {
@@ -505,6 +507,7 @@ export function FormularioConsorcio({ onConsorcioCreado, onCancelar }: Formulari
           directorio={directorioTerna}
           onActualizar={actualizarTerna}
           prefijoId="alta"
+          errorCatalogo={errorCatalogo}
         />
       </fieldset>
 

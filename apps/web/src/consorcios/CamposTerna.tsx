@@ -5,6 +5,7 @@ import {
   DirectorioRoles,
   FormularioRoles,
   ROLES_DE_TRABAJO,
+  avisoDirectorioVacio,
   mismoNombre,
 } from './roles';
 
@@ -14,13 +15,21 @@ interface CamposTernaProps {
   onActualizar: (clave: ClaveRol, cambios: Partial<DatosResponsable>) => void;
   /** Prefijo para ids de inputs, evitando colisiones si se muestran dos formularios en la misma página. */
   prefijoId?: string;
+  /** Por qué no se pudo leer el catálogo de usuarios, si falló: se avisa en el desplegable que quedó vacío. */
+  errorCatalogo?: string | null;
 }
 
 /**
  * Selector reutilizable de la Terna (RT de Calle, Firmante AGC y ECA) conectado a los usuarios reales
  * de «Usuarios y permisos» (HU-20 RF-02 y RF-03). Se usa en «Asignación de Roles de Trabajo» y en «Alta de Consorcio».
  */
-export function CamposTerna({ formulario, directorio, onActualizar, prefijoId = '' }: CamposTernaProps) {
+export function CamposTerna({
+  formulario,
+  directorio,
+  onActualizar,
+  prefijoId = '',
+  errorCatalogo = null,
+}: CamposTernaProps) {
   const idDe = (base: string) => (prefijoId ? `${prefijoId}-${base}` : base);
 
   const seleccionar = (clave: ClaveRol, nombre: string) => {
@@ -45,6 +54,7 @@ export function CamposTerna({ formulario, directorio, onActualizar, prefijoId = 
         const historicos = opciones.filter((o) => !o.esUsuarioDelSistema);
         const enDirectorio = opciones.find((p) => mismoNombre(p.nombre, datos.nombre));
         const sinContacto = Boolean(datos.nombre.trim()) && !datos.telefono.trim() && !datos.email.trim();
+        const avisoVacio = avisoDirectorioVacio(etiqueta, usuariosReales.length > 0, errorCatalogo);
         const textoSinVincular =
           Boolean(datos.nombre.trim()) &&
           usuariosReales.length > 0 &&
@@ -86,6 +96,17 @@ export function CamposTerna({ formulario, directorio, onActualizar, prefijoId = 
                 )}
               </select>
             </div>
+
+            {avisoVacio && (
+              <p
+                className="field-help"
+                style={{ color: '#f59e0b', marginTop: '4px', marginBottom: '8px' }}
+                data-testid={idDe(`aviso-directorio-vacio-${clave}`)}
+                role="alert"
+              >
+                ⚠ {avisoVacio}
+              </p>
+            )}
 
             {enDirectorio?.esUsuarioDelSistema && (
               <p

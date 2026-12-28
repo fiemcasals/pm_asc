@@ -22,6 +22,7 @@ interface FormularioTernaProps {
   consorcio: ConsorcioResumen;
   roles: RolesEdificio;
   directorio: DirectorioRoles;
+  errorCatalogo: string | null;
   onGuardado: (roles: RolesEdificio) => void;
   onGuardandoChange: (guardando: boolean) => void;
 }
@@ -30,6 +31,7 @@ function FormularioTerna({
   consorcio,
   roles,
   directorio,
+  errorCatalogo,
   onGuardado,
   onGuardandoChange,
 }: FormularioTernaProps) {
@@ -104,7 +106,12 @@ function FormularioTerna({
       )}
 
       <fieldset className="roles-campos" disabled={guardando}>
-        <CamposTerna formulario={formulario} directorio={directorio} onActualizar={actualizar} />
+        <CamposTerna
+          formulario={formulario}
+          directorio={directorio}
+          onActualizar={actualizar}
+          errorCatalogo={errorCatalogo}
+        />
       </fieldset>
 
       <p className="field-help">Cada responsable necesita al menos un teléfono o un email.</p>
@@ -122,6 +129,7 @@ export function AsignacionRoles() {
   const [consorcios, setConsorcios] = useState<ConsorcioResumen[]>([]);
   const [roles, setRoles] = useState<Record<string, RolesEdificio>>({});
   const [catalogo, setCatalogo] = useState<CatalogoResponsables | null>(null);
+  const [errorCatalogo, setErrorCatalogo] = useState<string | null>(null);
   const [seleccionadoId, setSeleccionadoId] = useState<string | null>(null);
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
@@ -145,7 +153,12 @@ export function AsignacionRoles() {
     const porConsorcio: Record<string, RolesEdificio> = {};
     for (const t of ternas.data ?? []) porConsorcio[t.consorcioId] = t;
     if (!ternas.ok) setError(ternas.error ?? 'No se pudieron obtener los roles de los edificios');
-    if (respCatalogo.ok && respCatalogo.data) setCatalogo(respCatalogo.data);
+    if (respCatalogo.ok && respCatalogo.data) {
+      setCatalogo(respCatalogo.data);
+      setErrorCatalogo(null);
+    } else {
+      setErrorCatalogo(respCatalogo.error ?? 'No se pudieron cargar los usuarios del sistema');
+    }
 
     setConsorcios(lista.data);
     setRoles(porConsorcio);
@@ -280,6 +293,7 @@ export function AsignacionRoles() {
               consorcio={seleccionado}
               roles={rolesSeleccionado}
               directorio={directorio}
+              errorCatalogo={errorCatalogo}
               onGuardado={(nuevos) => setRoles((prev) => ({ ...prev, [nuevos.consorcioId]: nuevos }))}
               onGuardandoChange={setGuardando}
             />
